@@ -1,22 +1,22 @@
 ---
-import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import PortfolioCanvas from '../components/PortfolioCanvas';
-import { createTechnologies } from '../data/technologies';
+import { createTechnologies, type TechnologyArtwork } from '../data/technologies';
 
-const sourceImages = import.meta.glob('../../images/*.png', {
+const DUAL_STATE_SUFFIX = '--dual';
+const generatedArtwork = import.meta.glob('../generated/artwork/*.webp', {
 	eager: true,
 	import: 'default',
 }) as Record<string, ImageMetadata>;
-const optimizedImages = Object.fromEntries(
-	await Promise.all(
-		Object.entries(sourceImages).map(async ([path, image]) => {
-			const optimized = await getImage({ src: image, format: 'webp', quality: 90 });
-			return [path, optimized.src];
-		}),
-	),
+const artworkSources: Record<string, TechnologyArtwork> = Object.fromEntries(
+	Object.entries(generatedArtwork).map(([path, image]) => {
+		const fileId = path.split('/').pop()?.replace(/\.webp$/i, '') ?? path;
+		const dualState = fileId.endsWith(DUAL_STATE_SUFFIX);
+		const id = dualState ? fileId.slice(0, -DUAL_STATE_SUFFIX.length) : fileId;
+		return [id, { src: image.src, frames: dualState ? 2 : 1 }];
+	}),
 );
-const technologies = createTechnologies(optimizedImages);
+const technologies = createTechnologies(artworkSources);
 ---
 
 <html lang="en">

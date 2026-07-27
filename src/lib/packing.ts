@@ -2,7 +2,7 @@ import type { Technology } from '../data/technologies';
 
 export const DEFAULT_CANVAS_WIDTH = 1920;
 export const DEFAULT_CANVAS_HEIGHT = 1360;
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
 
 const MASK_GRID_SIZE = 8;
 const SILHOUETTE_GAP = 1;
@@ -145,7 +145,8 @@ function createClipPath(mask: Uint8Array, width: number, height: number): string
 
 async function createSilhouette(technology: Technology, width: number): Promise<Silhouette> {
   const image = await loadImage(technology.image);
-  const height = Math.round(width * (image.naturalHeight / image.naturalWidth));
+  const frameWidth = image.naturalWidth / technology.artworkFrames;
+  const height = Math.round(width * (image.naturalHeight / frameWidth));
   const maskWidth = Math.max(1, Math.ceil(width / MASK_GRID_SIZE));
   const maskHeight = Math.max(1, Math.ceil(height / MASK_GRID_SIZE));
   const canvas = document.createElement('canvas');
@@ -158,7 +159,7 @@ async function createSilhouette(technology: Technology, width: number): Promise<
   canvas.width = maskWidth;
   canvas.height = maskHeight;
   context.clearRect(0, 0, maskWidth, maskHeight);
-  context.drawImage(image, 0, 0, maskWidth, maskHeight);
+  context.drawImage(image, 0, 0, frameWidth, image.naturalHeight, 0, 0, maskWidth, maskHeight);
 
   const pixels = context.getImageData(0, 0, maskWidth, maskHeight).data;
   const mask = new Uint8Array(maskWidth * maskHeight);

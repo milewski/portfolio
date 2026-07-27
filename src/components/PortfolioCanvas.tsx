@@ -69,6 +69,49 @@ interface PortfolioIntroductionProps {
 interface PortfolioCanvasProps {
   technologies: Technology[];
 }
+interface TechnologyArtworkProps {
+  technology: Technology;
+  lazy?: boolean;
+}
+
+function TechnologyArtwork({ technology, lazy = false }: TechnologyArtworkProps) {
+  const loading = lazy ? 'lazy' : undefined;
+
+  if (technology.artworkFrames === 1) {
+    return (
+      <img
+        src={technology.image}
+        alt=""
+        draggable={false}
+        loading={loading}
+        decoding="async"
+      />
+    );
+  }
+
+  return (
+    <>
+      <img
+        className="technology-artwork__sprite-frame technology-artwork__sprite-frame--inactive"
+        src={technology.image}
+        alt=""
+        draggable={false}
+        loading={loading}
+        decoding="async"
+      />
+      <img
+        className="technology-artwork__sprite-frame technology-artwork__sprite-frame--active"
+        src={technology.image}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        loading={loading}
+        decoding="async"
+      />
+    </>
+  );
+}
+
 
 function modulo(value: number, modulus: number): number {
   return ((value % modulus) + modulus) % modulus;
@@ -1163,7 +1206,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
                         clipPath: placement.clipPath,
                       }}
                     >
-                      <img src={technology.image} alt="" draggable={false} loading="lazy" decoding="async" />
+                      <TechnologyArtwork technology={technology} lazy />
                     </button>
                   );
                 })}
@@ -1183,7 +1226,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
                   clipPath: selectedPlacement.clipPath,
                 }}
               >
-                <img src={selectedTechnology.image} alt="" draggable={false} decoding="async" />
+                <TechnologyArtwork technology={selectedTechnology} />
               </div>
             ))}
           </div>
