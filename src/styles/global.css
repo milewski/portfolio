@@ -240,7 +240,6 @@ a:focus-visible {
   position: absolute;
   top: 0;
   left: 0;
-  contain: layout style;
   pointer-events: none;
   background-image:
     linear-gradient(
@@ -260,7 +259,7 @@ a:focus-visible {
 
 .is-debugging .canvas-tile::before {
   position: absolute;
-  z-index: 31;
+  z-index: 20001;
   top: 2px;
   left: 2px;
   padding: 5px 8px;
@@ -276,7 +275,7 @@ a:focus-visible {
 
 .is-debugging .canvas-tile::after {
   position: absolute;
-  z-index: 30;
+  z-index: 20000;
   inset: 0;
   border: 2px dashed var(--signal);
   content: "";
@@ -285,6 +284,7 @@ a:focus-visible {
 
 .technology-artwork {
   position: absolute;
+  z-index: var(--artwork-layer, 0);
   display: block;
   padding: 0;
   border: 0;
@@ -364,7 +364,7 @@ a:focus-visible {
 
 .is-focusing .technology-artwork.is-selected,
 .is-detail-open .technology-artwork.is-selected {
-  z-index: 8;
+  z-index: 10000;
   opacity: 1;
   filter: drop-shadow(0 20px 16px rgb(17 18 20 / 18%));
   transform: translateZ(0) scale(var(--selected-artwork-scale, 1.14));

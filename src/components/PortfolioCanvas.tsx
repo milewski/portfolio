@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
+  type WheelEvent as ReactWheelEvent,
 } from 'react';
 import projectLayoutData from '../data/placements.json';
 import type { Technology } from '../data/technologies';
@@ -1035,31 +1036,31 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     const height = Math.round(DEFAULT_CANVAS_HEIGHT * clampedPercentage / 100);
     if (width === currentLayout.canvas.width && height === currentLayout.canvas.height) return;
 
-    const scaleX = width / currentLayout.canvas.width;
-    const scaleY = height / currentLayout.canvas.height;
     commitLayout({
       ...currentLayout,
       canvas: { width, height },
       placements: currentLayout.placements.map((placement) => ({
         ...placement,
-        x: modulo(placement.x * scaleX, width),
-        y: modulo(placement.y * scaleY, height),
+        x: modulo(placement.x, width),
+        y: modulo(placement.y, height),
       })),
     }, true);
   };
 
-  const moveSelectedArtwork = (direction: -1 | 1) => {
+  const moveSelectedArtwork = (target: 'back' | 'front') => {
     const currentLayout = layoutRef.current;
     if (!currentLayout || !debugSelectionId) return;
 
     const currentIndex = currentLayout.placements.findIndex(
       (placement) => placement.id === debugSelectionId,
     );
-    const nextIndex = currentIndex + direction;
-    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= currentLayout.placements.length) return;
+    const targetIndex = target === 'back' ? 0 : currentLayout.placements.length - 1;
+    if (currentIndex < 0 || currentIndex === targetIndex) return;
 
     const placements = [...currentLayout.placements];
-    [placements[currentIndex], placements[nextIndex]] = [placements[nextIndex], placements[currentIndex]];
+    const [selectedPlacement] = placements.splice(currentIndex, 1);
+    if (target === 'back') placements.unshift(selectedPlacement);
+    else placements.push(selectedPlacement);
     commitLayout({ ...currentLayout, placements }, true);
   };
 
@@ -1138,6 +1139,13 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     ? layout?.placements.findIndex((placement) => placement.id === debugPlacement.id) ?? -1
     : -1;
 
+  const resizeSelectedArtworkWithWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
+    if (!debugMode || !debugSelectionId || event.ctrlKey || event.deltaY === 0) return;
+
+    event.preventDefault();
+    resizeSelectedArtwork(debugScalePercentage + (event.deltaY < 0 ? 5 : -5));
+  };
+
   return (
     <main
       className={`portfolio-shell${!introDismissed ? ' is-intro-open' : ''}${chatOpen ? ' is-chat-open' : ''}${debugMode ? ' is-debugging' : ''}${isDragging ? ' is-dragging' : ''}${isFocusing ? ' is-focusing' : ''}${detailVisible ? ' is-detail-open' : ''}`}
@@ -1164,6 +1172,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
         onPointerMove={moveGesture}
         onPointerUp={endGesture}
         onPointerCancel={endGesture}
+        onWheel={resizeSelectedArtworkWithWheel}
         aria-label="Infinite technology canvas. Drag to explore or use the arrow keys."
       >
         {layout && (
@@ -1175,11 +1184,12 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
                 style={{
                   width: layout.canvas.width,
                   height: layout.canvas.height,
-                  transform: `translate3d(${column * layout.canvas.width}px, ${row * layout.canvas.height}px, 0)`,
+                  left: column * layout.canvas.width,
+                  top: row * layout.canvas.height,
                 }}
                 aria-hidden={column !== 0 || row !== 0 ? true : undefined}
               >
-                {layout.placements.map((placement) => {
+                {layout.placements.map((placement, layerIndex) => {
                   const technology = technologyById.get(placement.id);
                   if (!technology) return null;
                   const keyboardCopy = column === 0 && row === 0;
@@ -1204,7 +1214,8 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
                         width: placement.width,
                         height: placement.height,
                         clipPath: placement.clipPath,
-                      }}
+                        '--artwork-layer': layerIndex + 1,
+                      } as CSSProperties}
                     >
                       <TechnologyArtwork technology={technology} lazy />
                     </button>
@@ -1272,7 +1283,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
               setDebugSelectionId(null);
             }} aria-label="Close layout editor">×</button>
           </div>
-          <p className="debug-panel__instructions">The blue line marks the repeating seam. Auto pack suggests new artwork scales and positions every time. You can then drag, resize, reorder, or export the result to <code>src/data/placements.json</code>.</p>
+          <p className="debug-panel__instructions">The blue line marks the repeating seam. Auto pack keeps the collection compact while varying its arrangement. Select artwork to drag it, scroll or use the slider to resize it, reorder it, or export the result to <code>src/data/placements.json</code>.</p>
           {layout && (
             <div className="debug-panel__canvas">
               <div className="debug-panel__selection-heading">
@@ -1334,15 +1345,15 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
               <div className="debug-panel__layers">
                 <button
                   type="button"
-                  onClick={() => moveSelectedArtwork(-1)}
+                  onClick={() => moveSelectedArtwork('back')}
                   disabled={debugLayerIndex <= 0}
-                >Send backward</button>
+                >Send to back</button>
                 <output>Layer {debugLayerIndex + 1} / {layout?.placements.length ?? 0}</output>
                 <button
                   type="button"
-                  onClick={() => moveSelectedArtwork(1)}
+                  onClick={() => moveSelectedArtwork('front')}
                   disabled={debugLayerIndex >= (layout?.placements.length ?? 0) - 1}
-                >Bring forward</button>
+                >Bring to front</button>
               </div>
             </div>
           ) : (

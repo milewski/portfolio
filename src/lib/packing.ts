@@ -8,9 +8,7 @@ const MASK_GRID_SIZE = 8;
 const SILHOUETTE_GAP = 1;
 const ALPHA_THRESHOLD = 24;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-const RANDOM_SCALE_MIN = 70;
-const RANDOM_SCALE_STEP = 5;
-const RANDOM_SCALE_STEPS = 15;
+const RANDOM_MIN_MOVE = 48;
 
 export interface Placement {
   id: string;
@@ -63,11 +61,6 @@ function shuffleInPlace<T>(values: T[]): void {
   }
 }
 
-function randomArtworkWidth(width: number): number {
-  const percentage = RANDOM_SCALE_MIN
-    + Math.floor(Math.random() * RANDOM_SCALE_STEPS) * RANDOM_SCALE_STEP;
-  return Math.round(width * percentage / 100);
-}
 
 function isSilhouetteClipPath(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith('polygon(') && value.endsWith(')');
@@ -252,6 +245,7 @@ function tryPack(
   silhouettes: Silhouette[],
   fixedPlacements: Placement[],
   canvas: LayoutFile['canvas'],
+  previousPlacements?: ReadonlyMap<string, Placement>,
   randomize = false,
 ): Placement[] | null {
   const columns = Math.ceil(canvas.width / MASK_GRID_SIZE);
@@ -291,13 +285,10 @@ function tryPack(
   }
 
   for (const silhouette of unpacked) {
-    const centerX = randomize
-      ? Math.floor(Math.random() * columns) - Math.round(silhouette.maskWidth / 2)
-      : Math.round(columns / 2 - silhouette.maskWidth / 2);
-    const centerY = randomize
-      ? Math.floor(Math.random() * rows) - Math.round(silhouette.maskHeight / 2)
-      : Math.round(rows / 2 - silhouette.maskHeight / 2);
+    const centerX = Math.round(columns / 2 - silhouette.maskWidth / 2);
+    const centerY = Math.round(rows / 2 - silhouette.maskHeight / 2);
     const angleOffset = randomize ? Math.random() * Math.PI * 2 : 0;
+    const previousPlacement = randomize ? previousPlacements?.get(silhouette.id) : undefined;
     const attempts = Math.max(columns * rows * 2, 12000);
     let location: { x: number; y: number } | null = null;
 
@@ -306,6 +297,18 @@ function tryPack(
       const angle = angleOffset + attempt * GOLDEN_ANGLE;
       const x = Math.round(centerX + Math.cos(angle) * radius);
       const y = Math.round(centerY + Math.sin(angle) * radius);
+
+      if (previousPlacement) {
+        const candidateX = modulo(x * MASK_GRID_SIZE, canvas.width);
+        const candidateY = modulo(y * MASK_GRID_SIZE, canvas.height);
+        const previousX = modulo(previousPlacement.x, canvas.width);
+        const previousY = modulo(previousPlacement.y, canvas.height);
+        const directX = Math.abs(candidateX - previousX);
+        const directY = Math.abs(candidateY - previousY);
+        const distanceX = Math.min(directX, canvas.width - directX);
+        const distanceY = Math.min(directY, canvas.height - directY);
+        if (Math.hypot(distanceX, distanceY) < RANDOM_MIN_MOVE) continue;
+      }
 
       if (canPlaceSilhouette(blocked, columns, rows, silhouette, x, y)) {
         location = { x, y };
@@ -328,6 +331,11 @@ function tryPack(
   }
 
   const orderedIds = new Set(fixedPlacements.map((placement) => placement.id));
+  if (previousPlacements) {
+    for (const id of previousPlacements.keys()) {
+      if (silhouetteById.has(id)) orderedIds.add(id);
+    }
+  }
   for (const silhouette of silhouettes) orderedIds.add(silhouette.id);
   return Array.from(orderedIds)
     .map((id) => placements.get(id))
@@ -361,20 +369,17 @@ export async function packTechnologies(
   }
   const silhouettes = await Promise.all(
     technologies.map((technology) => {
-      const width = options.randomize
-        ? randomArtworkWidth(technology.artWidth)
-        : importedById.get(technology.id)?.width ?? technology.artWidth;
+      const width = importedById.get(technology.id)?.width ?? technology.artWidth;
       return createSilhouette(technology, width);
     }),
   );
-  if (options.randomize) shuffleInPlace(silhouettes);
   const fixedPlacements = options.randomize
     ? []
     : imported?.placements.filter((placement) => technologyIds.has(placement.id)) ?? [];
   let canvas = getCanvasSize(silhouettes, imported);
 
   for (let expansion = 0; expansion < 5; expansion += 1) {
-    const placements = tryPack(silhouettes, fixedPlacements, canvas, options.randomize);
+    const placements = tryPack(silhouettes, fixedPlacements, canvas, importedById, options.randomize);
     if (placements) {
       return {
         version: LAYOUT_VERSION,
