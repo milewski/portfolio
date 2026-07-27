@@ -1,19 +1,35 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
+import PortfolioCanvas from '../components/PortfolioCanvas';
+import { createTechnologies } from '../data/technologies';
+
+const sourceImages = import.meta.glob('../../images/*.png', {
+	eager: true,
+	import: 'default',
+}) as Record<string, ImageMetadata>;
+const optimizedImages = Object.fromEntries(
+	await Promise.all(
+		Object.entries(sourceImages).map(async ([path, image]) => {
+			const optimized = await getImage({ src: image, format: 'webp', quality: 90 });
+			return [path, optimized.src];
+		}),
+	),
+);
+const technologies = createTechnologies(optimizedImages);
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
-		<link rel="icon" href={`${import.meta.env.BASE_URL}/favicon.ico`} />
 		<meta name="viewport" content="width=device-width" />
+		<meta name="description" content="An infinite, explorable atlas of technologies, tools, and field notes." />
+		<meta name="theme-color" content="#e9ecee" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Portfolio</title>
+		<title>Technology Field Notes · Milewski</title>
 	</head>
-	<body class="min-h-screen bg-slate-950 text-slate-50">
-		<main class="grid min-h-screen place-items-center">
-			<h1 class="text-4xl font-semibold tracking-tight">Portfolio</h1>
-		</main>
+	<body>
+		<PortfolioCanvas technologies={technologies} client:load />
 	</body>
 </html>
