@@ -1,6 +1,0 @@
-{$DOMAIN}:{$PORT} {
-    root public
-    gzip
-    ext .html
-    tls {$TLS}
-}
