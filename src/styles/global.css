@@ -60,11 +60,6 @@ a:focus-visible {
   overflow: hidden;
   color: var(--ink);
   background-color: var(--field);
-  background-image:
-    radial-gradient(circle at center, rgb(17 18 20 / 15%) 0 0.7px, transparent 0.8px),
-    linear-gradient(90deg, transparent calc(100% - 1px), rgb(17 18 20 / 3%) 0),
-    linear-gradient(transparent calc(100% - 1px), rgb(17 18 20 / 3%) 0);
-  background-size: 24px 24px, 120px 120px, 120px 120px;
 }
 
 .portfolio-shell::before {
@@ -247,6 +242,20 @@ a:focus-visible {
   left: 0;
   contain: layout style;
   pointer-events: none;
+  background-image:
+    linear-gradient(
+      26.565deg,
+      transparent calc(50% - 0.5px),
+      rgb(17 18 20 / 6%) 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      153.435deg,
+      transparent calc(50% - 0.5px),
+      rgb(17 18 20 / 6%) 50%,
+      transparent calc(50% + 0.5px)
+    );
+  background-size: 80px 40px;
 }
 
 .is-debugging .canvas-tile::before {
@@ -302,7 +311,6 @@ a:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: grayscale(1) contrast(1.08);
   pointer-events: none;
   -webkit-user-drag: none;
 }
@@ -382,8 +390,6 @@ a:focus-visible {
 
 .is-debugging .technology-artwork.is-debug-selected > img {
   filter:
-    grayscale(1)
-    contrast(1.08)
     drop-shadow(1px 0 0 var(--signal))
     drop-shadow(-1px 0 0 var(--signal))
     drop-shadow(0 1px 0 var(--signal))

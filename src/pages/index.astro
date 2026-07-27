@@ -4,7 +4,7 @@ import PortfolioCanvas from '../components/PortfolioCanvas';
 import { createTechnologies, type TechnologyArtwork } from '../data/technologies';
 
 const DUAL_STATE_SUFFIX = '--dual';
-const generatedArtwork = import.meta.glob('../generated/artwork/*.webp', {
+const generatedArtwork = import.meta.glob('../generated/artwork/**/*.webp', {
 	eager: true,
 	import: 'default',
 }) as Record<string, ImageMetadata>;
