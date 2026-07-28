@@ -6,14 +6,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "generate:artwork": "node scripts/generate-artwork-sprites.mjs",
-    "predev": "npm run generate:artwork",
     "dev": "astro dev",
-    "prebuild": "npm run generate:artwork",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "precheck": "npm run generate:artwork",
     "check": "astro check"
   },
   "dependencies": {
@@ -30,7 +26,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
-    "sharp": "^0.35.3",
     "typescript": "^6.0.3"
   }
 }

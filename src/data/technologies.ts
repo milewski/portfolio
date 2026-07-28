@@ -9,10 +9,6 @@ export interface TechnologyMedia {
   caption?: string;
   href?: string;
 }
-export interface TechnologyArtwork {
-  src: string;
-  frames: 1 | 2;
-}
 
 
 
@@ -27,12 +23,11 @@ export interface Technology {
   links: TechnologyLink[];
   media: TechnologyMedia[];
   image: string;
-  artworkFrames: 1 | 2;
   artWidth: number;
   order: number;
 }
 
-type TechnologyCopy = Omit<Technology, 'id' | 'image' | 'artworkFrames' | 'links' | 'media'> & {
+type TechnologyCopy = Omit<Technology, 'id' | 'image' | 'links' | 'media'> & {
   links?: TechnologyLink[];
   media?: TechnologyMedia[];
 };
@@ -128,9 +123,9 @@ function humanize(id: string): string {
     .join(' ');
 }
 
-export function createTechnologies(artworkSources: Record<string, TechnologyArtwork>): Technology[] {
-  return Object.entries(artworkSources)
-    .map(([id, artwork], index) => {
+export function createTechnologies(imageModules: Record<string, string>): Technology[] {
+  return Object.entries(imageModules)
+    .map(([id, image], index) => {
       const known = copy[id];
 
       return {
@@ -143,8 +138,7 @@ export function createTechnologies(artworkSources: Record<string, TechnologyArtw
         note: known?.note ?? 'A practical tool with a clear role in the wider system.',
         links: known?.links ?? [],
         media: known?.media ?? [],
-        image: artwork.src,
-        artworkFrames: artwork.frames,
+        image,
         artWidth: known?.artWidth ?? 300,
         order: known?.order ?? 1000 + index,
       };

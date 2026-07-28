@@ -1,22 +1,34 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import PortfolioCanvas from '../components/PortfolioCanvas';
-import { createTechnologies, type TechnologyArtwork } from '../data/technologies';
+import { createTechnologies } from '../data/technologies';
 
-const DUAL_STATE_SUFFIX = '--dual';
-const generatedArtwork = import.meta.glob('../generated/artwork/**/*.webp', {
+const sourceImages = import.meta.glob('../../images/**/*.png', {
 	eager: true,
 	import: 'default',
 }) as Record<string, ImageMetadata>;
-const artworkSources: Record<string, TechnologyArtwork> = Object.fromEntries(
-	Object.entries(generatedArtwork).map(([path, image]) => {
-		const fileId = path.split('/').pop()?.replace(/\.webp$/i, '') ?? path;
-		const dualState = fileId.endsWith(DUAL_STATE_SUFFIX);
-		const id = dualState ? fileId.slice(0, -DUAL_STATE_SUFFIX.length) : fileId;
-		return [id, { src: image.src, frames: dualState ? 2 : 1 }];
-	}),
+const sourceImagesById = new Map<string, { path: string; image: ImageMetadata }>();
+
+for (const [path, image] of Object.entries(sourceImages)) {
+	const filename = path.split('/').pop() ?? path;
+	const id = filename.replace(/\.png$/i, '');
+	const existing = sourceImagesById.get(id);
+	if (existing) {
+		throw new Error(`Artwork id "${id}" is duplicated by "${existing.path}" and "${path}".`);
+	}
+	sourceImagesById.set(id, { path, image });
+}
+
+const optimizedImages: Record<string, string> = Object.fromEntries(
+	await Promise.all(
+		Array.from(sourceImagesById, async ([id, source]) => {
+			const optimized = await getImage({ src: source.image, format: 'webp', quality: 90 });
+			return [id, optimized.src];
+		}),
+	),
 );
-const technologies = createTechnologies(artworkSources);
+const technologies = createTechnologies(optimizedImages);
 ---
 
 <html lang="en">

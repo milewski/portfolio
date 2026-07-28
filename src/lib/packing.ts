@@ -138,8 +138,7 @@ function createClipPath(mask: Uint8Array, width: number, height: number): string
 
 async function createSilhouette(technology: Technology, width: number): Promise<Silhouette> {
   const image = await loadImage(technology.image);
-  const frameWidth = image.naturalWidth / technology.artworkFrames;
-  const height = Math.round(width * (image.naturalHeight / frameWidth));
+  const height = Math.round(width * (image.naturalHeight / image.naturalWidth));
   const maskWidth = Math.max(1, Math.ceil(width / MASK_GRID_SIZE));
   const maskHeight = Math.max(1, Math.ceil(height / MASK_GRID_SIZE));
   const canvas = document.createElement('canvas');
@@ -152,7 +151,7 @@ async function createSilhouette(technology: Technology, width: number): Promise<
   canvas.width = maskWidth;
   canvas.height = maskHeight;
   context.clearRect(0, 0, maskWidth, maskHeight);
-  context.drawImage(image, 0, 0, frameWidth, image.naturalHeight, 0, 0, maskWidth, maskHeight);
+  context.drawImage(image, 0, 0, maskWidth, maskHeight);
 
   const pixels = context.getImageData(0, 0, maskWidth, maskHeight).data;
   const mask = new Uint8Array(maskWidth * maskHeight);

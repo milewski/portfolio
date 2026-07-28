@@ -316,51 +316,10 @@ a:focus-visible {
   -webkit-user-drag: none;
 }
 
-.technology-artwork > .technology-artwork__sprite-frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  max-width: none;
-  object-fit: fill;
-  transition: opacity 280ms ease;
-}
-
-.technology-artwork > .technology-artwork__sprite-frame--inactive {
-  transform: translate3d(0, 0, 0);
-}
-
-.technology-artwork > .technology-artwork__sprite-frame--active {
-  opacity: 0;
-  filter: none;
-  transform: translate3d(-50%, 0, 0);
-}
-
-@media (hover: hover) {
-  .technology-artwork:hover > .technology-artwork__sprite-frame--inactive {
-    opacity: 0;
-  }
-
-  .technology-artwork:hover > .technology-artwork__sprite-frame--active {
-    opacity: 1;
-  }
-}
-
-.technology-artwork:focus-visible > .technology-artwork__sprite-frame--inactive,
-.is-focusing .technology-artwork.is-selected > .technology-artwork__sprite-frame--inactive,
-.is-detail-open .technology-artwork.is-selected > .technology-artwork__sprite-frame--inactive {
-  opacity: 0;
-}
-
-.technology-artwork:focus-visible > .technology-artwork__sprite-frame--active,
-.is-focusing .technology-artwork.is-selected > .technology-artwork__sprite-frame--active,
-.is-detail-open .technology-artwork.is-selected > .technology-artwork__sprite-frame--active {
-  opacity: 1;
-}
 
 .is-detail-open .technology-artwork {
   opacity: 0.14;
-  filter: grayscale(1) blur(0.4px);
+  filter: blur(0.4px);
 }
 
 .is-focusing .technology-artwork.is-selected,

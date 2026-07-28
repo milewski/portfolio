@@ -2,8 +2,6 @@
 dist/
 # generated types
 .astro/
-# generated artwork
-src/generated/artwork/
 
 # dependencies
 node_modules/

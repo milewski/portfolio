@@ -79,40 +79,14 @@ interface TechnologyArtworkProps {
 }
 
 function TechnologyArtwork({ technology, lazy = false }: TechnologyArtworkProps) {
-  const loading = lazy ? 'lazy' : undefined;
-
-  if (technology.artworkFrames === 1) {
-    return (
-      <img
-        src={technology.image}
-        alt=""
-        draggable={false}
-        loading={loading}
-        decoding="async"
-      />
-    );
-  }
-
   return (
-    <>
-      <img
-        className="technology-artwork__sprite-frame technology-artwork__sprite-frame--inactive"
-        src={technology.image}
-        alt=""
-        draggable={false}
-        loading={loading}
-        decoding="async"
-      />
-      <img
-        className="technology-artwork__sprite-frame technology-artwork__sprite-frame--active"
-        src={technology.image}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        loading={loading}
-        decoding="async"
-      />
-    </>
+    <img
+      src={technology.image}
+      alt=""
+      draggable={false}
+      loading={lazy ? 'lazy' : undefined}
+      decoding="async"
+    />
   );
 }
 
