@@ -1,0 +1,1310 @@
+{
+  "version": 3,
+  "canvas": {
+    "width": 5120,
+    "height": 3520
+  },
+  "entry": {
+    "desktop": {
+      "x": 2560,
+      "y": 1560,
+      "zoom": 0.72
+    },
+    "mobile": {
+      "x": 3120,
+      "y": 1380,
+      "zoom": 0.42
+    }
+  },
+  "layers": [
+    {
+      "id": "clouds-west",
+      "asset": "decor/back-clouds",
+      "x": 0,
+      "y": 0,
+      "width": 1680,
+      "height": 560,
+      "hotspots": []
+    },
+    {
+      "id": "clouds-center",
+      "asset": "decor/back-clouds",
+      "x": 1720,
+      "y": 0,
+      "width": 1680,
+      "height": 560,
+      "hotspots": []
+    },
+    {
+      "id": "clouds-east",
+      "asset": "decor/back-clouds",
+      "x": 3440,
+      "y": 0,
+      "width": 1680,
+      "height": 560,
+      "hotspots": []
+    },
+    {
+      "id": "seam-top",
+      "asset": "decor/seam-fillers",
+      "x": 2260,
+      "y": 0,
+      "width": 600,
+      "height": 400,
+      "hotspots": []
+    },
+    {
+      "id": "seam-bottom",
+      "asset": "decor/seam-fillers",
+      "x": 2260,
+      "y": 3120,
+      "width": 600,
+      "height": 400,
+      "hotspots": []
+    },
+    {
+      "id": "seam-west",
+      "asset": "decor/seam-fillers",
+      "x": 0,
+      "y": 1300,
+      "width": 600,
+      "height": 400,
+      "hotspots": []
+    },
+    {
+      "id": "seam-east",
+      "asset": "decor/seam-fillers",
+      "x": 4520,
+      "y": 1300,
+      "width": 600,
+      "height": 400,
+      "hotspots": []
+    },
+    {
+      "id": "ground-upper-0",
+      "asset": "decor/ground-paths",
+      "x": 0,
+      "y": 600,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-upper-1",
+      "asset": "decor/ground-paths",
+      "x": 1260,
+      "y": 600,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-upper-2",
+      "asset": "decor/ground-paths",
+      "x": 2520,
+      "y": 600,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-upper-3",
+      "asset": "decor/ground-paths",
+      "x": 3800,
+      "y": 600,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-lower-0",
+      "asset": "decor/ground-paths",
+      "x": 0,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-lower-1",
+      "asset": "decor/ground-paths",
+      "x": 1260,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-lower-2",
+      "asset": "decor/ground-paths",
+      "x": 2520,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "ground-lower-3",
+      "asset": "decor/ground-paths",
+      "x": 3800,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "cables-west",
+      "asset": "decor/server-cables",
+      "x": 760,
+      "y": 900,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "cables-center",
+      "asset": "decor/server-cables",
+      "x": 2060,
+      "y": 980,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "cables-east",
+      "asset": "decor/server-cables",
+      "x": 3360,
+      "y": 900,
+      "width": 1320,
+      "height": 880,
+      "hotspots": []
+    },
+    {
+      "id": "district-cloud",
+      "asset": "districts/cloud-observability-station",
+      "x": 240,
+      "y": 120,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "aliyun",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "aws",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "vultr",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "terraform",
+          "shape": "rect",
+          "x": 79,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "ansible",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "github-actions",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "grafana",
+          "shape": "rect",
+          "x": 79,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-ai",
+      "asset": "districts/ai-model-lab",
+      "x": 1900,
+      "y": 120,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "lm-studio",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "hugging-face",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "qwen",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "z-image",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "glm",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "comfyui",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "candle",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "burn",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "rtx-5090",
+          "shape": "rect",
+          "x": 79,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "hero-ollama",
+      "asset": "heroes/ollama-llama",
+      "x": 2940,
+      "y": 220,
+      "width": 280,
+      "height": 280,
+      "hotspots": [
+        {
+          "storyId": "ollama",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "district-places",
+      "asset": "districts/places-language-garden",
+      "x": 3560,
+      "y": 160,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "china",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "brazil",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "poland",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "kung-fu",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "hero-duolingo",
+      "asset": "heroes/duolingo-traveler",
+      "x": 4600,
+      "y": 280,
+      "width": 280,
+      "height": 280,
+      "hotspots": [
+        {
+          "storyId": "duolingo",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "district-infrastructure",
+      "asset": "districts/infrastructure-yard",
+      "x": 80,
+      "y": 940,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "traefik",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "docker-compose",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "docker-swarm",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "frankenphp",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 13,
+          "height": 34
+        },
+        {
+          "storyId": "caddy",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "nginx",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "servers",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "hero-docker",
+      "asset": "heroes/docker-whale",
+      "x": 1100,
+      "y": 1050,
+      "width": 280,
+      "height": 280,
+      "hotspots": [
+        {
+          "storyId": "docker",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "district-php",
+      "asset": "districts/php-workshop",
+      "x": 1260,
+      "y": 940,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "laravel",
+          "shape": "rect",
+          "x": 7,
+          "y": 10,
+          "width": 13,
+          "height": 34
+        },
+        {
+          "storyId": "laravel-nova",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "filament",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "composer",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "redis",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "mysql",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "postgresql",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "horizon",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "hero-php",
+      "asset": "heroes/php-elephant",
+      "x": 2250,
+      "y": 1070,
+      "width": 280,
+      "height": 280,
+      "hotspots": [
+        {
+          "storyId": "php",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "district-rust",
+      "asset": "districts/rust-systems-forge",
+      "x": 2460,
+      "y": 940,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "cargo",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "tauri",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "webassembly",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "bevy",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "cuda",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "hero-rust",
+      "asset": "heroes/rust-forge",
+      "x": 3380,
+      "y": 1080,
+      "width": 360,
+      "height": 360,
+      "hotspots": [
+        {
+          "storyId": "rust",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "hero-ferris",
+      "asset": "heroes/ferris-guide",
+      "x": 3160,
+      "y": 1480,
+      "width": 280,
+      "height": 280,
+      "hotspots": [
+        {
+          "storyId": "ferris",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "district-electronics",
+      "asset": "districts/electronics-bench",
+      "x": 3740,
+      "y": 940,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "espressif",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "esp-idf",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "apio",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "electronics",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "raspberry-pi",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "stm32",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "verilog-fpga",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "hardware",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "hero-esp32",
+      "asset": "heroes/esp32-robot",
+      "x": 4780,
+      "y": 1070,
+      "width": 280,
+      "height": 280,
+      "hotspots": [
+        {
+          "storyId": "esp32",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "hero-nas",
+      "asset": "heroes/synology-nas-tower",
+      "x": 1500,
+      "y": 400,
+      "width": 360,
+      "height": 360,
+      "hotspots": [
+        {
+          "storyId": "synology-nas",
+          "shape": "ellipse",
+          "x": 12,
+          "y": 12,
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "district-js",
+      "asset": "districts/js-runtime-factory",
+      "x": 80,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "javascript",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "typescript",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "nodejs",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "npm",
+          "shape": "rect",
+          "x": 79,
+          "y": 10,
+          "width": 13,
+          "height": 34
+        },
+        {
+          "storyId": "yarn",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "bun",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "vite",
+          "shape": "rect",
+          "x": 79,
+          "y": 56,
+          "width": 13,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-frontend",
+      "asset": "districts/frontend-studio",
+      "x": 1260,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "react",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "nextjs",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "svelte",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "vue",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "sass",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "tailwind",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "threejs",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "pixijs",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-workstation",
+      "asset": "districts/workstation-room",
+      "x": 2460,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "imac",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "ultrawide-monitor",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "zsa-moonlander",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "mechanical-keyboards",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "mx-master",
+          "shape": "rect",
+          "x": 79,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "proart-pc-case",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "windows",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "linux",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "macos",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "nixos",
+          "shape": "rect",
+          "x": 79,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-mobile",
+      "asset": "districts/mobile-comms-kiosk",
+      "x": 3740,
+      "y": 1840,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "android",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "dart",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "flutter",
+          "shape": "rect",
+          "x": 79,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "telegram",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "discord",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-design",
+      "asset": "districts/design-studio",
+      "x": 240,
+      "y": 2640,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "photoshop",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "illustrator",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "after-effects",
+          "shape": "rect",
+          "x": 60,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "indesign",
+          "shape": "rect",
+          "x": 79,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "figma",
+          "shape": "rect",
+          "x": 3,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "sketch",
+          "shape": "rect",
+          "x": 41,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "cinema4d",
+          "shape": "rect",
+          "x": 79,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-ide",
+      "asset": "districts/ide-toolbench",
+      "x": 1560,
+      "y": 2640,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "phpstorm-rustrover",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "zed",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-crypto",
+      "asset": "districts/crypto-exchange",
+      "x": 2680,
+      "y": 2640,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "bitcoin",
+          "shape": "rect",
+          "x": 22,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "solana",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "district-gaming",
+      "asset": "districts/retro-gaming-lounge",
+      "x": 3740,
+      "y": 2640,
+      "width": 1320,
+      "height": 880,
+      "hotspots": [
+        {
+          "storyId": "nintendo-switch",
+          "shape": "rect",
+          "x": 3,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "nintendo-64",
+          "shape": "rect",
+          "x": 41,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "game-boy",
+          "shape": "rect",
+          "x": 79,
+          "y": 10,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "game-boy-advance",
+          "shape": "rect",
+          "x": 22,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        },
+        {
+          "storyId": "mega-drive",
+          "shape": "rect",
+          "x": 60,
+          "y": 56,
+          "width": 17,
+          "height": 34
+        }
+      ]
+    },
+    {
+      "id": "trees-nw",
+      "asset": "decor/trees-crates",
+      "x": 1100,
+      "y": 500,
+      "width": 420,
+      "height": 420,
+      "hotspots": []
+    },
+    {
+      "id": "trees-n",
+      "asset": "decor/trees-crates",
+      "x": 1650,
+      "y": 740,
+      "width": 420,
+      "height": 420,
+      "hotspots": []
+    },
+    {
+      "id": "trees-ne",
+      "asset": "decor/trees-crates",
+      "x": 3400,
+      "y": 700,
+      "width": 420,
+      "height": 420,
+      "hotspots": []
+    },
+    {
+      "id": "trees-east",
+      "asset": "decor/trees-crates",
+      "x": 4500,
+      "y": 700,
+      "width": 420,
+      "height": 420,
+      "hotspots": []
+    },
+    {
+      "id": "trees-sw",
+      "asset": "decor/trees-crates",
+      "x": 900,
+      "y": 2240,
+      "width": 420,
+      "height": 420,
+      "hotspots": []
+    },
+    {
+      "id": "trees-se",
+      "asset": "decor/trees-crates",
+      "x": 3350,
+      "y": 2240,
+      "width": 420,
+      "height": 420,
+      "hotspots": []
+    },
+    {
+      "id": "clutter-west",
+      "asset": "decor/foreground-clutter",
+      "x": 0,
+      "y": 2960,
+      "width": 1680,
+      "height": 560,
+      "hotspots": []
+    },
+    {
+      "id": "clutter-center",
+      "asset": "decor/foreground-clutter",
+      "x": 1720,
+      "y": 2960,
+      "width": 1680,
+      "height": 560,
+      "hotspots": []
+    },
+    {
+      "id": "clutter-east",
+      "asset": "decor/foreground-clutter",
+      "x": 3440,
+      "y": 2960,
+      "width": 1680,
+      "height": 560,
+      "hotspots": []
+    }
+  ]
+}
