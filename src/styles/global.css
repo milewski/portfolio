@@ -232,6 +232,7 @@ a:focus-visible {
   left: 0;
   width: 0;
   height: 0;
+  transform-origin: 0 0;
   will-change: transform;
   transition: none;
 }
@@ -739,6 +740,75 @@ a:focus-visible {
 .canvas-crosshair span:last-child {
   width: 1px;
   height: 18px;
+}
+
+.canvas-zoom {
+  position: fixed;
+  z-index: 25;
+  right: 24px;
+  bottom: 56px;
+  display: grid;
+  grid-template-columns: 38px 58px 38px;
+  border: 1px solid var(--ink);
+  background: rgb(247 248 246 / 90%);
+  box-shadow: 4px 4px 0 rgb(17 18 20 / 14%);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 0s linear 0s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.canvas-zoom button,
+.canvas-zoom output {
+  display: grid;
+  min-width: 0;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  font-family: var(--utility);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.canvas-zoom button {
+  cursor: pointer;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+
+.canvas-zoom output {
+  border-right: 1px solid rgb(17 18 20 / 24%);
+  border-left: 1px solid rgb(17 18 20 / 24%);
+}
+
+.canvas-zoom button:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.canvas-zoom button:disabled {
+  cursor: default;
+  opacity: 0.28;
+}
+
+.is-debugging .canvas-zoom {
+  right: auto;
+  left: 24px;
+}
+
+.is-intro-open .canvas-zoom,
+.is-chat-open .canvas-zoom,
+.is-detail-open .canvas-zoom {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s, 0s, 180ms;
+  transform: translateY(8px);
 }
 
 .canvas-footer {
@@ -1557,7 +1627,6 @@ a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .portfolio-shell:not(.is-detail-open) .technology-artwork:hover {
-    z-index: 5;
     filter: drop-shadow(0 12px 10px rgb(17 18 20 / 12%));
     transform: translateZ(0) scale(1.035);
   }
@@ -1591,6 +1660,17 @@ a:focus-visible {
 
   .canvas-header__status {
     display: none;
+  }
+
+  .canvas-zoom {
+    top: max(76px, calc(env(safe-area-inset-top) + 62px));
+    right: max(14px, env(safe-area-inset-right));
+    bottom: auto;
+  }
+
+  .is-debugging .canvas-zoom {
+    right: auto;
+    left: max(14px, env(safe-area-inset-left));
   }
 
   .canvas-footer {

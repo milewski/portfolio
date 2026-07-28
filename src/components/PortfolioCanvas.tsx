@@ -30,6 +30,9 @@ const DETAIL_MAX_ARTWORK_SCALE = 1.14;
 const DESKTOP_PANEL_LEFT_RATIO = 0.43;
 const MOBILE_PANEL_TOP_RATIO = 0.46;
 const PAN_STEP = 72;
+const MIN_CANVAS_ZOOM = 0.4;
+const MAX_CANVAS_ZOOM = 2;
+const CANVAS_ZOOM_STEP = 0.1;
 const CONTACT_EMAIL = 'rafael.milewski@gmail.com';
 const GITHUB_AVATAR_URL = 'https://avatars.githubusercontent.com/u/2874967?v=4';
 
@@ -121,8 +124,9 @@ function modulo(value: number, modulus: number): number {
 function getDetailArtworkScale(
   placement: Placement | undefined,
   viewport: { width: number; height: number },
+  canvasZoom: number,
 ): number {
-  if (!placement) return DETAIL_MAX_ARTWORK_SCALE;
+  if (!placement) return DETAIL_MAX_ARTWORK_SCALE / canvasZoom;
 
   const isMobile = viewport.width <= 720;
   const maxWidth = isMobile
@@ -132,9 +136,9 @@ function getDetailArtworkScale(
     ? viewport.height * MOBILE_PANEL_TOP_RATIO - 24
     : viewport.height - 48;
   return Math.min(
-    DETAIL_MAX_ARTWORK_SCALE,
-    Math.max(1, maxWidth) / placement.width,
-    Math.max(1, maxHeight) / placement.height,
+    DETAIL_MAX_ARTWORK_SCALE / canvasZoom,
+    Math.max(1, maxWidth) / (placement.width * canvasZoom),
+    Math.max(1, maxHeight) / (placement.height * canvasZoom),
   );
 }
 
@@ -543,6 +547,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
   const gestureRef = useRef<DragGesture | null>(null);
   const panRef = useRef<PanPosition>({ x: 0, y: 0 });
   const layoutRef = useRef<LayoutFile | null>(null);
+  const canvasZoomRef = useRef(1);
   const inertiaFrameRef = useRef<number | null>(null);
   const detailTimerRef = useRef<number | null>(null);
   const focusFrameRef = useRef<number | null>(null);
@@ -550,6 +555,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
   const reducedMotionRef = useRef(false);
 
   const [layout, setLayout] = useState<LayoutFile | null>(null);
+  const [canvasZoom, setCanvasZoom] = useState(1);
   const [viewport, setViewport] = useState({ width: 1440, height: 900 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -572,11 +578,34 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     panRef.current = next;
     if (!worldRef.current || !layoutRef.current) return;
 
-    const { width, height } = layoutRef.current.canvas;
+    const zoom = canvasZoomRef.current;
+    const width = layoutRef.current.canvas.width * zoom;
+    const height = layoutRef.current.canvas.height * zoom;
     const offsetX = modulo(next.x, width) - width;
     const offsetY = modulo(next.y, height) - height;
-    worldRef.current.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
+    worldRef.current.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${zoom})`;
   }, []);
+
+  const updateCanvasZoom = useCallback((requestedZoom: number, anchor?: PanPosition) => {
+    const nextZoom = Math.round(
+      Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, requestedZoom)) * 1000,
+    ) / 1000;
+    const currentZoom = canvasZoomRef.current;
+    if (nextZoom === currentZoom) return;
+
+    const pivot = anchor ?? {
+      x: (viewportRef.current?.clientWidth ?? window.innerWidth) / 2,
+      y: (viewportRef.current?.clientHeight ?? window.innerHeight) / 2,
+    };
+    const ratio = nextZoom / currentZoom;
+    const currentPan = panRef.current;
+    canvasZoomRef.current = nextZoom;
+    setCanvasZoom(nextZoom);
+    applyPan({
+      x: pivot.x - (pivot.x - currentPan.x) * ratio,
+      y: pivot.y - (pivot.y - currentPan.y) * ratio,
+    });
+  }, [applyPan]);
 
   const commitLayout = useCallback((next: LayoutFile, persist = false) => {
     layoutRef.current = next;
@@ -650,8 +679,8 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
 
   const tileCoordinates = useMemo(() => {
     if (!layout) return [];
-    const columnCount = Math.ceil(viewport.width / layout.canvas.width) + 1;
-    const rowCount = Math.ceil(viewport.height / layout.canvas.height) + 1;
+    const columnCount = Math.ceil(viewport.width / (layout.canvas.width * canvasZoom)) + 1;
+    const rowCount = Math.ceil(viewport.height / (layout.canvas.height * canvasZoom)) + 1;
     const coordinates: Array<{ column: number; row: number }> = [];
 
     for (let row = 0; row < rowCount; row += 1) {
@@ -661,7 +690,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     }
 
     return coordinates;
-  }, [layout, viewport]);
+  }, [canvasZoom, layout, viewport]);
 
   const stopInertia = useCallback(() => {
     if (inertiaFrameRef.current === null) return;
@@ -731,9 +760,10 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     }
 
     const placement = layoutRef.current?.placements.find((candidate) => candidate.id === technologyId);
-    const artworkScale = getDetailArtworkScale(placement, viewport);
-    const visualWidth = (placement?.width ?? 0) * artworkScale;
-    const visualHeight = (placement?.height ?? 0) * artworkScale;
+    const worldZoom = canvasZoomRef.current;
+    const artworkScale = getDetailArtworkScale(placement, viewport, worldZoom);
+    const visualWidth = (placement?.width ?? 0) * artworkScale * worldZoom;
+    const visualHeight = (placement?.height ?? 0) * artworkScale * worldZoom;
     let focusX = viewport.width * 0.28;
     let focusY = viewport.height / 2;
 
@@ -843,8 +873,8 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     const currentLayout = layoutRef.current;
     const nextPlacement = {
       ...gesture.startPlacement,
-      x: modulo(gesture.startPlacement.x + deltaX, currentLayout.canvas.width),
-      y: modulo(gesture.startPlacement.y + deltaY, currentLayout.canvas.height),
+      x: modulo(gesture.startPlacement.x + deltaX / canvasZoomRef.current, currentLayout.canvas.width),
+      y: modulo(gesture.startPlacement.y + deltaY / canvasZoomRef.current, currentLayout.canvas.height),
     };
     const nextLayout = {
       ...currentLayout,
@@ -938,9 +968,10 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
 
   const centerTechnology = (placement: Placement) => {
     if (!layoutRef.current) return;
+    const zoom = canvasZoomRef.current;
     applyPan({
-      x: viewport.width / 2 - placement.x - placement.width / 2,
-      y: viewport.height / 2 - placement.y - placement.height / 2,
+      x: viewport.width / 2 - (placement.x + placement.width / 2) * zoom,
+      y: viewport.height / 2 - (placement.y + placement.height / 2) * zoom,
     });
   };
 
@@ -1114,7 +1145,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
   const selectedPlacement = selectedId
     ? layout?.placements.find((placement) => placement.id === selectedId)
     : undefined;
-  const selectedArtworkScale = getDetailArtworkScale(selectedPlacement, viewport);
+  const selectedArtworkScale = getDetailArtworkScale(selectedPlacement, viewport, canvasZoom);
   const focusCopyCoordinates = useMemo(() => {
     if (!selectedPlacement) return [];
     const topRow = tileCoordinates
@@ -1139,11 +1170,19 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
     ? layout?.placements.findIndex((placement) => placement.id === debugPlacement.id) ?? -1
     : -1;
 
-  const resizeSelectedArtworkWithWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
-    if (!debugMode || !debugSelectionId || event.ctrlKey || event.deltaY === 0) return;
+  const handleCanvasWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
+    if (event.deltaY === 0) return;
 
     event.preventDefault();
-    resizeSelectedArtwork(debugScalePercentage + (event.deltaY < 0 ? 5 : -5));
+    if (debugMode && debugSelectionId && !event.ctrlKey) {
+      resizeSelectedArtwork(debugScalePercentage + (event.deltaY < 0 ? 5 : -5));
+      return;
+    }
+
+    updateCanvasZoom(
+      canvasZoomRef.current * Math.exp(-event.deltaY * 0.0015),
+      { x: event.clientX, y: event.clientY },
+    );
   };
 
   return (
@@ -1172,7 +1211,7 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
         onPointerMove={moveGesture}
         onPointerUp={endGesture}
         onPointerCancel={endGesture}
-        onWheel={resizeSelectedArtworkWithWheel}
+        onWheel={handleCanvasWheel}
         aria-label="Infinite technology canvas. Drag to explore or use the arrow keys."
       >
         {layout && (
@@ -1247,8 +1286,26 @@ export default function PortfolioCanvas({ technologies }: PortfolioCanvasProps) 
         <div className="canvas-crosshair" aria-hidden="true"><span /><span /></div>
       </div>
 
+      <nav className="canvas-zoom" aria-label="Canvas zoom">
+        <button
+          type="button"
+          onClick={() => updateCanvasZoom(canvasZoom - CANVAS_ZOOM_STEP)}
+          disabled={canvasZoom <= MIN_CANVAS_ZOOM}
+          aria-label="Zoom canvas out"
+        >−</button>
+        <output aria-label={`Canvas zoom ${Math.round(canvasZoom * 100)} percent`}>
+          {Math.round(canvasZoom * 100)}%
+        </output>
+        <button
+          type="button"
+          onClick={() => updateCanvasZoom(canvasZoom + CANVAS_ZOOM_STEP)}
+          disabled={canvasZoom >= MAX_CANVAS_ZOOM}
+          aria-label="Zoom canvas in"
+        >+</button>
+      </nav>
+
       <footer className="canvas-footer">
-        <p><span className="canvas-footer__desktop">Drag to roam · Arrow keys to move · </span>Tap a mark to read</p>
+        <p><span className="canvas-footer__desktop">Drag to roam · Scroll to zoom · Arrow keys to move · </span>Tap a mark to read</p>
         <p>Ctrl + Q <span>layout editor</span></p>
       </footer>
 
