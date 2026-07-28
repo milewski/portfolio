@@ -10,7 +10,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "guide:world": "node scripts/render-world-guide.mjs",
+    "audit:world": "node scripts/audit-world-assets.mjs",
+    "test:world": "tsx --test scripts/world.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.1",
@@ -26,6 +29,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
+    "@types/node": "^26.1.2",
+    "sharp": "^0.35.3",
+    "tsx": "^4.23.1",
     "typescript": "^6.0.3"
   }
 }
