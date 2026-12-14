@@ -1,0 +1,66 @@
+// Check both the structure and an actual three.js import of the interchange file.
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {AnimationMixer,Vector3} from 'three';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {validateBytes} from 'gltf-validator';
+
+const bytes=fs.readFileSync(new URL('../lantern-post.glb',import.meta.url));
+const {issues}=await validateBytes(new Uint8Array(bytes),{maxIssues:2000});
+assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,5)));
+const asset=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
+const {scene,animations}=asset;
+assert.equal(animations.length,1);
+assert.equal(animations[0].duration,48);
+const mixer=new AnimationMixer(scene);
+mixer.clipAction(animations[0]).play();
+const named=new Map();
+scene.traverse(obj=>{if(obj.userData.name)named.set(obj.userData.name,obj)});
+for(const name of ['Moby Dock','ZSA Moonlander','FrankenPHP • dab','Traefik • line up','SQLite • dispatch ledger','Slonik • car badge']){
+  assert(named.has(name),name+' was missing on import');
+}
+const owl=named.get('Duo • language courier'),wall=named.get('Post office • name stickers');
+assert(owl&&wall&&!named.has('Swift')&&!named.has('Swallow wing'));
+for(const letter of '拉斐尔')assert.equal(named.get('Sticker • '+letter).parent,wall);
+mixer.setTime(5.119);
+const above=owl.getWorldPosition(new Vector3()),corner=wall.getWorldPosition(new Vector3());
+mixer.setTime(31.33);
+assert(above.y>11&&owl.getWorldPosition(new Vector3()).y<2);
+assert(corner.distanceTo(wall.getWorldPosition(new Vector3()))<.00001);
+const water=asset.parser.json.materials.find(m=>m.name==='Canal');
+assert(water?.alphaMode==='BLEND'&&water.pbrMetallicRoughness.baseColorFactor[3]<.5);
+const bed=named.get('Beneath the canal');
+for(const [id,label] of [['jQuery • tube set','jQuery'],['CorelDRAW • 3½ inch disk','CorelDRAW'],['JavaScript • field manual','JavaScript manual']]){
+  const part=named.get(id);
+  assert(part&&part.parent===bed&&part.userData.technologies.includes(label)&&part.position.z<-.9,id);
+}
+const fish=named.get('Minnow 01');
+mixer.setTime(0);const start=fish.getWorldPosition(new Vector3());
+mixer.setTime(4);
+assert(start.distanceTo(fish.getWorldPosition(new Vector3()))>2);
+const flukes=named.get('Moby • flukes');
+assert.equal(flukes.morphTargetInfluences.length,4);
+const whale=named.get('Moby Dock');
+const at=t=>{
+  mixer.setTime(t);scene.updateMatrixWorld(true);
+  const p=whale.getWorldPosition(new Vector3());
+  const tip=Array.from({length:flukes.geometry.attributes.position.count},(_,i)=>flukes.getVertexPosition(i,new Vector3()).z);
+  return {p:p.toArray(),tip,weights:flukes.morphTargetInfluences.slice()};
+};
+const dock=at(5.867),kick=at(32.35),out=at(35.6);
+const flex=dock.tip.reduce((best,z,i)=>Math.max(Math.abs(kick.tip[i]-z),best),0);
+assert(kick.weights[2]>.5&&flex>.4);
+const pos=new Vector3(),core=new Vector3();
+for(let i=0;i<=2880;i+=5){
+  mixer.setTime(i/60);scene.updateMatrixWorld(true);
+  named.get('Kite • printed guards').getWorldPosition(pos);
+  named.get('Kite • flight deck').getWorldPosition(core);
+  if(i>26.607*60&&i<47.22*60)assert(pos.distanceTo(core)<.00031,'Split drone at frame '+i);
+  if(i===240)assert(pos.x>10);
+  if(i===1115)assert(Math.abs(pos.x)<1.99);
+  if(i===2445)assert(pos.y>4.38);
+  if(i===2700)assert(pos.distanceTo(new Vector3(-14.209,3.963,3.534))<.006);
+}
+assert(out.p[0]-dock.p[0]>10);
+console.log('glTF verified',bytes.length,'bytes,',animations[0].tracks.length,'animated properties and',issues.numWarnings,'warnings');
+console.log('Fluke travel',flex,'with drone print, handoff, flight and landing verified');

@@ -9,8 +9,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "lantern-post": "node lantern-post/web/local.mjs 4788",
     "astro": "astro",
     "check": "astro check",
+    "check:lantern-post": "uv run --no-project --python 3.12 python lantern-post/source/build.py check-files",
     "guide:world": "node scripts/render-world-guide.mjs",
     "audit:world": "node scripts/audit-world-assets.mjs",
     "test:world": "tsx --test scripts/world.test.ts"

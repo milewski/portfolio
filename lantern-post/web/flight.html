@@ -1,0 +1,51 @@
+<svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><defs>
+<symbol id="droneIcon" viewBox="0 0 24 24">
+  <circle cx="5.6" cy="5.8" r="3.75"/><circle cx="18.4" cy="5.8" r="3.75"/>
+  <circle cx="5.6" cy="18.2" r="3.75"/><circle cx="18.4" cy="18.2" r="3.75"/>
+  <path d="m5.6 5.8 5 5m-5 7.4 5-5m7.8 5-5-5m5-7.4-5 5M10 10h4v4h-4z"/>
+</symbol>
+<symbol id="radioIcon" viewBox="0 0 24 24"><path d="m6.2 8-1.6-5M17.8 8l1.6-5M5.6 8.3h12.8q2 0 2.5 2.5l1.2 7q.4 2.5-1.2 2.9t-3-1.3l-2.1-2.7H8.2l-2.1 2.7q-1.4 1.7-3 1.3t-1.2-2.9l1.2-7q.5-2.5 2.5-2.5Z"/><path d="M5.5 12.5h4M7.5 10.5v4m8-1h.1m2-2h.1"/></symbol>
+<symbol id="houseIcon" viewBox="0 0 24 24"><path d="M3 12 12 3l9 9M6 9v11h12V9M10 20v-6h4v6"/></symbol>
+<symbol id="crossIcon" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="cameraIcon" viewBox="0 0 24 24"><path d="M8.2 6 10 3h4l1.9 3h3.6A1.5 1.5 0 0 1 21 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-11A1.5 1.5 0 0 1 4.5 6z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<script type="application/octet-stream" id="survey">__CLEARANCE__</script>
+<section id="radio" hidden aria-label="Kite drone">
+  <div id="reading" class="glass">
+    <svg id="bearing" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="m16 6-7 17 7-3 7 3z"/></svg>
+    <span id="location"><b id="stageName" role="status">Test flight</b><span id="mission"></span></span>
+    <button id="radioSound" aria-label="Enable sound"><svg><use href="#quietIcon"/></svg></button>
+    <button id="radioMix" aria-label="Sound settings · N" aria-controls="mix" aria-expanded="false"><svg><use href="#mixUp"/></svg></button>
+    <button id="retire" aria-label="Exit drone mode · Esc" title="Exit · Esc"><svg><use href="#crossIcon"/></svg></button>
+  </div>
+  <div id="broadcast" class="glass" hidden>
+    <button id="buildPlay" aria-label="Pause build"><svg><use href="#pauseIcon"/></svg></button>
+    <input aria-label="Drone build time, seconds" id="buildSeek" type="range" min="0" max="47.99" step=".001" value="0">
+    <time id="buildTime">0:00</time>
+    <i class="split"></i>
+    <button id="takeOver"><svg><use href="#radioIcon"/></svg>Fly<kbd>P</kbd></button>
+  </div>
+  <div id="telemetry" class="glass" hidden>
+    <span class="control"><kbd>WASD</kbd> Move</span>
+    <span class="control"><kbd>Q</kbd><kbd>E</kbd> Turn</span>
+    <span class="control"><kbd>Space</kbd> Up</span>
+    <span class="control"><kbd>Shift</kbd> Down</span>
+    <span class="split"></span>
+    <button id="viewfinder" title="Switch camera · C" aria-label="Switch camera"><svg><use href="#cameraIcon"/></svg><span>Chase</span><kbd>C</kbd></button>
+    <button id="return" title="Fly home · H"><svg><use href="#houseIcon"/></svg>Land<kbd>H</kbd></button>
+  </div>
+  <div id="thumbs" hidden>
+    <div class="crosspad glass">
+      <button data-key="KeyW" aria-label="Forward">↑</button>
+      <button data-key="KeyA" aria-label="Left">←</button>
+      <button data-key="KeyD" aria-label="Right">→</button>
+      <button data-key="KeyS" aria-label="Back">↓</button>
+    </div>
+    <div class="crosspad glass">
+      <button data-key="Space" aria-label="Climb">+</button>
+      <button data-key="KeyQ" aria-label="Turn left">↶</button>
+      <button data-key="KeyE" aria-label="Turn right">↷</button>
+      <button data-key="ShiftLeft" aria-label="Descend">−</button>
+    </div>
+  </div>
+</section>

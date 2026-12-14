@@ -1,0 +1,25 @@
+<script type="application/json" id="tapeIndex">__SOUND_INDEX__</script>
+<script type="application/octet-stream" id="tape">__SOUND_TAKES__</script>
+<svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><defs>
+ <symbol id="waveIcon" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></symbol>
+ <symbol id="mixUp" viewBox="0 0 14 14"><path d="m3 9 4-4 4 4"/></symbol>
+</defs></svg>
+<section id="mix" class="glass" aria-label="Sound settings" hidden>
+ <header><svg><use href="#waveIcon"/></svg><h2>Village sound</h2>
+  <button id="mixMute" title="Mute"><svg><use href="#soundIcon"/></svg></button>
+  <button id="mixClose" aria-label="Close sound settings"><svg><use href="#crossIcon"/></svg></button>
+ </header>
+ <div id="levels">
+  <label>Volume<input data-bus="master" type="range" min="0" max="100" value="82"><output></output></label>
+  <label>Water &amp; fish<input data-bus="water" type="range" min="0" max="100" value="83"><output></output></label>
+  <label>Wildlife<input data-bus="nature" type="range" min="0" max="100" value="75"><output></output></label>
+  <label>Footsteps<input data-bus="steps" type="range" min="0" max="100" value="90"><output></output></label>
+  <label>Village<input data-bus="work" type="range" min="0" max="100" value="80"><output></output></label>
+  <label>Drone<input data-bus="air" type="range" min="0" max="100" value="69"><output></output></label>
+  <label>Encounters<input data-bus="story" type="range" min="0" max="100" value="78"><output></output></label>
+ </div>
+ <label id="spatialMode"><input type="checkbox" id="binaural" checked aria-describedby="spaceHint">3D sound</label>
+ <p id="spaceHint">Headphones make direction easier to hear.</p>
+ <label id="quietMode"><input type="checkbox" id="natureOnly" aria-describedby="ambientHint">Ambience only</label>
+ <p id="ambientHint">Water and wildlife. Encounters still run.</p>
+</section>

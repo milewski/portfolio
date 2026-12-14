@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__ · Lantern Post</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10191c">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;--paper:#fff8e9;--gold:#ffc976;--mute:#a6b6b9;--line:#314044;--gap:clamp(16px,2.4vw,40px);background:#10191c;color:var(--paper)}
+body{margin:0 auto;padding:0 var(--gap);max-width:2200px;height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);font:14px/1.4 system-ui,sans-serif}
+button,a{display:inline-flex;align-items:center;gap:9px;color:inherit;border:0;font:inherit;padding:0;background:none;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button:hover,a:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg{stroke:currentColor;width:19px;height:19px;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex:none}
+header,nav,footer,.tools,.caption,.byline{display:flex;align-items:center}
+header{justify-content:space-between;gap:16px;padding:clamp(18px,3.8vh,42px) 0 clamp(13px,2.6vh,32px)}
+.byline{gap:clamp(16px,2.4vw,36px)}
+.brand{font-weight:650;white-space:nowrap;font-size:16px;letter-spacing:-.02em}
+.brand svg{width:32px;height:25px;color:var(--gold)}
+h1{font:normal clamp(24px,2vw,34px)/1.2 Georgia,serif;letter-spacing:-.025em;margin:0;border-left:1px solid var(--line);padding-left:var(--gap)}
+#ride{font-size:14px;background:var(--gold);color:#142023;font-weight:650;padding:10px 16px;border-radius:30px}
+#ride:hover{background:var(--paper)}
+nav{gap:clamp(15px,1.9vw,32px);overflow:auto;white-space:nowrap;scrollbar-width:thin;border-bottom:1px solid var(--line);margin-bottom:clamp(12px,2.8vh,32px)}
+nav a{border-bottom:2px solid transparent;padding:8px 0 13px;gap:7px;color:var(--mute);font-weight:550}
+nav a[aria-current]{color:var(--gold);border-color:var(--gold)}
+nav a:focus-visible{outline-offset:-2px}
+nav small{font:12px ui-monospace,monospace;opacity:.8}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(308px,25vw,498px);gap:var(--gap);min-height:0;padding-bottom:clamp(14px,2.8vh,32px)}
+article{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.sheet{background-color:#d5e2e0;background-image:conic-gradient(#ffffff36 0 25%,transparent 0 50%,#ffffff36 0 75%,transparent 0);background-size:28px 28px}
+.dark .sheet{background-color:#263539;background-image:conic-gradient(#ffffff09 0 25%,transparent 0 50%,#ffffff09 0 75%,transparent 0)}
+#full{display:flex;justify-content:center;cursor:zoom-in;overflow:hidden;min-height:0;border-radius:14px}
+#full[data-scene]{background:#0b1315}
+img{display:block;object-fit:contain;width:100%;height:100%;min-height:0}
+footer{padding-top:19px;justify-content:space-between;gap:12px}
+.caption{min-width:0;gap:14px}
+.caption strong{font-size:17px;font-weight:600;line-height:1.25;display:block}
+#details{display:block;color:var(--mute);font-size:12.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.tools{gap:7px;flex-shrink:0}
+.tools button,.tools a{height:40px;min-width:40px;justify-content:center;border-radius:50%;background:#203034}
+.tools button:hover,.tools a:hover{background:#324448}
+#save{border-radius:24px;padding:0 15px;width:auto;margin-left:6px;font-weight:550}
+#gallery{overflow:auto;scrollbar-width:thin;scrollbar-color:#44595d transparent;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:16px 12px;padding:3px 9px 2px 3px}
+#gallery a{display:grid;gap:7px;min-width:0;outline-offset:1px}
+.thumb{display:block;overflow:hidden;border-radius:8px;aspect-ratio:1.36;width:100%;box-shadow:0 0 0 1px #ffffff09}
+#gallery[data-shape=square] .thumb{aspect-ratio:1}
+#gallery[data-shape=wide]{grid-template-columns:1fr}
+#gallery[data-shape=wide] .thumb{aspect-ratio:2.97}
+#gallery a[aria-current] .thumb{box-shadow:0 0 0 3px var(--gold)}
+#gallery a[aria-current]{color:var(--gold)}
+#gallery small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.thumb.scene{background:#0b1315}
+@media(min-width:1700px){#gallery:not([data-shape=wide]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr) 246px}#gallery{gap:12px;grid-template-columns:1fr}#gallery[data-shape=square]{grid-template-columns:repeat(2,minmax(0,1fr))}#save{font-size:0;padding:0;width:40px;gap:0;margin:0}}
+@media(max-width:720px){
+  body{height:max(536px,100dvh);padding:0 13px}
+  header{gap:8px;padding:17px 0 10px}.brand span{display:none}.brand svg{width:26px}.byline{gap:10px}
+  h1{font-size:22px;padding:0;border:none}
+  #ride{font-size:12px;padding:8px 12px;gap:5px}
+  nav{font-size:13px;gap:19px;margin-bottom:12px}nav a{padding-bottom:10px}
+  main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  footer{padding-top:12px;gap:6px}.caption strong{font-size:14px}#details{font-size:11px}
+  .tools{gap:4px}.tools button,.tools a,#save{min-width:35px;width:35px;height:35px}
+  #gallery,#gallery[data-shape]{display:flex;align-items:start;gap:10px;overflow-y:hidden;min-height:0;padding:4px}
+  #gallery a{flex:none;width:clamp(90px,17vh,126px)}#gallery .thumb,#gallery[data-shape=square] .thumb{aspect-ratio:1.15}
+  #gallery[data-shape=wide] a{width:clamp(185px,43vh,285px)}
+}
+@media(max-width:385px){h1{font-size:20px}#ride svg{display:none}#ride{padding:8px 9px}.brand svg{width:22px}.byline{gap:7px}.tools{gap:2px}}
+@media(max-height:535px) and (min-width:520px){
+  body{height:100dvh;min-height:300px;--gap:12px}
+  header{padding:7px 0 4px}.brand span{display:none}h1{font-size:20px;border:none;padding:0}
+  #ride{font-size:12px;padding:6px 11px}nav{margin-bottom:6px}nav a{font-size:12px;padding:4px 0 7px}
+  main{grid-template-columns:minmax(0,1fr) clamp(128px,21vw,260px);grid-template-rows:minmax(0,1fr);gap:12px;padding-bottom:8px}
+  #gallery,#gallery[data-shape]{display:grid;grid-template-columns:1fr;gap:9px;overflow-y:auto;padding:4px}
+  #gallery a,#gallery[data-shape=wide] a{width:100%}
+  footer{padding-top:7px;gap:6px}.caption strong{font-size:13px}#details{font-size:11px;margin-top:1px}
+  .tools{gap:3px}.tools button,.tools a,#save{min-width:33px;width:33px;height:33px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="byline">
+    <a class="brand" href="../lantern-post.html" aria-label="Lantern Post"><svg viewBox="0 0 30 23" aria-hidden="true"><path d="M10 5h18l-3 14H7zM10 5l7 8L28 5M6 7H2m3 5H1m3 5H3"/></svg><span>Lantern Post</span></a>
+    <h1>__TITLE__</h1>
+  </div>
+  <a id="ride" href="../lantern-post.html?__TRIP__"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>__ACTION__</span></a>
+</header>
+<nav id="chapters" aria-label="Artwork collections"></nav>
+<main>
+  <article>
+    <a id="full" class="sheet" target="_blank" rel="noopener" title="Open the original image"><img id="print" alt=""></a>
+    <footer>
+      <div class="caption" aria-live="polite"><div><strong id="subject"></strong><span id="details"></span></div></div>
+      <div class="tools">
+        <button type="button" title="Toggle light and dark backgrounds" aria-label="Dark background" aria-pressed="false" id="tone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18" fill="currentColor"/></svg></button>
+        <button type="button" title="Previous image (←)" aria-label="Previous image" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" title="Next image (→)" aria-label="Next image" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <a id="save" download aria-label="Download original"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download</a>
+      </div>
+    </footer>
+  </article>
+  <aside id="gallery" aria-label="Choose an image"></aside>
+</main>
+<script>
+const chapters=__BOOK__,el=id=>document.getElementById(id);
+const tabs=el('chapters'),grid=el('gallery');
+let group,index;
+for(const section of chapters){
+  const link=document.createElement('a'),n=document.createElement('small');
+  link.href='#'+section.id;
+  link.textContent=section.title;
+  n.textContent=section.prints.length;
+  link.append(n);tabs.append(link);
+}
+function select(parent,child){
+  parent.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  child.setAttribute('aria-current','true');
+  child.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function show(){
+  const [id,n]=location.hash.slice(1).split('/');
+  const active=chapters.find(c=>c.id===id)||chapters[0];
+  if(active!==group){
+    group=active;
+    select(tabs,tabs.children[chapters.indexOf(group)]);
+    grid.scrollTo(0,0);
+    grid.dataset.shape=group.id==='wide'?'wide':group.id==='frames'||group.id==='wave'||group.id==='gait'?'square':'normal';
+    grid.replaceChildren(...group.prints.map((item,k)=>{
+      const a=document.createElement('a'),image=document.createElement('img');
+      const card=document.createElement('span'),label=document.createElement('small');
+      card.className=item.width<=item.height&&!item.path.endsWith('.jpg')?'thumb sheet':'thumb scene';
+      image.alt='';image.src=item.thumb;
+      a.href='#'+group.id+'/'+(k+1);a.title=item.label;
+      label.textContent=item.label;
+      card.append(image);a.append(card,label);return a;
+    }));
+  }
+  index=Number.isInteger(+n)&&+n>0&&+n<=group.prints.length?+n-1:0;
+  const item=group.prints[index];
+  select(grid,grid.children[index]);
+  el('print').src=el('save').href=el('full').href=item.path;
+  el('full').toggleAttribute('data-scene',item.width>item.height||item.path.endsWith('.jpg'));
+  el('print').alt=item.alt||item.label;
+  el('subject').textContent=item.label;
+  el('ride').href='../lantern-post.html?'+(item.photo?'photo='+item.photo:'__LINK__');
+  el('ride').querySelector('span').textContent=item.photo?'Inspect in 3D':'__ACTION__';
+  el('details').textContent=(index+1)+' / '+group.prints.length+'  ·  '+item.width+' × '+item.height+'  ·  '+(item.path.endsWith('webp')?'WebP':item.path.endsWith('.jpg')?'JPEG':'PNG');
+  document.title=item.label+' · __PLAIN__';
+}
+const go=i=>location.hash=group.id+'/'+(1+(i+group.prints.length)%group.prints.length);
+el('prev').onclick=()=>go(index-1);
+el('next').onclick=()=>go(index+1);
+el('tone').onclick=()=>el('tone').setAttribute('aria-pressed',document.body.classList.toggle('dark'));
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const actions={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:group.prints.length-1};
+  if(Object.hasOwn(actions,e.key)){e.preventDefault();go(actions[e.key])}
+});
+addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>

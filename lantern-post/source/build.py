@@ -1,0 +1,208 @@
+"""Local builds for Lantern Post. See the root README for the editing workflow.
+
+No daemon or network service is started. Blender always runs a disposable
+background process. The default target rebuilds only the standalone viewer.
+"""
+from __future__ import annotations
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+BLENDER=os.environ.get('BLENDER') or shutil.which('blender') or (
+    'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe')
+MODEL=('town','mite','rush','swarm')
+SCENES=('cve','bugs','kraken')
+MASTER={'town':'lantern-post.blend','mite':'paper-mite.blend','bugs':'lantern-post-bugs.blend',
+        **{key:'studies/studio/'+key+'.motion.blend' for key in ('kraken','cve')}}
+UV=['uv','run','--no-project','--python','3.12','--with-requirements','source/requirements.txt','python']
+CACHE=ROOT/'studies'
+DRY=False
+
+def run(*cmd):
+    line=list(map(str,cmd))
+    print('>',subprocess.list2cmdline(line),flush=True)
+    if not DRY:
+        subprocess.run(line,cwd=ROOT,env={**os.environ,'PYTHONUTF8':'1'},check=True)
+
+def node(name,*args):
+    run('node','web/'+name+'.mjs',*args)
+
+def studio(path,*args,file=None):
+    run(BLENDER,'--background',file or '--factory-startup','--python-exit-code','1',
+        '--python','source/'+path+'.py','--',*args)
+
+def model(kind):
+    return 'studies/studio/'+kind+'.model.blend'
+
+def setup():
+    """Install the two small Blender imports alongside the project."""
+    run(shutil.which('npm') or 'npm','--prefix','web','ci','--no-audit','--no-fund')
+    run('uv','pip','install','--target','studies/blender-deps','--no-deps',
+        '--python-version','3.13','shapely==2.2.0','fonttools==4.69.1')
+
+def audio():
+    for script in ('sound/record','foley','buzz','ink_music'):
+        run(*UV,'source/'+script+'.py')
+
+def surface(kind):
+    studio('studio/writeback',file=model(kind))
+    run(*UV,'source/sun.py',kind,'final')
+
+def sculpt():
+    node('symbols')
+    for kind in MODEL:
+        studio('blender',kind)
+        surface(kind)
+    studio('blender','audit')
+
+def sea():
+    studio('direct','actor','web')
+    studio('flats')
+    studio('studio/showcase','glb','render',file='studies/theatre/actor.blend')
+
+def actions():
+    # The first take of the walking and flight actions supplies actual
+    # source positions to the audio recorder, before the masters are packed.
+    for flags in ((),('mite',)):
+        node('clips',*flags)
+    run(*UV,'source/dolly.py')
+    studio('studio/motion','review','blocking',file=model('town'))
+    studio('studio/reel','audit',file='studies/studio/town.motion.blend')
+    node('stamp-sound')
+    for kind in ('town','mite'):
+        studio('studio/motion','final',file=model(kind))
+        studio('studio/reel','audit',file=MASTER[kind])
+    studio('studio/postmark',file=MASTER['mite'])
+    for kind in SCENES:
+        node('episode',kind)
+        studio('studio/cut',kind,'final',file=model('town'))
+        studio('studio/reel','audit',file=MASTER[kind])
+
+def saddle():
+    studio('studio/saddle_print',file=MASTER['town'])
+
+def greeting():
+    studio('studio/ride_loop',file='github-ollama.blend')
+
+def balloons():
+    studio('studio/balloon_print',file=MASTER['town'])
+
+def duo():
+    studio('studio/duo_print',file=MASTER['town'])
+
+def export():
+    saddle()
+    greeting()
+    balloons()
+    duo()
+    for path in MASTER.values():
+        studio('studio/portable',file=path)
+    node('pack','--trial')
+    for kind,base in [('kraken','theatre/actor'),('cve','studio/postmark')]:
+        node('cve-film',kind,'plates')
+        studio('studio/theatre',kind,'master','glb',file='studies/'+base+'.blend')
+    studio('studio/paths','relink')
+
+def pictures():
+    node('artwork')
+    for kind in SCENES:
+        node('cve-film',kind,'stills')
+    node('gallery')
+    for flags in ((),('--balloons',),('--duo',)):
+        node('ride-studies',*flags)
+
+def films():
+    node('film')
+    node('film','drone')
+    node('film','concert')
+    node('film','duo')
+    for kind in SCENES:
+        node('cve-film',kind,'film')
+
+def verify():
+    run(sys.executable,'source/sound/takes.py','--verify')
+    studio('studio/paths')
+    studio('verify_blender',file=MASTER['town'])
+    studio('verify_mite',file=MASTER['mite'])
+    studio('verify_saddle',file='github-ollama.blend')
+    studio('verify_saddle',file='github-ollama-loop.blend')
+    studio('verify_balloons',file='php-balloons.blend')
+    studio('verify_duo',file='duolingo.blend')
+    for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
+                   'festival-check','concert-check','opening-check','contact-sound','propagation-check','sound-check','spatial-check','flight-check','orbit-check','riverbed-check'):
+        node(script)
+    node('ride-studies-check','--balloons')
+    node('ride-studies-check','--duo')
+
+    # Rehearse the actual saved reactions off their original marks. The
+    # first scare catches the riders mid-stride, the second a full deck.
+    node('clearance',60,'incident=0','live','only=whiskers|cheeks|hoist|siblings|lastPair|ducklings|wildlife')
+    node('clearance',60,'incident=35.5','live','only=hoist|flukes|crane')
+    # Check the grip and baton on the organ stage and during the return
+    # to the saddle, with a different contact phase in each emergency.
+    node('clearance',120,'incident=42','live','only=festival gesture|festival baton')
+    node('clearance',120,'bugs=5.108','only=festival gesture|festival baton|festival hooves|festival orbit|festival rope')
+    node('clearance',120,'bugs=5.108','lens','full')
+
+def test_viewer():
+    for script in ('check','wide','character-check','playback','incident-check','incident-transport'):
+        node(script)
+    node('incident-auto','--ambience')
+
+def contacts():
+    for args in ((),('incident=42',),('kraken=3.26',)):
+        node('clearance',60,*args)
+    node('clearance',30,'airspace')
+
+def viewer():
+    node('pack','final')
+
+def full():
+    audio()
+    sculpt()
+    sea()
+    actions()
+    export()
+    viewer()
+    verify()
+    pictures()
+    films()
+    node('media-check')
+
+TASKS={
+    'setup':setup,'viewer':viewer,'audio':audio,'models':sculpt,'sea':sea,
+    'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'export':export,'pictures':pictures,'films':films,
+    'verify':verify,'test-viewer':test_viewer,'contacts':contacts,'full':full,
+    'relink':lambda:studio('studio/paths','relink'),
+    'test-media':lambda:node('media-check'),
+    'duo-archive':lambda:run(sys.executable,'source/archive.py','--duo'),
+    'balloon-archive':lambda:run(sys.executable,'source/archive.py','--balloons'),
+    'pair-archive':lambda:run(sys.executable,'source/archive.py','--pair'),
+    'archive':lambda:run(sys.executable,'source/archive.py'),
+    'check-files':lambda:run(sys.executable,'source/archive.py','--check-files'),
+    'verify-archive':lambda:run(sys.executable,'source/archive.py','--verify'),
+}
+
+def main():
+    global BLENDER,DRY
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('tasks',nargs='*',metavar='TARGET',help=', '.join(TASKS))
+    p.add_argument('--blender',help='Override the Blender executable')
+    p.add_argument('--dry-run',action='store_true',help='Print the commands without executing them')
+    args=p.parse_args()
+    BLENDER=args.blender or BLENDER
+    DRY=args.dry_run
+    tasks=args.tasks or ['viewer']
+    for task in tasks:
+        if task not in TASKS:p.error('Unknown target '+task+'. Choose '+', '.join(TASKS))
+    if not DRY:
+        for child in ('studio','theatre','control','mite','swarm','rush','audio'):
+            (CACHE/child).mkdir(parents=True,exist_ok=True)
+    for task in tasks:TASKS[task]()
+
+if __name__=='__main__':
+    main()

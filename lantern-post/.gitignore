@@ -1,0 +1,24 @@
+# Build environments and editor backups
+__pycache__/
+*.pyc
+*.blend[0-9]*
+*.blend@
+/studies/blender-deps/
+/web/node_modules/
+
+# Local distributions and temporary renders
+/*.zip
+/*.zip.sha256
+/*.zip.building
+/studies/working.html
+/studies/*-building.*
+/studies/*.txt
+/studies/*.png
+/studies/*.jpg
+/studies/*-proofs/*.png
+/studies/*-proofs/*.jpg
+!/studies/balloon-proofs/escape-*.jpg
+/studies/*-proofs/*/
+/studies/studio/town.motion.blend
+/studies/studio/*.cards.blend
+/studies/zip-proof-*/

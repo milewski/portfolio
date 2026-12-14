@@ -1,0 +1,126 @@
+// Triggers read the evaluated Blender joints. They do not count distance
+// travelled or attempt to play every missed cue after a scrub.
+const {abs,min,max,sin,floor}=Math;
+const unit=x=>min(1,max(x));
+function deck(p){
+  if(p.y>3.92&&p.y<5.84&&abs(p.x)<3.66)return 2;
+  if(p.y>-.22&&p.y<3&&abs(p.x)<5.412)return 1;
+  return 0;
+}
+export function contacts(src,one,measure){
+  let turn=0;
+  function feet(when,live){
+    for(const kind of ['llama','php']){
+      const root=src[kind],light=kind==='llama';
+      const power=unit(root.speed*1.31);
+      // A dangling leg can extend before the deck comes up to meet it.
+      // While the tuft holds the brass ring the landing has its own cue.
+      const tethered=!light&&src.tassel.point.distanceToSquared(src.rigging.point)<.04;
+      for(let i=0;i<4;i++){
+        const id=kind+i,s=src[id],o=s.obj,q=o.quaternion;
+        // Height of the sole in the pitched local frame of the animal.
+        // Two thresholds prevent double triggers while a hoof is planted.
+        const z=o.position.z+s.offset.z*(1-2*(q.x*q.x+q.y*q.y));
+        if(tethered){s.raised=false;continue}
+        if(!live){s.raised=z>.018;continue}
+        if(z>.043)s.raised=true;
+        if(z>.012||!s.raised)continue;
+        s.raised=false;
+        if(!root.visible||root.obj.scale.x<.3||power<.106||when-s.last<.118)continue;
+        s.last=when;
+        const n=s.count++,side=i%2,bridge=deck(s.point),variant=(3*n+i+(n>>2))%4;
+        const level=(light?.345:.457)*(.64+.36*power)*(side?.724:1)*(.932+.068*sin(1.921*n+i));
+        const pitch=(light?1.037:.937)+.053*sin(2.81*n+i*.91);
+        one(kind+(bridge?'Board':'Stone')+variant,id,level,pitch,light?4.295:4.75,'steps');
+        if(bridge&&!side&&(n+i)%5===1)
+          one('creak'+(n%3),bridge===1?'redBridge':'highBridge',light?.082:.146,.857+.137*bridge,4.94,'steps');
+      }
+    }
+    // The cart has two axles. They pass the same crossmember a fraction
+    // of a second apart. It makes no wheel sounds when waiting for a frame.
+    for(let i=0;i<2;i++){
+      const id='axle'+i,s=src[id],p=s.point;
+      const bridge=deck(p);
+      const joint=bridge===1?floor((p.x+5.41)/.8115):floor((p.x+3.665)/.7583);
+      if(live&&bridge&&s.bridge===bridge&&s.joint!==joint&&src.cart.speed>.29&&
+          abs(joint-s.joint)===1&&when-s.last>.103&&src.cart.visible&&src.cart.obj.scale.x>.35){
+        one('joint'+((joint+i)%3),id,(i?.121:.168)*(.45+.55*unit(src.cart.speed*.53)),.93+.061*i+.033*sin(joint),4.19,'steps');
+        s.last=when;
+      }
+      s.bridge=bridge;s.joint=joint;
+    }
+  }
+  function surface(id,when,live,high,low,above,below){
+    const s=src[id],p=s.point;
+    const line=s.waterline??={prior:p.clone(),point:p.clone(),contact:'water',visible:true};
+    if(!live||s.above==null){
+      s.above=p.z>(high+low)*.5;
+    }else if(s.above?p.z<low:p.z>high){
+      const play=s.above?below:above,z=s.above?low:high;
+      // A late frame can already show the fish hidden underwater. Intersect
+      // the segment from the last rendered pose with the trigger plane.
+      if(play&&(line.seen||s.visible)&&when-s.last>.086){
+        line.point.lerpVectors(line.prior,p,unit((z-line.prior.z)/(p.z-line.prior.z)));
+        measure(line);
+        s.impact=line;
+        play(s);
+        s.impact=null;
+      }
+      s.above=!s.above;
+      s.last=when;
+    }
+    line.prior.copy(p);line.seen=s.visible;
+  }
+  function water(when,live,t){
+    // The fish leave and re-enter the water at different points. The exit
+    // splashes, tail flicks and much deeper entries have separate voices.
+    for(let i=0;i<4;i++){
+      // Trigger only the lead bead of each stream. Its last small rise
+      // disturbs the surface and the pop stays behind at that contact.
+      const vent='pearl'+i;
+      surface(vent,when,live,-.115,-.235,s=>{
+        const gain=[.103,.076,.087,.064][i];
+        one(vent,vent,gain,.924+.129*sin(.745*(s.count++)+.25*i),3.48,'water');
+      });
+      const k='koi'+i;
+      surface(k,when,live,.091,.064,()=>{
+        one('leap'+i,k,.385,1.043-.02*i,5.74,'water');
+      },s=>{
+        const n=s.count++;
+        one('plunge'+i,k,.55,.958+.041*sin(i+.814*n),6.48,'water');
+        one('drops'+(3-i),k,.121,1.22-.051*i,4.338,'water');
+      });
+      const b='beak'+i;
+      surface(b,when,live,i?.148:.255,i?.048:.161,null,()=>{
+        one('flick'+i,b,i?.083:.102,1.386+.037*i,3.65,'water');
+      });
+    }
+    surface('catch',when,live,.168,.075,()=>{
+      one('leap2','catch',.366,1.086,5.787,'water');
+      one('drops1','catch',.132,1.229,4.757,'water');
+    },()=>{
+      one('plunge0','catch',.512,.862,6.532,'water');
+      one('drops3','catch',.172,1.111,4.981,'water');
+    });
+    for(let i=0;i<2;i++){
+      const k='blade'+i;
+      surface(k,when,live,.075,.027,s=>{
+        one('drops'+(i+2),k,.094,1.019+.057*sin(++s.count),4.166,'water');
+      },s=>{
+        one('scull'+i,k,.196,.901+.052*sin(s.count+1.617*i),5.088,'water');
+      });
+    }
+    // Each of the sixteen paddles turns through the water once per
+    // revolution. Match the keyed shaft rotation, including the phase.
+    const wheel=src.wheel.obj.quaternion;
+    const step=Math.floor(16*Math.atan2(wheel.y,wheel.w)/Math.PI);
+    if(live&&turn!==step&&when-src.wheel.last>.412&&src.wheel.visible){
+      src.wheel.last=when;
+      const j=(step+32)%16;
+      one('flick'+j%4,'sluice',.196+.025*sin(j),.79+.034*(j%5),4.98,'water');
+      if(j%4===1)one('creak'+j%3,'wheel',.097,.839+.086*sin(t),4.72,'water');
+    }
+    turn=step;
+  }
+  return {feet,water};
+}

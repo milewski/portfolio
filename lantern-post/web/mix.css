@@ -1,0 +1,80 @@
+.plate #mix{display:none!important}
+#mix{position:fixed;z-index:6;left:50%;bottom:max(82px,calc(66px + env(safe-area-inset-bottom)));transform:translateX(-50%);width:min(310px,calc(100vw - 24px));padding:13px 17px 16px;border-radius:21px;color:#fff2de;max-height:calc(100dvh - 108px);overflow:auto;scrollbar-width:thin;user-select:none;overscroll-behavior:contain}
+.flight #mix{top:max(86px,calc(84px + env(safe-area-inset-top)));left:max(18px,env(safe-area-inset-left));bottom:auto;transform:none}
+@media(max-width:535px){.flight #mix{left:50%;top:70px;transform:translateX(-50%)}}
+#mix header{display:flex;align-items:center;margin:0 -6px 6px 0;gap:4px}
+#mix header>svg{color:#ffcd80;margin-right:5px}
+#mix h2{font:600 18px Georgia,serif;color:#ffd997;margin:0 auto 0 0}
+#mix button{height:32px;min-width:32px;padding:5px}
+#mix label{font-size:13px;font-weight:530}
+#levels label{display:grid;align-items:center;grid-template-columns:87px minmax(66px,1fr) 35px;gap:7px;min-height:32px}
+#levels label:first-child{border-bottom:1px solid #ffefbe26;margin-bottom:6px;padding-bottom:4px}
+#levels input{min-width:0;margin:0;height:23px;touch-action:pan-y}
+#levels output{font-size:12px;letter-spacing:.2px;color:#ffdf9f;font-variant-numeric:tabular-nums}
+#levels label:has(:disabled){opacity:.43}
+#spatialMode,#quietMode{display:flex;align-items:center;gap:9px;min-height:24px;cursor:pointer}
+#spatialMode{border-top:1px solid #ffefbe26;padding-top:10px;margin-top:6px}
+#quietMode{margin-top:10px}
+#quietMode input,#spatialMode input{width:16px;height:16px;margin:0}
+#mix p{font:12px/1.46 system-ui;margin:3px 0 0 25px;color:#e1d9c7}
+#dock #sound,#radio #radioSound{padding-right:3px;min-width:29px}
+#dock #soundMix,#radio #radioMix{padding:0 4px;min-width:21px;margin-left:-4px}
+#radio #radioSound{margin:0 -8px 0 -3px}
+#radio #radioMix{margin-right:-12px}
+#soundMix svg,#radioMix svg{width:13px;height:13px;stroke-width:2}
+#soundMix[aria-expanded="true"] svg,#radioMix[aria-expanded="true"] svg{transform:rotate(180deg);color:#ffd58b}
+#radio #radioSound[aria-pressed=true]{background:none;color:#fff0d0}
+[data-listen=nature] #dock #sound,[data-listen=nature] #radio #radioSound{color:#9fe4c7}
+@media(max-width:425px){#dock #sound{min-width:25px;padding:0 3px}#dock #soundMix{min-width:18px}#dock .split{margin-inline:1px}}
+@media(max-width:365px){#dock #prev,#dock #next{display:none}#reading #bearing{display:none}}
+@media(max-height:565px){
+  #mix{padding:9px 14px 11px}#levels label{min-height:28px}#mix p{font-size:11px}
+  #quietMode{margin-top:4px}#spatialMode{padding-top:7px}
+}
+@media(max-height:485px){#mix{padding:7px 13px 11px}#levels label{min-height:26px}#mix p{display:none}}
+
+/* Keep transport targets reachable even when a long street name is selected. */
+#console{max-width:calc(100vw - 16px)}
+#dock #soundMix,#radio #radioMix{min-width:27px;margin-left:0}
+#dock #sound,#radio #radioSound{min-width:31px}
+#dock #scene,#dock #where{min-width:0}
+#dock #where{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock #scene svg,#dock button:not(#scene){flex-shrink:0}
+@media(max-width:520px){
+  #dock{gap:0;padding-inline:6px}
+  #dock #scene{gap:5px;font-size:14px;padding-inline:2px}
+  #dock .split{margin-inline:1px}
+}
+@media(max-width:433px){#dock #prev,#dock #next{display:none}}
+@media(max-width:410px){#dock #expand{display:none}}
+@media(max-width:344px){
+  #dock #scene{font-size:12px;padding-inline:5px}
+  #dock #scene .wing,.incident[data-audio="locked"] #sound span{display:none}
+  #dock .split{display:none}
+}
+
+/* The page starts silent until the first trusted input. Keep the controls
+   in place when audio unlocks, including when a user is dragging the view. */
+html[data-audio="locked"]:not(.incident) #dock #sound{
+  background:#ffc16d17;color:#ffda97;padding-inline:4px
+}
+@keyframes soundIntro{
+  0%,100%{opacity:0} 8%,87%{opacity:1}
+}
+@media (min-height:540px) and (prefers-reduced-motion:no-preference){
+  html[data-ready="true"][data-audio="locked"]:not(.incident) #dock:not(:hover) #sound::after{
+    content:"Enable sound";display:block;color:#ffdfab;animation:soundIntro 6s .65s ease both
+  }
+}
+
+/* Leave both switches within reach on landscape phones, including in flight. */
+@media(max-height:432px) and (min-width:530px){
+  #mix:not([hidden]){
+    width:min(558px,calc(100vw - 32px));display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px
+  }
+  #mix header,#levels{grid-column:1/-1}
+  #levels{display:grid;grid-template-columns:subgrid}
+  #levels label:first-child{grid-column:1/-1}
+  #spatialMode,#quietMode{border-top:1px solid #ffefbe26;padding-top:6px;margin-top:5px}
+}

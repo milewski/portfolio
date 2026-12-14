@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><title>Lantern Post · A living canal town</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#15232c">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:#162a33;color:#fff5de;font:15px/1.4 system-ui,sans-serif;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100dvh;outline:none;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}canvas.aim{cursor:pointer}canvas.aim:active{cursor:grabbing}
+[hidden],.plate #console,.plate #tip{display:none!important}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#ffe7b7;background:radial-gradient(ellipse at 50% 45%,#215160,#10232d);font:italic 21px Georgia,serif;z-index:8}
+#loading svg{width:62px;height:46px;animation:post 1.5s ease-in-out infinite alternate}
+@keyframes post{to{transform:translateY(-5px) rotate(-5deg)}}
+button,input{font:inherit;color:inherit;cursor:pointer;accent-color:#ffc570;outline-offset:2px}
+button{-webkit-tap-highlight-color:transparent;display:inline-flex;justify-content:center;align-items:center;flex:none;height:37px;min-width:35px;padding:0 7px;border:0;background:none;border-radius:50px;transition:color .14s,background .14s}
+button:hover,button[aria-pressed=true]{color:#ffcf80;background:#fff0ce15}
+button:focus-visible{outline:2px solid #ffd493}
+svg{height:19px;width:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.glass{border:1px solid #ffebcb50;background:linear-gradient(174deg,#192a32f5,#111e28ed);box-shadow:inset 0 1px #ffecd01c,0 7px 21px #1420264a,0 2px 4px #17162061}
+#console{position:fixed;bottom:max(env(safe-area-inset-bottom),20px);left:50%;transform:translateX(-50%);z-index:2;user-select:none}
+#dock{display:flex;align-items:center;padding:6px 10px 6px 7px;border-radius:30px;gap:3px}
+#play{width:36px;height:36px;background:#ffd18b;color:#152b33;box-shadow:inset 0 -2px 1px #ed9e5c}
+#play:hover{background:#ffe3ae}
+#scene{font:600 15px Georgia,serif;gap:8px;white-space:nowrap;min-width:145px;padding:0 5px 0 7px}
+#scene svg{width:24px;color:#ffd287}#scene #up{width:12px;color:#e6dccc}
+#scene[aria-expanded=true] #up{transform:rotate(180deg)}
+.split{height:19px;width:1px;background:#fce7cd36;margin:0 4px}
+#clock{color:#ffd185}
+#clock svg{width:22px;height:22px}
+#dock button{position:relative}
+#dock button[data-hint]::after{content:attr(data-hint);position:absolute;left:50%;bottom:calc(100% + 14px);transform:translate(-50%,3px);border-radius:7px;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;white-space:nowrap;background:#142530f5;color:#ffeed7;padding:6px 10px;font:500 12px system-ui}
+@media(hover:hover){#dock button:hover::after{transition-delay:.3s;opacity:1;transform:translate(-50%,0)}}
+#routes{overflow:auto;max-height:calc(100dvh - 97px);position:absolute;bottom:calc(100% + 10px);width:223px;left:50%;margin-left:-111px;padding:8px;border-radius:18px}
+#routes button{justify-content:flex-start;display:flex;width:100%;height:35px;padding:5px 11px;gap:12px;letter-spacing:.06px;border-radius:10px;font-size:14px;font-weight:550}
+#routes svg{color:#e5be80}#routes [aria-current=true]{color:#ffcf80;background:#f9dfac16}
+kbd{font:12px ui-monospace,monospace;border:1px solid #f1e3ca49;border-radius:4px;min-width:19px;padding:1px;color:#dbc4a0}
+#routes kbd{margin-left:auto}
+#routes footer{padding:9px 0 4px;margin:6px 7px 0;border-top:1px solid #ffe0ad30;color:#f1e0c7c7;font-size:12px;text-align:center;line-height:1.65}
+#tip{pointer-events:none;position:fixed;left:0;top:0;padding:6px 12px;border-radius:9px;z-index:1;font-size:14px;font-weight:600;letter-spacing:.1px;white-space:nowrap;color:#fff2cf;will-change:transform}
+#developer{position:absolute;top:max(env(safe-area-inset-top),16px);right:16px;max-height:calc(100dvh - 108px);width:min(calc(100vw - 32px),306px);overflow:auto;border-radius:19px;z-index:3;padding:13px 16px;scrollbar-width:thin;font-size:13px;font-variant-numeric:tabular-nums;overscroll-behavior:contain}
+#developer header,#developer footer,.row{display:flex;align-items:center;justify-content:space-between}
+#developer header{font:bold 19px Georgia,serif}
+#developer footer{margin-top:12px}
+#developer h2{color:#ffce80;font-size:13px;margin:13px 0 5px;border-top:1px solid #ffffff24;padding-top:10px;font-weight:650}
+#developer button{height:30px;padding:0 8px;font-size:12px;background:#ffffff12}
+#sliders label{display:grid;align-items:center;grid-template-columns:90px minmax(60px,1fr) 41px;gap:6px;min-height:29px}
+#sliders input{width:100%;margin:0;height:16px}output{text-align:right;font-size:12px}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:11px 0;gap:12px}
+#metrics span{display:flex;flex-direction:column;font-size:11px;color:#e9d8be}
+#metrics strong{font:500 16px ui-monospace,monospace;color:#fff5e5}#metrics span:first-child strong{color:#fed393}
+#resolution,#level{font-size:11px;color:#e9d8be}
+@media(max-width:484px){#console{bottom:max(env(safe-area-inset-bottom),12px)}#dock{gap:0;padding:5px}
+button{padding:0 5px;min-width:31px}#scene{min-width:122px;padding:0 1px;font-size:14px;gap:5px}.split{margin:0 2px}
+#scene #up{width:10px}#dock button[data-hint]::after{display:none}}
+@media(max-width:384px){#expand,#scene .wing{display:none}#scene{min-width:103px}}
+@media(max-width:325px){#dock .split{display:none}}
+@media(max-height:542px){#routes{max-height:calc(100dvh - 92px);overflow:auto}#routes footer{display:none}#console{bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* A single, compact transport lives in the normal toolbar. */
+#routes{scrollbar-width:thin;overscroll-behavior:contain}
+#routes #stops{--row:clamp(29px,calc((100dvh - 290px)/15),35px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(15,var(--row));gap:1px 6px}
+#routes{width:498px;margin-left:-249px}
+#routes #stops button{gap:9px;height:var(--row)}
+#events{display:flex;gap:6px;padding-top:6px;border-top:1px solid #ffe0ad30;margin-top:6px}
+#routes #events button{flex:1 0 auto;width:auto;white-space:nowrap;gap:5px;padding-inline:6px;font-size:13px}
+@media(max-width:530px){#routes #events button{width:100%;gap:10px;padding-inline:10px}}
+@media(max-width:530px){#routes{width:min(265px,94vw);margin-left:0;transform:translateX(-50%)}
+#routes #stops{display:block;--row:36px}#events{display:block}}
+#launch{margin-top:0}
+#launch svg{color:#ffac85}
+#launch::before{display:none}
+#sound[aria-pressed=true]{background:none;color:inherit}
+#sound[aria-pressed=true]:hover{background:#fff0ce15;color:#ffcf80}
+#sound span,#progress,#skip,.invited #dock,.incident #prev,.incident #scene,.incident #next,.incident #clock,.incident #devToggle,.incident .split{display:none}
+#startEvent{display:flex;gap:6px;align-items:center;border-radius:32px;padding:6px;white-space:nowrap}
+#startEvent button{font-weight:610;height:40px;gap:8px;padding:0 16px;font-size:14px}
+#enable{color:#2a2025;background:#ffce82;box-shadow:inset 0 -2px #d27d47}
+#enable:hover{background:#ffdea2}#enable svg{height:17px;width:17px;stroke-width:2}
+#silent{font-weight:500;color:#f7e6cf}
+.incident #picture,.invited #picture,.incident #picture:active{cursor:default}
+.incident #dock{gap:3px;padding:4px 8px}
+.incident #progress{display:block;width:clamp(74px,13vw,151px);height:4px;background:#ffe7c136;margin:0 7px;border-radius:3px;overflow:hidden}
+#passage{height:100%;background:#ffce7d;transform-origin:left center}
+#timeline{display:none;position:relative;touch-action:none;height:32px}
+.incident #timeline{display:flex;align-items:center}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:transparent;touch-action:none;border-radius:4px}
+#seek::-webkit-slider-thumb{appearance:none;background:#ffdc9d;width:14px;height:14px;border:2px solid #233036;border-radius:50%;opacity:0}
+#seek::-moz-range-thumb{background:#ffdc9d;width:10px;height:10px;border:2px solid #233036;border-radius:50%;opacity:0}
+#seek::-moz-range-track{background:transparent}
+#timeline:is(:hover,:focus-within,.moving) #seek::-webkit-slider-thumb{opacity:1}
+#timeline:is(:hover,:focus-within,.moving) #seek::-moz-range-thumb{opacity:1}
+#instant{display:none;position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%);pointer-events:none;
+  padding:5px 9px;border-radius:7px;color:#fff0cc;background:#142530f5;white-space:nowrap;font:600 12px system-ui;font-variant-numeric:tabular-nums}
+#timeline.moving #instant,#seek:focus-visible+#instant{display:block}
+.incident #skip{display:inline-flex}
+.incident #skip svg{width:18px;height:18px}
+.incident[data-audio="locked"] #sound{color:#ffda97;gap:6px;padding:0 10px;background:#ffc16d14}
+.incident[data-audio="locked"] #sound span{display:inline;font-size:12px;font-weight:640}
+@media(max-width:411px){.incident #progress{width:68px}.incident #expand{display:none}}
+@media(max-width:382px){#prev,#next{display:none}#startEvent button{padding:0 12px;font-size:13px}}
+@media(max-width:315px){#startEvent button{font-size:12px;padding:0 8px}#dock #prev,#dock #next{display:none}}
+@media(max-height:498px){.incident #dock{padding:0 5px}.incident #dock button{height:30px}}
+__FLIGHT_STYLE__
+__AUDIO_STYLE__
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><defs>
+<symbol id="wing" viewBox="0 0 30 23"><path d="M10 5h18l-3 14H7zM10 5l7 8L28 5M6 7H2m3 5H1m3 5H3"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4l13 8-13 8z"/></symbol>
+<symbol id="nightIcon" viewBox="0 0 24 24"><path d="M20 15.2A8.9 8.9 0 0 1 8.8 4a8.8 8.8 0 1 0 11.2 11.2Z M17 3v5m-2.5-2.5h5M13 10h.05"/></symbol>
+<symbol id="duskIcon" viewBox="0 0 24 24"><path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M3 11l-1-1m20 0-1 1M12 4v3M6 8 4 6m14 2 2-2"/></symbol>
+<symbol id="dayIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></symbol>
+<symbol id="duoIcon" viewBox="0 0 24 24"><path d="M5 4l4 2a8 8 0 0 1 6 0l4-2v10a7 7 0 0 1-14 0zM5 12l-3-2q0 5 3 6m14-4 3-2q0 5-3 6m-8-2 1 1 1-1"/><circle cx="9" cy="10.5" r="1.9"/><circle cx="15" cy="10.5" r="1.9"/></symbol>
+<symbol id="paperIcon" viewBox="0 0 24 24"><path d="M2 10l20-8-7 20-4-8zM11 14 22 2M7 12v6l4-4"/></symbol>
+<symbol id="beaconIcon" viewBox="0 0 24 24"><path d="M6 21h12M8 21l2-11h4l2 11M8 10h8l-1-5H9zM8 5l4-3 4 3M9 17l6-3M2 4l3 1m-3 4 3-1m17-4-3 1m3 4-3-1"/></symbol>
+<symbol id="postIcon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="cargoIcon" viewBox="0 0 24 24"><path d="M2 19q2-2 5 0t5 0 5 0 5 0M2 15q2-2 5 0t5 0 5 0 5 0M6 12l-1-7 12-2 1.5 9M5.5 8l12-2M11 9l1-.2M14 10v.1M3 10v.1M21 6v.1"/></symbol>
+<symbol id="fishIcon" viewBox="0 0 24 24"><path d="M3 12c4-7 11-7 14 0-3 7-10 7-14 0zm14 0 5-5v10l-5-5M10 7q2 5 0 10M7 11.5v.1"/></symbol>
+<symbol id="fallsIcon" viewBox="0 0 24 24"><path d="M2 4h11q4 0 4 5v4m-6-9q3 1 2 8m-7-8q4 0 3 9M2 7h2q1 0 1 3v3M2 17q2-2 5 0t5 0 5 0 5 0M5 21h14"/></symbol>
+<symbol id="wheelIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3 12h7m4 0h7m-9-9v7m0 4v7M5.6 5.6l5 5m2.8 2.8 5 5m0-12.8-5 5m-2.8 2.8-5 5"/></symbol>
+<symbol id="trailIcon" viewBox="0 0 24 24"><circle cx="5" cy="17.5" r="2.32"/><path d="M7.5 17.5H17a3.25 3.25 0 0 0 0-6.5H7a3.25 3.25 0 0 1 0-6.5h12m-3-3 3 3-3 3"/></symbol>
+<symbol id="bridgeIcon" viewBox="0 0 24 24"><path d="M2 13Q12 4 22 13M2 17Q12 8 22 17M6 8v12m12-12v12M12 6v4"/></symbol>
+<symbol id="marketIcon" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M9 10l1-6m5 6-1-6m-9 9v7h14v-7M10 20v-4h4v4"/></symbol>
+<symbol id="workshopIcon" viewBox="0 0 24 24"><path d="M7 7 5 5Q1 3 2 10l2 5 3-1m10-7 2-2q4-2 3 5l-2 5-3-1M7 7q0-4 5-4t5 4v6l-2 3v3q0 3-3 2-1-.2-1-2v-3L7 13zM8 9h8m-7 2h2m2 0h2m-4 5h2"/></symbol>
+<symbol id="octopusIcon" viewBox="0 0 24 24"><path d="M6 11C2 3 11 1 15 3q5 2 3 8M6 11c-1 3-4 2-4 0m16 0c1 3 4 2 4 0M8 14c-2 0-2 6-6 3m14-3c2 0 2 6 6 3M10 15c0 4-3 4-1 7m5-7c0 4 3 4 1 7M9 9l1 1m5-1-1 1"/></symbol>
+<symbol id="errorIcon" viewBox="0 0 24 24"><path d="m6.5 5.5-5 6.5 5 6.5m11-13 5 6.5-5 6.5M12 4v10m0 4v1.5"/></symbol>
+<symbol id="monitorIcon" viewBox="0 0 24 24"><path d="M2 5q10 2 20 0v12q-10-2-20 0ZM12 16v4m-4 1 4-1 4 1M9 9l-2 2 2 2m6-4 2 2-2 2"/></symbol>
+<symbol id="cratesIcon" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5ZM3 8v9l9 5 9-5V8m-9 5v9m-5-16 9 5v4"/></symbol>
+<symbol id="keyboardIcon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h.5M9 9h.5m3.5 0h.5m3.5 0h.5M5 12h.5M9 12h.5m3.5 0h.5m3.5 0h.5M8 15h8"/></symbol>
+<symbol id="whaleIcon" viewBox="0 0 24 24"><path d="M2 8q3 0 4 3 1-3 4-3-1 4-3 5 2 1 3 0 3-5 8-4 5 1 4 7-2 5-8 4-7 0-9-7Q2 12 2 8zm15 6h.2M10 7V4h4v3zm4-3h4v3h-4"/></symbol>
+<symbol id="liftIcon" viewBox="0 0 24 24"><path d="M2 7l20-5M12 5v4m0 0v7M4 16h16"/><rect x="4" y="9" width="16" height="12" rx="3"/></symbol>
+<symbol id="soundIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="quietIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 .5 5 5m0-5-5 5"/></symbol>
+<symbol id="miteIcon" viewBox="0 0 24 24"><path d="M8 7 4 3l1 6M16 7l4-4-1 6M6 14l-4 3m16-3 4 3M5 11l-3-1m17 1 3-1M12 6c-5 0-7 3-6 8s3 7 6 7 5-2 6-7-1-8-6-8ZM9 11l1 1m5-1-1 1m-4 4h4"/></symbol>
+<symbol id="benchIcon" viewBox="0 0 24 24"><path d="M2 12h20v4H2zM5 16v5m14-5v5M5 12V4h8v8m5-5 3-3m-2 2-2-2-2 2 3 3 2-2Z"/></symbol>
+<symbol id="gpuIcon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M5 18v2h7v-2"/><circle cx="7.5" cy="11.5" r="3"/><circle cx="16.5" cy="11.5" r="3"/></symbol>
+<symbol id="boardIcon" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="2"/><path d="M7 6h6v6H7zM7 16h10M17 6v6"/></symbol>
+<symbol id="coinIcon" viewBox="0 0 24 24"><circle cx="9.3" cy="9.3" r="6.85"/><path d="M15 8a7 7 0 1 1-7 7M7 9.5h4.6M9.3 7v5"/></symbol>
+<symbol id="skipIcon" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></symbol>
+</defs></svg>
+<canvas id="picture" aria-label="Interactive canal town. Drag to orbit, right-drag to pan, scroll to zoom, and double-click to focus. Press 0 for the original view." tabindex="0"></canvas>
+<div id="tip" class="glass" hidden></div>
+__FLIGHT_CONTROLS__
+__MIX_CONTROLS__
+<div id="console">
+<div id="routes" class="glass" hidden><div id="stops"></div><div id="expedition"><button id="assemble"><svg><use href="#droneIcon"/></svg>Watch the build<kbd>V</kbd></button><button id="pilot"><svg><use href="#radioIcon"/></svg>Fly the drone<kbd>P</kbd></button></div><div id="events"><button id="launch"><svg><use href="#miteIcon"/></svg>CVE encounter<kbd>C</kbd></button><button id="parade"><svg><use href="#errorIcon"/></svg>Code bugs<kbd>B</kbd></button><button id="leviathan" aria-label="Docker Compose Kraken"><svg><use href="#octopusIcon"/></svg>Compose Kraken<kbd>O</kbd></button></div><footer>Drag to orbit · Scroll to zoom<br>Double-click to focus or follow</footer></div>
+<div id="startEvent" class="glass" hidden role="group" aria-label="The Paper Mite · CVE encounter">
+<button id="enable"><svg><use href="#playIcon"/></svg>Play with sound</button>
+<button id="silent">Play muted</button>
+</div>
+<nav id="dock" class="glass" aria-label="Scene controls">
+<button id="play" aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
+<i class="split"></i>
+<button id="prev" aria-label="Previous view" data-hint="Previous view"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+<button id="scene" aria-expanded="false" aria-label="Choose a view" aria-controls="routes"><svg class="wing"><use href="#wing"/></svg><span id="where">Lantern Post</span><svg id="up" viewBox="0 0 16 16"><path d="m3 10 5-5 5 5"/></svg></button>
+<button id="next" aria-label="Next view" data-hint="Next view"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+<i class="split"></i>
+<button id="sound" aria-label="Enable sound"><svg><use href="#quietIcon"/></svg><span>Enable sound</span></button>
+<button id="soundMix" aria-label="Sound settings · N" data-hint="Sound settings · N" aria-controls="mix" aria-expanded="false"><svg><use href="#mixUp"/></svg></button>
+<div id="timeline">
+<div id="progress" aria-hidden="true"><div id="passage"></div></div>
+<input type="range" id="seek" aria-label="CVE encounter time, seconds" min="0" step="0.001" value="0">
+<span id="instant" aria-hidden="true"></span>
+</div>
+<button id="skip" aria-label="Skip CVE encounter" data-hint="Skip · Esc"><svg><use href="#skipIcon"/></svg></button>
+<button id="clock" aria-label="Change time of day"><svg><use href="#duskIcon"/></svg></button>
+<button id="devToggle" aria-label="Developer tools" aria-pressed="false" data-hint="Developer tools · D"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+<button id="expand" aria-label="Toggle fullscreen" data-hint="Fullscreen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+</nav></div>
+<aside id="developer" class="glass" hidden><header>Scene inspector<button id="dismiss" aria-label="Close inspector"><svg viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></svg></button></header>
+<div id="metrics"></div><div class="row"><span id="resolution"></span><span id="level"></span></div>
+<div id="sliders"></div>
+<footer><label><input id="wire" type="checkbox"> Wireframe <kbd>F</kbd></label><button id="restore">Reset settings</button></footer>
+</aside>
+<div id="loading"><svg><use href="#wing"/></svg>Lighting the lanterns…</div>
+<script type="application/octet-stream" id="actions">__ACTIONS__</script>
+<script type="application/octet-stream" id="baggage">__DATA__</script>
+<script type="application/octet-stream" id="burrow">__MITE__</script>
+<script type="application/octet-stream" id="kraken">__INK__</script><script type="application/octet-stream" id="split">__FLATS__</script><script type="application/octet-stream" id="bugs">__BUGS__</script><script type="application/octet-stream" id="towpath">__RUSH__</script><script type="audio/mpeg" id="score">__SONG__</script><script type="audio/mpeg" id="score-bugs">__BUZZ__</script><script type="audio/mpeg" id="score-kraken">__SEA__</script><script>__APP__</script></body></html>

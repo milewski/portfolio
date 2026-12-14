@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__HEADING__ · Lantern Post</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#000;scroll-padding:16px}
+body{font:14px/1.4 Inter,system-ui,sans-serif;margin:0;color:white;--rail:clamp(306px,25vw,460px);--gap:clamp(24px,3vw,48px);--pad:clamp(18px,3.8vw,66px);--photo:clamp(650px,calc((100dvh - 186px)*__RATIO__),__WIDTH__px)}
+button,a{touch-action:manipulation;cursor:pointer;color:inherit;text-decoration:none;border:0;font:inherit;padding:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+img{display:block;max-width:100%;height:auto;background:#111}
+svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.wrap{width:calc(100% - 2 * var(--pad));max-width:calc(var(--photo) + var(--gap) + var(--rail));margin:0 auto;padding-bottom:max(26px,env(safe-area-inset-bottom))}
+header,nav,.brand,.meta,.arrows,.actions,.count,.link,.primary,.tools{display:flex;align-items:center}
+header,.meta,.tools{justify-content:space-between}
+header{min-height:86px;gap:12px}
+.brand{gap:10px;font:22px Georgia,serif;letter-spacing:-.02em;white-space:nowrap}
+.brand svg{width:31px;height:24px}
+nav{gap:25px}
+.link,.primary,.arrows button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:36px;white-space:nowrap;color:#bbb;font-weight:500;border-radius:999px}
+.link:hover,.arrows button:hover{color:white}
+.town::first-letter{text-transform:uppercase}
+.arrows button{width:36px;background:#111}
+.arrows button:hover{background:#2a2a2a}
+.arrows{gap:8px}
+.primary{background:#fff;color:#000;padding:0 18px;font-weight:600}
+.primary:hover{background:#e1e1e1}
+.link:active,.primary:active,.arrows button:active{opacity:.72}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:var(--gap)}
+.primary-print{position:relative;display:block;cursor:zoom-in;border-radius:20px;overflow:hidden;background:#111}
+.primary-print img{width:100%;aspect-ratio:__WIDTH__/__HEIGHT__}
+.primary-print span{display:grid;place-items:center;position:absolute;top:15px;right:15px;background:#111;color:white;border-radius:50%;width:36px;height:36px;opacity:0}
+.primary-print:hover span,.primary-print:focus-visible span{opacity:1}
+.meta{gap:16px;padding-top:20px}
+h1,h2,p{margin:0}
+h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
+p,.count{font-variant-numeric:tabular-nums;font-size:13px;color:#b4b4b4}
+p{margin-top:5px}
+.actions{gap:23px;flex:none}
+aside{position:relative;min-width:0}
+.rail{position:absolute;inset:0;display:flex;flex-direction:column}
+.tools{margin-bottom:16px}
+h2{display:flex;align-items:baseline;gap:12px;font-size:16px;font-weight:600}
+.count{font-weight:400}
+#grid{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#444 #000;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:20px 14px;padding:5px 10px 6px 5px;margin:-5px -10px 0 -5px;min-height:0}
+#grid button{position:relative;display:block;align-self:start;text-align:left;line-height:1.36;font-size:13px;font-weight:500;color:#bbb;border-radius:10px}
+#grid img{width:100%;aspect-ratio:__WIDTH__/__HEIGHT__;border-radius:10px;margin-bottom:7px;opacity:.8}
+#grid button[aria-current],#grid button:hover,#grid button:focus-visible{color:white}
+#grid button[aria-current] img,#grid button:hover img,#grid button:focus-visible img{opacity:1}
+#grid button[aria-current]{font-weight:600}
+#grid button[aria-current]::before{content:"";position:absolute;left:10px;top:10px;border-radius:50%;width:8px;height:8px;background:white;outline:3px solid #000;z-index:1}
+#grid button span{display:block;text-wrap:balance}
+[hidden]{display:none!important}
+#notice{margin:18px 0;padding:14px 20px;border-radius:16px;background:#111;font-size:14px;color:#fff}
+@media(min-width:1600px){.meta{padding-top:24px}#grid button{font-size:14px}}
+@media(max-width:1019px),(max-height:580px){
+  main{display:block}
+  .wrap{max-width:850px}
+  header{min-height:76px}
+  .rail{position:static;margin-top:28px}
+  #grid{grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:0;padding:0}
+  .tools{margin-bottom:14px}
+  .arrows button,.link,.primary{min-height:44px}
+  .arrows button{width:44px}
+}
+@media(max-width:700px){
+  #grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .brand{font-size:20px;gap:8px}
+  nav{gap:18px}
+  .actions{gap:16px}
+  .meta{flex-wrap:wrap}
+}
+@media(max-width:560px){
+  header{min-height:68px}
+  .brand svg{width:27px}
+  .optional{display:none}
+  .town{text-transform:capitalize}
+  .link{gap:6px}
+  .meta{padding-top:15px;gap:12px}
+  .actions{width:100%;justify-content:flex-end;gap:24px;flex-direction:row-reverse}
+  .actions .link{padding:0 4px}
+  .rail{margin-top:21px}
+  .primary-print{border-radius:14px}
+  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+}
+@media(max-width:360px){.brand{font-size:18px}.brand svg{width:21px}nav{gap:12px}header .link{gap:4px;font-size:13px}}
+@media(prefers-reduced-motion:no-preference){
+  .link,.primary,.arrows button,#grid img,.primary-print span{transition:background-color .15s,color .15s,opacity .15s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="brand" href="../lantern-post.html" aria-label="Lantern Post, explore the town">
+<svg aria-hidden="true" viewBox="0 0 30 23"><path d="M10 5h18l-3 14H7zM10 5l7 8L28 5M6 7H2m3 5H1m3 5H3"/></svg>Lantern Post</a>
+<nav aria-label="Other views">
+<a id="film" href="../__FILM__" class="link" aria-label="Play the __SECONDS__ second film"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>Film<span class="optional" id="runtime"> · __SECONDS__s</span></span></a>
+<a href="../lantern-post.html" class="link"><span class="town"><span class="optional">Full </span>town</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</nav>
+</header>
+<main>
+<section aria-label="Selected __ITEM__">
+<a class="primary-print" id="full" aria-label="View the original PNG">
+<img id="print" alt="" width="__WIDTH__" height="__HEIGHT__" fetchpriority="high">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m0 6v5h5m6 0h5v-5m0-6V4h-5"/></svg></span>
+</a>
+<p role="alert" id="notice" hidden>The full-size PNG is missing. Rebuild this print to open it at full size.</p>
+<div class="meta">
+<div aria-live="polite" aria-atomic="true"><h1 id="name"></h1><p><span id="place"></span> · <span id="time"></span></p></div>
+<div class="actions">
+<a class="link" id="save" download aria-label="Download full-resolution PNG" title="Download __WIDTH__ × __HEIGHT__ PNG"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>PNG</a>
+<a class="primary" id="visit" title="Open this moment in 3D. Press Space to play."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Open in 3D</a>
+</div>
+</div>
+</section>
+<aside aria-label="Browse __ITEM__s">
+<div class="rail">
+<div class="tools">
+<h2>__HEADING__ <span id="count" class="count"></span></h2>
+<div class="arrows">
+<button type="button" id="prev" aria-label="Previous __ITEM__" title="Previous (Left arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<button type="button" id="next" aria-label="Next __ITEM__" title="Next (Right arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+</div>
+<div id="grid"></div>
+</div>
+</aside>
+</main>
+</div>
+<script>
+const photos=__CATALOG__;
+const $=id=>document.getElementById(id);
+const topRail=matchMedia('(max-width:1019px),(max-height:580px)');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const image=$('print');
+const cards=photos.map(({title,thumb},i)=>{
+  const button=document.createElement('button');
+  const pic=new Image(__TW__,__TH__);
+  pic.src=thumb;pic.alt='';
+  const name=document.createElement('span');
+  name.textContent=title;
+  button.append(pic,name);button.type='button';
+  button.onclick=()=>view(i,true);
+  $('grid').append(button);
+  return button;
+});
+let current=0;
+function view(n,clicked=false){
+  const total=photos.length;
+  current=(n+total)%total;
+  const {id,title,place,alt,pose,stop,thumb,movie}=photos[current];
+  $('film').href='../'+movie[0];
+  $('film').title='Play '+movie[2];
+  $('film').setAttribute('aria-label','Play '+movie[2]+', '+movie[1]+' seconds');
+  $('runtime').textContent=' · '+movie[1]+'s';
+  const query=new URLSearchParams(pose);
+  const seconds=Number(query.get('cve')??query.get('kraken')??query.get('bugs')??query.get('t'));
+  const file=id+'.png';
+  cards.forEach((button,i)=>{
+    if(i===current)button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  });
+  document.title=title+' · Lantern Post';
+  $('name').textContent=title;
+  $('place').textContent=place;
+  $('time').textContent='00:'+seconds.toFixed(2).padStart(5,'0');
+  $('count').textContent=(current+1)+' / '+total;
+  $('notice').hidden=true;
+  $('save').hidden=false;$('save').href=$('full').href=file;
+  $('full').setAttribute('aria-label','Open '+title+' at full size');
+  $('visit').href='../lantern-post.html?paused&'+(stop===undefined?'':'portrait='+stop+'&')+pose;
+  image.alt=alt;
+  image.onerror=()=>{
+    image.onerror=null;image.src=thumb;$('notice').hidden=false;
+    $('save').removeAttribute('href');$('full').removeAttribute('href');$('save').hidden=true;
+  };
+  image.src=file;
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  if(!topRail.matches)cards[current].scrollIntoView({block:'nearest',inline:'nearest'});
+  else if(clicked&&window.scrollY>0)window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
+}
+function fromAddress(){
+  const i=photos.findIndex(x=>x.id===location.hash.slice(1));
+  view(i<0?0:i);
+}
+$('prev').onclick=()=>view(current-1,true);
+$('next').onclick=()=>view(current+1,true);
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const index={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:photos.length-1}[e.key];
+  if(index===undefined)return;
+  e.preventDefault();view(index,true);
+  if($('grid').contains(document.activeElement))cards[current].focus({preventScroll:true});
+});
+addEventListener('hashchange',fromAddress);
+fromAddress();
+</script>
+</body>
+</html>
