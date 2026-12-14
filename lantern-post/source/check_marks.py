@@ -18,7 +18,7 @@ assert not {k:v for k,v in seen.items() if v>1},seen
 # Some brands are sculpts, multi-colour enamel or lettering instead of
 # a single vector path. Their individual physical homes are also unique.
 places=[x['name'] for x in kit.nodes]
-for name in ('Android service','FrankenPHP • dab','Moby Dock','Ferris • engineer',
+for name in ('Android service','FrankenPHP • parade','Moby Dock','Ferris • engineer',
         'PyTorch • arcade sign','Qwen • pendant','Mona • passenger','Mona • tail','Bitcoin • arcade sign','Solana • arcade sign',
         'ROG Astral • test cradle','Crosshair • bench test','Keychron • 87 switches'):
     assert places.count(name)==1,name

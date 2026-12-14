@@ -122,6 +122,20 @@ try{
   await key('n');await set('steps',0);await p.waitForTimeout(487);
   assert((await p.evaluate(()=>stemLevels()))[2]<.00003);
   await set('steps',90);await key('Escape');
+  // The green elephant’s trumpet follows its moving
+  // head while the four feet sound at the height of the bridge.
+  await open('view=8&t=5.23');
+  await wait(()=>soundStatus().recent.some(f=>f.label==='marchCall'));
+  const crossing=(await show()).recent;
+  const call=crossing.find(f=>f.label==='marchCall');
+  const foot=crossing.filter(f=>/^march[0-3]$/.test(f.from)).at(-1);
+  assert.equal(call.from,'trunk');
+  assert(foot?.label.startsWith('marchBoard')&&call.xyz[2]>foot.xyz[2]+.55,'Trumpet and sole must be separate sources');
+  console.log('Parade',call.label,call.xyz,'above',foot.label,foot.xyz);
+  await open('view=8&t=29.8');
+  await wait(()=>soundStatus().recent.some(f=>f.label==='marchEcho'));
+  const answer=(await show()).recent;
+  assert(answer.some(f=>f.from==='organ')&&!answer.some(f=>/^march[0-3]$/.test(f.from)),'Organ response while standing');
   await open('view=24&t=19.6');
   await wait(()=>soundStatus().recent.some(f=>f.label.startsWith('phpBoard')));
   const lead=(await show()).recent.filter(f=>f.label.startsWith('phpBoard')).at(-1);
@@ -138,7 +152,7 @@ try{
   await wait(()=>soundStatus().recent.some(f=>f.from==='organ'));
   await wait(()=>soundStatus().recent.some(f=>f.label==='taffeta'));
   const lifted=(await show()).recent;
-  assert(!lifted.some(f=>/^php(Board|Stone)/.test(f.label)));
+  assert(!lifted.some(f=>/^(?:php|march)(Board|Stone)/.test(f.label)));
   console.log('Lift-off',lifted.filter(f=>['organ','rigging','balloon'].includes(f.from)).map(f=>f.label));
   await open('view=24&t=29.9');
   await wait(()=>soundStatus().recent.some(f=>f.from==='nova'&&f.label==='flick0'));

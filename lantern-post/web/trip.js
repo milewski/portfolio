@@ -37,7 +37,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     ['Fish market','marketIcon',9.01,-4.72,1.973,11.84,-7.08,19.8],
     ['Moby Dock','whaleIcon'],['Cable cars','liftIcon',-.34,5.43,6.113,13.196,-1.4,15.45],
     ['Airmail','paperIcon'],['Beacon hill','beaconIcon',0,-21.113,2.668,14.229,177.1,17.744],
-    ['FrankenPHP','workshopIcon',8.115,-3.332,3.057,4.143,-8,13],
+    ['FrankenPHP','paradeIcon'],
     ['Moonlander','keyboardIcon',-10.15,-4.166,1.897,1.83,186,89.8],
     ['Ferris','droneIcon',-7.836,-4.071,2.237,2.984,9.5,24],
     ['Test bench','benchIcon',-14.375,-5.722,2.561,4.342,9,26],
@@ -55,26 +55,31 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     ['Leaping koi','fishIcon',-1.626,-5.139,.526,5.467,8.3,23.68],
     ['Waterfall','fallsIcon',.859,8.803,2.037,7.481,-13.6,21.76],
     ['Waterwheel','wheelIcon',4.857,-3.57,1.281,5.492,-39.42,22.3],
-    ['Lost cargo','cargoIcon',1.62,-6.199,0,4.31,3,63],['Duolingo','duoIcon']
+    ['Lost cargo','cargoIcon',1.62,-6.199,0,4.31,3,63],['Duolingo','duoIcon'],
+    ['Raspberry Pi','recordIcon',8.115,-3.332,3.057,4.143,-8,13],
+    ['Concert organ','organIcon',2.966,3.218,3.717,4.623,15,17.9]
   ];
-  const cargo=28,duo=29,walk=22,isFollowShot=i=>i===duo||(i>=walk&&i<walk+3);
+  const cargo=28,duo=29,march=8,walk=22;
+  const recordings=new Map([[walk,0],[walk+1,1],[walk+2,2],[duo,3],[march,4]]);
+  const isFollowShot=i=>recordings.has(i);
+  const followTarget=new Map([['FrankenPHP',march],['PHP 8',march],['Composer',march],['Duolingo',duo]]);
   const dollyQ=new T.Quaternion(),dollyEye=vec(),dollyAim=vec();
   const walkPose={eye:dollyEye,aim:dollyAim};
   function alongLane(index){
-    // The three walks and Duo use the street clock. All four shots are
+    // The four walks and Duo use the street clock. All five shots are
     // recorded in Blender, including room for other riders to pass.
     const t=(clock.t+clock.phase)%48;
     const pose=dolly.tracks[index].sample(dolly.frame(t<0?t+48:t));
-    const radius=pose[10]??[3.958,4.345,5.317,4.36][index];
+    const radius=pose[10]??[3.958,4.345,5.317,4.36,4.94][index];
     dollyEye.fromArray(pose);dollyQ.fromArray(pose,3).normalize();
     dollyAim.set(0,0,-radius).applyQuaternion(dollyQ).add(dollyEye);
     return walkPose;
   }
   const keycaps=switches({world,cam,u,mark,renderer,target,clock,names});
   const extraKeys=['R','X','G','E','K','A','T','U','I','J','Z','Q'];
-  const jumpByLabel=new Map([['FrankenPHP',8],['Snapmaker U1',21],['ZSA Moonlander',9],['Ferris',10],
+  const jumpByLabel=new Map([...followTarget,['Raspberry Pi',30],['Snapmaker U1',21],['ZSA Moonlander',9],['Ferris',10],
     ['ASUS ROG Astral RTX 5090',12],['ROG Crosshair X870E Extreme',13],['Keychron K8-J3',14],
-    ['Duolingo',duo],['Android',15],['Tailwind CSS',15],['PyTorch',17],['Unsloth',18],['LG UltraGear 38GN950',18]]);
+    ['Android',15],['Tailwind CSS',15],['PyTorch',17],['Unsloth',18],['LG UltraGear 38GN950',18]]);
   // Aim at the entry point of the light ray. Even these close inspection
   // shots keep the orbit pivot and the camera on the dry side of the water.
   const salvage=new Map([
@@ -92,7 +97,8 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     ['Express • Ollama',walk,1.13,[.883,1.373,1.35],['Ollama','GitHub','Hugging Face','Qwen']],
     ['Express • RabbitMQ',walk+1,.9,[.776,.942,1.067],['RabbitMQ']],
     ['Express • elePHPant',walk+2,.914,[.951,1.704,1.228],['PHP','Laravel Nova']],
-    ['Composer • travelling seat',walk+2,.476,[1.11,1.257,1.146],['Composer']],
+    ['FrankenPHP • parade',march,.875,[.981,1.661,1.189],['FrankenPHP','PHP 8']],
+    ['Composer • travelling seat',march,.476,[1.11,1.257,1.146],['Composer']],
     ['Festival • balloon fan',walk+2,.85,[1.62,1.18,1.262],['Laravel','Laravel Horizon','Laravel Pulse','Laravel Telescope','Filament','PHP']],
     ['Mountain lift PostgreSQL',5,-.91,[.96,1.166,.99],['PostgreSQL']],
     ['Mountain lift Redis',5,-.91,[.966,1.136,1.012],['Redis']]
@@ -150,7 +156,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
   }
   const stopEls=stops.map(([name,icon],i)=>{
     const button=document.createElement('button');
-    button.innerHTML='<svg><use href="#'+icon+'"/></svg>'+name+(i===duo?'<kbd>Y</kbd>':i===cargo?'<kbd>W</kbd>':i<walk+3?'<kbd>'+(isFollowShot(i)?'↝':extraKeys[i-10]??i)+'</kbd>':'');
+    button.innerHTML='<svg><use href="#'+icon+'"/></svg>'+name+(i===duo?'<kbd>Y</kbd>':i===cargo?'<kbd>W</kbd>':i<walk+3?'<kbd>'+(i>=walk?'↝':extraKeys[i-10]??i)+'</kbd>':'');
     button.onclick=()=>travel(i);$('stops').append(button);return button;
   });
   function routeList(open){
@@ -163,6 +169,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
   function locationLabel(){
     stopEls.forEach((el,i)=>el.setAttribute('aria-current',i===selected));
     framing.desk=selected===18||isFollowShot(selected);
+    framing.parade=selected===march;
     $('where').textContent=stops[selected][0];
     $('scene').querySelector('use').setAttribute('href','#'+stops[selected][1]);
   }
@@ -179,7 +186,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
   }
   function destination(){
     if(selected===0)return home;
-    if(isFollowShot(selected))return alongLane(selected===duo?3:selected-walk);
+    if(isFollowShot(selected))return alongLane(recordings.get(selected));
     if(selected===4){
       return makePose(...whaleCamera(clock.display??clock.t));
     }
@@ -301,7 +308,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
       u.selected.value=id;mark();tip.hidden=!id;canvas.classList.toggle('aim',id!==0);
       if(id){
         const tech=names[id],ready=tech==='Drone'||tech==='ESP32'||tech==='Ferris';
-        tip.textContent=(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':tech==='Duolingo'&&selected!==duo?'  ·  Click to follow':'');
+        tip.textContent=(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':followTarget.has(tech)&&selected!==followTarget.get(tech)?'  ·  Click to follow':'');
         tipWidth=tip.offsetWidth;position();
       }
     }).catch(clearPick).finally(()=>{inFlight=false});
@@ -317,7 +324,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
         nav.anchor(e.clientX,e.clientY).then(hit=>{
           if(!hit.seen||!orbit.enabled||!clock.flight)return;
           const name=names[hit.tech];
-          if(name==='Duolingo'){travel(duo);return}
+          if(followTarget.has(name)){travel(followTarget.get(name));return}
           if(name==='Ferris'||name==='Drone'||name==='ESP32')clock.flight.launch();
         }).catch(clearPick);
       }

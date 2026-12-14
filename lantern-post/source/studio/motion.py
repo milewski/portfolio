@@ -158,22 +158,24 @@ def studio(s):
     shot('Lost cargo',4.82,3,63,-.75,60,(1.62,-5.921),0)
     shot('The Moonlander',1.852,186.,89.8,1.898,49.75,(-10.15,-4.166),2.44)
     shot('The red bridge',7.7,-7.,17.47,3.208,64.9,(0,1.39),1.04)
-    shot('The FrankenPHP stall',4.472,10.54,23.61,2.964,66.3,(8.162,-3.39),1.44)
+    shot('The Raspberry Pi gramophone',4.472,10.54,23.61,2.964,66.3,(8.162,-3.39),1.44)
     shot('Hardware test bench',4.613,9,26,2.561,69.4,(-14.375,-5.722),2.32)
     shot('Keychron K8-J3',2.073,0,77,2.079,53,(-13.617,-6.051),2.36)
     shot('Unsloth and the LG',4.342,79.8,19.65,2.386,65,(-10.77,-4.183),1.6)
     shot('Ferris at work',2.769,10,22,2.237,65,(-8.008,-3.85),1.6)
     shot('The packing line',10.87,6,21,1.577,56.7,(-8.627,-6.029),1.42)
-    # The Air Mail sound pass listens from the actual dolly. Include its
-    # camera in the first blocking reel, before any scores have been made.
-    for i,name in enumerate(['Ollama','RabbitMQ','elePHPant','Duo']):
+    # Record both follow films from the moving lenses. Include the cameras
+    # in the first blocking reel while their scores are still being made.
+    for i,name in enumerate(['Ollama','RabbitMQ','elePHPant','Duo','March']):
         path=CACHE/(name.lower()+'-camera.json')
         if path.exists():
-            cam=camera(('Fly with ' if name=='Duo' else 'Walk with ')+name,(0,-7,2),(0,0,2),64,1.82)
+            label={'Duo':'Fly with Duo','March':'Composer and FrankenPHP'}.get(name,'Walk with '+name)
+            cam=camera(label,(0,-7,2),(0,0,2),64,1.82)
             track_camera(cam,path)
             cam['Dolly']=i
             cam['Format']='16:9 at 60 fps'
             if name=='Duo':cam['Film']='Air Mail'
+            if name=='March':cam['Film']='The Brass Parade'
     if 'blocking' not in sys.argv and ('review' not in sys.argv or (CACHE/'town-camera.json').exists()):
         for kind,label in [('town','Six boxes before dark'),('drone','First flight'),('concert','A little lift')]:
             cam=camera(label,(0,-26,9),(0,0,0),57,1.24)
@@ -186,8 +188,10 @@ def studio(s):
         concert.sound.pack();concert.mute=True
         duo=s.sequence_editor.strips.new_sound('Air Mail · Stereo',str(CACHE/'duo-score.wav'),4,1)
         duo.sound.pack();duo.mute=True
-        s['Camera sound']='Films are 16:9. Use one sound channel. 1 Six boxes, 2 First flight, 3 A little lift (frames 1201 to 2400), 4 Air Mail (Fly with Duo).'
-    marks(s,[(0,'Empty at the quay'),(2.53,'Typing'),(3.193,'First crate'),(4.27,'Ferris'),(5,'Banner'),(5.167,'Duo • wings out'),
+        parade=s.sequence_editor.strips.new_sound('The Brass Parade · Stereo',str(CACHE/'march-score.wav'),5,1)
+        parade.sound.pack();parade.mute=True
+        s['Camera sound']='Films are 16:9. Use one sound channel. 1 Six boxes, 2 First flight, 3 A little lift (frames 1201 to 2400), 4 Air Mail (Fly with Duo), 5 The Brass Parade (Composer and FrankenPHP).'
+    marks(s,[(0,'Empty at the quay'),(2.53,'Typing'),(3.193,'First crate'),(4.27,'Ferris'),(5,'Banner'),(5.167,'Duo • wings out'),(6.75,'FrankenPHP • trumpet'),
         (5.651,'Printer pickup'),(6.47,'Moonlander'),(8.11,'Ready for departure'),(12.793,'Third drop'),
         (16.49,'Lift board'),(18.596,'Bridge'),(22.194,'Maestro to the organ'),(23.878,'Latch'),(24.112,'Handoff'),(24.185,'Tailwind'),(26.607,'Seat the ESP32'),
         (27.202,'Six on board'),(28.81,'Push off'),(29.078,'PHP portrait'),(30.817,'Skim'),(31.139,'Duo • skim the water'),(31.414,'Launch'),(35.285,'Touch down'),(36.77,'Final bow'),(40.184,'Open hangar'),(44.971,'Land')])

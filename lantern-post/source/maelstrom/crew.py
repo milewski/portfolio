@@ -13,7 +13,7 @@ def characters():
       ('Moby • gaze',0,'eye'),('Moby • gaze',1,'eye'),
       ('Moby • eyelid',0,'blink'),('Moby • eyelid',1,'blink'),
       ('Sloth / head',0,'sloth'),('Owl / head',0,'owl'),('FrankenPHP • head',0,'frank'),
-      ('Android / head',0,'droid'),('FrankenPHP • wave',0,'wave')]:
+      ('Android / head',0,'droid'),('Gramophone • horn',0,'horn')]:
         ob=control('Reaction • '+role)
         ob['Direct']=name;ob['Member']=order
         s=2*order-1
@@ -54,7 +54,8 @@ def characters():
                 ob.rotation_euler=(s*(.161*flap*(pump+dash)+.106*kick),.298*(flap*dash+pump*flap+spout)+.181*hang,
                       s*(-.12*hang+.247*flap*(pump+spout)+.144*flap*dash))
             if role=='sloth':ob.rotation_euler=(.387*down-.183*fear,-.091*fear,1.317*a)
-            if role in ['frank','owl','droid']:
+            if role=='frank':ob.rotation_euler=(-.073*a+.077*down,.052*sin(10.18*t)*a,-.126*a+.049*flap*pump)
+            if role in ['owl','droid']:
                 ob.rotation_euler=(-.293*a+.223*down+.261*pump,.068*sin(10.18*t)*a,-.667*a+.109*flap*pump)
-            if role=='wave':ob.rotation_euler.y=-a*(.484+.377*sin(14.737*t))
+            if role=='horn':ob.rotation_euler.x=-a*(.123+.046*sin(14.737*t))
         keys.transforms([ob],play,keys.keys(2.973,22.551,2),'Acting')

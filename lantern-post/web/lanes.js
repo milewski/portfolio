@@ -70,7 +70,7 @@ export function height(x,y){
 }
 // Cubic Hermite curves with arc-length matched derivatives. A repeated
 // position stops wheels completely. Tangents at the wrap are continuous.
-function road(points,id,stride){
+export function road(points,id,stride){
   const n=points.length;
   const stop=(x,y)=>hypot(x[1]-y[1],x[2]-y[2])<.0001;
   const get=i=>{const p=points[mod(i,n)];return [p[0]+48*Math.floor(i/n),...p.slice(1)]};

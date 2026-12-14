@@ -27,7 +27,9 @@ export function pigments(){
   const u=Object.assign(uniforms,{
     lcd:{value:null},undertow:{value:new T.Vector4()},swarm:{value:0},outbreak:{value:0},keyHit:{value:new T.Vector2(-1,0)},swimmer:{value:new T.Vector4()},dip:{value:0},rush:{value:0},
     time:{value:0},mirror:{value:1},selected:{value:0},dusk:{value:.17},
-    courierInverse:{value:new T.Matrix4()},roving:{value:new T.Vector4()},soles:{value:Array.from({length:4},()=>new T.Vector3())},
+    courierInverse:{value:new T.Matrix4()},roving:{value:new T.Vector4()},
+    marchInverse:{value:new T.Matrix4()},procession:{value:new T.Vector4()},paradeInk:{value:new T.Vector2(-1,-1)},
+    soles:{value:Array.from({length:8},()=>new T.Vector3())},
     sunDir:{value:new T.Vector3()},lightView:{value:new T.Matrix4()},sunMap:{value:null},
     shadowStep:{value:1/2048},reflection:{value:null},bedMap:{value:null},echo:{value:new T.Vector4()},rings:{value:Array.from({length:4},()=>new T.Vector4())},phosphor:{value:new T.Vector3()},size:{value:new T.Vector2()},
     flip:{value:0},rColor:{value:null},rDepth:{value:null},focus:{value:34},farZ:{value:200},
@@ -90,9 +92,10 @@ export function pigments(){
     fragmentShader:`
     uniform float time,mirror,dusk,sunlight,fill,windowLight,fog,shadowStep,wire,swarm,outbreak;
     uniform vec3 sunDir,direction;
-    uniform mat4 courierInverse;
-    uniform vec4 roving;
-    uniform vec3 soles[4];
+    uniform mat4 courierInverse,marchInverse;
+    uniform vec4 roving,procession;
+    uniform vec2 paradeInk;
+    uniform vec3 soles[8];
     uniform float focus;
     uniform sampler2D sunMap,lcd;
     uniform mat4 lightView;
@@ -253,6 +256,16 @@ export function pigments(){
           }
         }
       }
+      // The north side is backlit. Light returned by the river lifts the
+      // tweed and face, leaving the embroidered checks and glasses dark.
+      if(abs(info.y-paradeInk.x)<.5||abs(info.y-paradeInk.y)<.5){
+        float edge=1.-clamp(abs(dot(N,V)),0.,1.);
+        float sky=clamp(.49+.51*dot(N,vec3(.45,.47,.76)),0.,1.);
+        float bounce=(1.-.81*vis*ndl)*(.36+.64*sky)*(.32+.68*ao);
+        vec3 tint=mix(vec3(.156,.158,.133),vec3(.094,.134,.237),dusk);
+        c+=base*tint*bounce*fill;
+        c+=vec3(.134,.157,.201)*edge*edge*edge*sky*(.87-.37*dusk);
+      }
       if(s==11.)c=base*(.807+.151*vis-.103*dusk);
       if(s==3.){
         float flicker=.982+.019*sin(3.66519143*time+pos.y*3.23+pos.x*2.02);
@@ -270,20 +283,27 @@ export function pigments(){
       if(s==12.){c=mix(vec3(.917,.841,.767),vec3(1.,.959,.834),.34+N.z*.378)*mix(1.,.67,dusk);}
       if(s==13.)c=base*(.91+.155*N.z);
       if(s==17.)c=vec3(.21,.205,.25);
-      // A broad patch of ambient shade and a tight contact under each
-      // cloven toe. Evaluate in the pitched local frame of the bridge.
-      vec3 rel=pos-roving.xyz;
-      if(roving.w>.5&&N.z>.28&&dot(rel,rel)<1.37&&info.y<.5){
-        vec3 deck=(courierInverse*vec4(pos,1.)).xyz;
-        if(abs(deck.z)<.153){
+      // Ground the soft feet on either camber without a screen-space pass.
+      // Both patches read the current Blender joints, including during a run.
+      vec3 rel=pos-roving.xyz,wake=pos-procession.xyz;
+      bool llama=roving.w>.5&&dot(rel,rel)<1.37;
+      bool frank=procession.w>.5&&dot(wake,wake)<1.46;
+      if((llama||frank)&&N.z>.28&&info.y<.5){
+        for(int bank=0;bank<2;bank++){
+          if((bank==0&&!llama)||(bank==1&&!frank))continue;
+          vec3 deck=((bank==0?courierInverse:marchInverse)*vec4(pos,1.)).xyz;
+          if(abs(deck.z)>.161)continue;
           float small=0.;
           for(int i=0;i<4;i++){
-            vec3 delta=deck-soles[i];
+            vec3 delta=deck-soles[bank*4+i];
             float height=max(0.,-delta.z);
-            vec2 spot=delta.xy/(vec2(.105,.147)+height*.32);
-            small=max(small,exp(-dot(spot,spot)-height*13.3)*smoothstep(-.055,-.016,-delta.z));
+            vec2 size=bank==0?vec2(.105,.147):vec2(.186,.187);
+            vec2 spot=delta.xy/(size+height*.32);
+            float contact=exp(-dot(spot,spot)-height*13.3)*smoothstep(-.055,-.016,-delta.z);
+            small=max(small,contact);
           }
-          float soft=exp(-dot(deck.xy*vec2(2.61,1.39),deck.xy*vec2(2.61,1.39)));
+          vec2 pad=bank==0?deck.xy*vec2(2.61,1.39):(deck.xy-vec2(0.,.084))*vec2(2.32,1.69);
+          float soft=exp(-dot(pad,pad));
           c*=1.-(.411*small+.167*soft)*(1.-smoothstep(.047,.153,abs(deck.z)));
         }
       }

@@ -1,5 +1,5 @@
 from fleet import *
-from forge import frankenphp
+from forge import gramophone
 from angler import android,electronics
 from office import ferris,ledger
 from copter import chassis,deck
@@ -181,11 +181,7 @@ def seller():
 def bazaar():
     with joint('Farm stand',(8.013,-3.036,1.077),-7):
         bench((0,0,0),2.794,.898,.741)
-        with group((.075,.104,.956),-8,.901):frankenphp()
-        with group((0,.013,.868),tag='FrankenPHP'):
-            box(O,(2.136,.976,.168),ocean,.052)
-            box((0,-.488,0),(1.332,.073,.209),'38276b',.022)
-            logo('FrankenPHP',(0,-.527,.002),1.154,'d1ee72',tag='FrankenPHP')
+        with group((0,.032,.822),0,.958):gramophone()
         for j,col in enumerate([red,'eb9129','95b849']):
             x=(j-1)*.829
             if j==1:

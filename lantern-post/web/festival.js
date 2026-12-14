@@ -183,7 +183,6 @@ export function concert(t,v){
   const held=t>=23.878&&t<=35.696;
   const grip=gate(t,23.015,23.835,35.782,36.339);
   const air=gate(t,24.193,24.882,34.816,35.267);
-  const stretch=gate(t,23.668,24.413,35.293,35.903);
   const breath=.012*sin(beat*14);
   const s=v.phase;
   const [x,y,z,yaw,pitch,roll]=flight(t,v);
@@ -194,7 +193,6 @@ export function concert(t,v){
   const root=vec(x,y,z).add(vec(0,0,.714).applyQuaternion(quat(pitch,roll,yaw)))
                         .sub(vec(0,0,.714).applyQuaternion(heading));
   const world=p=>p.clone().applyQuaternion(heading).add(root);
-  const local=p=>p.clone().sub(root).applyQuaternion(inverse);
   const tuck=puff(t,23.724,.147)+puff(t,35.568,.134);
   const worry=gate(t,24.223,25.082,31.197,32.339);
   const fright=puff(t,30.726,.472);
@@ -222,16 +220,6 @@ export function concert(t,v){
   const tuft=new Quaternion().setFromUnitVectors(up,tail.clone().normalize());
   const twist=quat(0,0,.21*sin(beat*14));
   const grasp=bInv.clone().multiply(inverse);
-  const heel=gate(t,22.196,22.994,36.006,36.778);
-  const bounce=puff(t,22.093,.137)+puff(t,36.844,.137);
-  const rider=vec(0,.26,.532).applyQuaternion(bs).add(body);
-  const seat=world(rider).lerp(vec(3.04,3.242,3.532),heel);
-  seat.z+=.456*4*heel*(1-heel)-.046*bounce;
-  const leap=4*heel*(1-heel);
-  seat.x+=.472*leap;
-  seat.y-=.271*leap;
-  const seatQ=heading.clone().multiply(bs).slerp(quat(0,0,-.779),heel);
-  const watching=gate(t,22.26,23.02,35.48,36.481);
   const look=.077*cos(beat*7)+.12*sin(beat*4)+.069*sin(s)*v.run;
   const nod=.036*cos(beat*13)+v.run*.033*cos(s*2+.11)-.159*puff(t,4.532,.615);
   const gaze=mix(-.28*sin(yaw)+look,.62+.077*cos(t*2.68)-.154*fright,air);
@@ -290,24 +278,6 @@ export function concert(t,v){
     if(a==='grip'){
       node.position.copy(fingers);
       node.quaternion.copy(tuft).multiply(twist).slerp(grasp,grip);
-    }
-    if(a==='seat'){
-      node.position.copy(local(seat));
-      node.quaternion.copy(inverse).multiply(seatQ);
-    }
-    if(a==='conduct'){
-      // The baton gives a low preparation, a quick downbeat and a slower
-      // lift. The open hand mirrors the arc of the balloon flight.
-      const upstroke=beat*96-.7,down=sin(upstroke)+.26*sin(2*upstroke+.653);
-      const cue=puff(t,23.945,.343)+puff(t,30.916,.531);
-      const rest=gate(t,2.523,3.263,5.112,5.707)+gate(t,20.157,20.837,23.702,23.948)+gate(t,35.778,36.033,37.916,38.366);
-      if(b<0)turn(node,mix(-.148+.258*down-.119*watching-.307*cue,.489+.062*down,rest),-.057+.068*cos(beat*48),-.271+.109*sin(beat*48)+.134*rest+.603*rest*heel);
-      else turn(node,-.116+.228*sin(beat*48+.523)-.063*watching-.301*cue,.064+.117*cos(beat*24),.305+.111*sin(beat*24));
-    }
-    if(a==='maestro'){
-      const count=sin(beat*26+.47);
-      node.quaternion.multiply(quat(-.037+.094*count+.203*watching-.352*watching*stretch,
-             .063*cos(beat*12),mix(-.373*sin(yaw)+look,.221*sin(5.173+t*.879)+.106,watching)));
     }
   };
 }

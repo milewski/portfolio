@@ -21,8 +21,8 @@ const path=file=>fileURLToPath(new URL('../'+file,import.meta.url));
 const read=(file,encoding)=>fs.readFileSync(path('studies/'+file),encoding);
 const fps=60,rate=48000;
 function block(name,duration,overlap){
-  const nature=name==='ambience',duo=name==='duo';
-  const shoot=duo?flyalong():name==='concert'?concert():director;
+  const nature=name==='ambience',follow=name==='duo'||name==='march';
+  const shoot=follow?flyalong(name):name==='concert'?concert():director;
   const frames=(duration+overlap)*fps;
   const {nodes}=JSON.parse(read('mesh.json','utf8')),world=new T.Group(),objects=[];
   for(const item of nodes){
@@ -58,14 +58,14 @@ function block(name,duration,overlap){
       continue;
     }
     const [time,light,pose]=shoot(t);
-    perform(duo?time:t);
+    perform(follow?time:t);
     const shot=air?composition(t,cart.position,kite.position):[...pose,angleFor(pose[3],cam.aspect)];
     cam.fov=shotCoordinates(shot,cam.position,aim,cam.aspect);
     const range=cam.position.distanceTo(aim);
     cam.lookAt(aim);cam.updateMatrixWorld();
-    // The fly-along already has its own Blender camera. Never stamp the
-    // compressed dolly samples back over its original full-precision keys.
-    if(!duo)shots.push([...cam.position.toArray(),...cam.quaternion.toArray(),cam.fov,range]);
+    // Both follow films have Blender cameras. Keep the full-precision
+    // source keys intact when recording their listener paths.
+    if(!follow)shots.push([...cam.position.toArray(),...cam.quaternion.toArray(),cam.fov,range]);
     if(i<frames)field.update(t,cam,range,light,t,delivery(t),t+.18,t,'',air?{mode:'build'}:null);
   }
   if(shots.length)fs.writeFileSync(path('studies/'+name+'-camera.json'),JSON.stringify(shots));
@@ -74,10 +74,10 @@ function block(name,duration,overlap){
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']});
 try{
   const code=await build({entryPoints:[path('web/dub.js')],bundle:true,format:'iife',globalName:'Mixer',write:false});
-  for(const name of ['town','drone','concert','duo','ambience']){
+  for(const name of ['town','drone','concert','duo','march','ambience']){
     if(process.argv.length>2&&!process.argv.includes(name))continue;
-    const nature=name==='ambience',cut=name==='concert',duo=name==='duo';
-    const duration=nature?192:48,overlap=nature?8:duo?1.5:0;
+    const nature=name==='ambience',cut=name==='concert',duo=name==='duo',march=name==='march';
+    const duration=nature?192:48,overlap=nature?8:duo||march?1.5:0;
     const calls=block(name,duration,overlap);
     const p=await browser.newPage();
     await p.setContent('<script id="tapeIndex" type="application/json">'+read('audio/locations.json','utf8')+'</script>'+
@@ -121,8 +121,16 @@ try{
     }else if(duo){
       if(!['duo0','duo1','pinion0','pinion1','wheel','leaves','spray','tower'].every(n=>takes.includes(n)))
         throw Error('Air Mail cue missing '+takes);
+    }else if(march){
+      const required=['marchCall','marchBreath0','marchEcho','marchBreath1','marchSaddle0','marchSaddle1',
+        'bourdon','flute','piccolo','wheel','leaves'];
+      const missing=required.filter(n=>!takes.includes(n));
+      for(const group of ['marchStone','marchBoard','marchChain'])
+        if(!takes.some(n=>n.startsWith(group)))missing.push(group);
+      if(missing.length)throw Error('The Brass Parade is missing '+missing.join(', '));
     }else if(!['rotorL','rotorR','llamaBoard0','phpStone1','plunge3','leap0','spray'].every(n=>takes.includes(n)))throw Error('Missing cue '+takes);
-    if(cut&&!['bourdon','piccolo','flute','hemp','taffeta','shackle','flick0','drops2'].every(cue=>takes.includes(cue)))
+    if(cut&&!['bourdon','piccolo','flute','hemp','taffeta','shackle','flick0','drops2',
+               'marchBreath0','marchEcho','marchSaddle0','marchSaddle1'].every(cue=>takes.includes(cue)))
       throw Error('Concert cue missing '+takes);
     const wave=path('studies/'+name+'-score.wav');
     const mp3=path('lantern-post'+(name==='town'?'':'-'+name)+'.mp3');

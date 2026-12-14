@@ -65,16 +65,17 @@ const typist=all.filter(a=>['Sloth / head','Unsloth • typing sleeve','Unsloth 
 typist.forEach(shape);
 const raft=family('Packet canoe'),ducks=all.filter(a=>a.o.name==='Duckling'||a.o.name==='Mallard'||a.o.name==='Look for crumbs');
 ducks.forEach(shape);
-const rabbit=family('Express • RabbitMQ'),ollama=family('Express • Ollama'),php=family('Express • elePHPant'),bridge=[...rabbit,...ollama,...php];
+const rabbit=family('Express • RabbitMQ'),ollama=family('Express • Ollama'),php=family('Express • elePHPant'),
+  green=family('FrankenPHP • parade'),bridge=[...rabbit,...ollama,...php,...green];
 const mill=family('Windmill sails'),tower=family('Copper sail mill',false);
 const signs=[...family('Node.js • carved guide'),...family('Linux • carved guide')];
 const red=family('Mountain lift Redis'),blue=family('Mountain lift PostgreSQL');
 const streets=all.filter(a=>['River walls','The valley','The courier house','The tea room','Hillside cottage','Node.js • carved guide',
-  'Linux • carved guide','Copper sail mill','Bell & packet exchange','Farm stand','Letter reader','Mill race','Owl / head','West • shelter','East • shelter',
+  'Linux • carved guide','Copper sail mill','Bell & packet exchange','Farm stand','Market • gramophone','Gramophone • horn','Letter reader','Mill race','Owl / head','West • shelter','East • shelter',
   'Parcel desk','Print shed','West • leaf 1','West • leaf -1','East • leaf 1','East • leaf -1','SQLite • dispatch ledger','Windmill sails','Machine room'].includes(a.o.name));
 streets.forEach(shape);
 const crossings=[...family('Vermilion bridge',false),...family('Spray walk')];
-const above=bridge.filter(a=>!['Hoof','ElePHPant • step','RabbitMQ • axle'].includes(a.o.name));
+const above=bridge.filter(a=>!['Hoof','ElePHPant • step','FrankenPHP • step','RabbitMQ • axle'].includes(a.o.name));
 const guards=family('Kite • printed guards'),board=family('Kite • flight deck'),instrument=family('Ferris • iron');
 const shop=family('Parcel desk'),hands=family('Ferris • soldering pincer').concat(family('Ferris • assembly pincer'));
 const pairs=[
@@ -115,7 +116,7 @@ const pairs=[
  ['bench',family('West bank • test bench'),[...moby,...family('Terraform quay'),...family('West lock')]],
  ['hardware',family('Keychron • 87 switches'),[...family('ROG Astral • test cradle'),...family('Crosshair • bench test')]],
  ['field kit',[...board,...guards],[...family('Gantry turret'),...family('Canal angler')]],
- ['trunk',family('FrankenPHP • trunk'),family('FrankenPHP • elbow')],
+ ['trunk',family('FrankenPHP • trunk'),family('FrankenPHP • PHP 8 charm')],
  ['pier',family('Terraform quay',false),moby],
  ['forecourt',moby,[...family('The valley',false),...family('Print shed'),...family('Canal angler'),...family('Sluice')]],
  ['traffic',moby,ducks],
@@ -135,7 +136,7 @@ const pairs=[
  ['lastPair',ducks.slice(4,6),ducks.slice(6)],
  ['gardens',moby,[...family('Autumn garden',false),...family('River walls',false)]],
  ['windmill and bridge',mill,family('Vermilion bridge',false)],
- ['badge clearance',family('FrankenPHP • dab'),family('The tea room',false)],
+ ['record player',family('Market • gramophone'),family('The tea room',false)],
  ['badges',family('Slonik • car badge'),family('Mountain lift Redis',false)]
 ];
 // The school shares the shallow channel with the mill, the mailboat
@@ -162,13 +163,19 @@ const duo=family('Duo • language courier');
 const flyers=all.filter(o=>['Folded dispatch','Peacock butterfly','Wing'].includes(o.o.name)).concat(duo);
 flyers.forEach(shape);
 const maestro=family('Composer • travelling seat');
-const bodyParts=php.filter(o=>!maestro.includes(o));
+const bodyParts=php,frank=green.filter(o=>!maestro.includes(o));
 const novel=family('Nova • held sphere');
 const hardware=organ.filter(o=>o.o.name!=='Festival • orchestra box');
 for(const [i,f] of sails.entries()){
   pairs.push(['silk '+i,[f],sails.slice(i+1).concat(cotton.filter(c=>!c.o.name.endsWith(' '+(i+1))))]);
 }
 pairs.push(
+ ['march traffic',green,[...ollama,...rabbit,...php,...blue,...red,...fan]],
+ ['march rail',green,[...family('Lantern rails north'),...family('Lantern rails south')]],
+ ['march stage',frank,organ],
+ ['march sky',green,[...guards,...flyers.filter(o=>o.geo)]],
+ ['march arms',maestro.filter(o=>o.o.name==='Composer • cue'),frank],
+ ['march boots',maestro,[...family('FrankenPHP • head'),...family('FrankenPHP • tail')]],
  ['festival rails',[...fan,...walker],family('Lantern rails north').concat(family('Lantern rails south'))],
  ['festival streets',fan,streets.filter(o=>o.geo).concat(blue,red,signs,ollama,rabbit)],
  ['festival stage',organ,[...ollama,...rabbit,...bodyParts]],
@@ -176,7 +183,7 @@ pairs.push(
  ['festival rope',[...sails,...cotton],[...walker,...organ]],
  ['festival baton',maestro,hardware],
  ['festival gesture',maestro.filter(o=>o.o.name==='Composer • cue'),
-    [...maestro.filter(o=>o.o.name==='Composer • count in'),...family('elePHPant • head')]],
+    [...maestro.filter(o=>o.o.name==='Composer • count in'),...family('FrankenPHP • head')]],
  ['festival hooves',novel,bodyParts.filter(o=>o.o.name==='ElePHPant • step')],
  ['festival orbit',novel,family('elePHPant • mount',false)]
 );
@@ -199,6 +206,9 @@ const incident=process.argv.find(a=>a.startsWith('incident='));
 const bugs=process.argv.find(a=>a.startsWith('bugs='));
 const origin=incident?Number(incident.slice(9)):kraken?Number(kraken.slice(7)):bugs?Number(bugs.slice(5)):0;
 const length=incident?duration:kraken?inkDuration:bugs?swarmDuration:48;
+const from=Number(process.argv.find(arg=>arg.startsWith('from='))?.slice(5)??0);
+const to=Number(process.argv.find(arg=>arg.startsWith('to='))?.slice(3)??length);
+if(!(from>=0&&from<to&&to<=length))throw Error('Invalid sweep interval');
 const objects=all.map(o=>o.node);
 function take(name){
   const blob=fs.readFileSync('studio/'+name+'.reel');
@@ -283,8 +293,67 @@ function sweptAirspace(){
   console.log('840 flight poses by',48*hz,'dock poses,',contacts.size,'overlaps');
   process.exit(contacts.size?1:0);
 }
+// The scare can start anywhere along the 48-second route. Pair every
+// recorded ear flinch with every walking pose, including both bridge turns.
+// The only additional moving part of the seated rider is the head, far
+// above the rim. Check the seat, boots and full rails as triangles.
+function sweptEars(){
+  const ears=green.filter(o=>o.o.anim?.[0]==='march'&&o.o.anim[1]==='ear');
+  const stops=maestro.filter(o=>o.o.anim?.[0]==='rider').concat(
+    family('Lantern rails south'),family('Lantern rails north'));
+  if(!play||ears.length!==2||!stops.some(o=>o.o.name==='Composer • allegro'))
+    throw Error('Missing parade meshes or conflicting playback flags');
+  const desk=playback(),town=take('town');
+  const cast=ears.map(({id,node,geo})=>{
+    const track=town.tracks.find(t=>t.id===id);
+    const offsets=[];
+    geo.computeBoundingSphere();
+    const radius=geo.boundingSphere.center.length()+geo.boundingSphere.radius;
+    return {track,node,geo,offsets,radius};
+  });
+  const unit=new T.Quaternion();
+  for(let k=0;k<Math.round(duration*hz);k++){
+    const at=k/hz,clock=42+villageDelta(at);
+    desk.animate(clock,.18,null,at,-1,1.5);
+    const phase=town.frame((clock+fastForward(at))%48);
+    for(const {track,node,offsets,radius} of cast){
+      const base=track.sample(phase);
+      const q=new T.Quaternion().fromArray(base,3).normalize().invert().multiply(node.quaternion);
+      if(node.position.distanceTo(new T.Vector3().fromArray(base))>.0001||
+         !node.scale.equals(new T.Vector3(1,1,1)))throw Error('Ear hinge moved');
+      // A point at radius R travels at most the chord of this rotation.
+      const reach=2*radius*Math.sin(.5*q.angleTo(unit));
+      offsets.push({at,reach,undo:new T.Matrix4().makeRotationFromQuaternion(q.invert())});
+    }
+  }
+  for(const a of cast)a.offsets.sort((a,b)=>b.reach-a.reach);
+  let checks=0;
+  const relative=new T.Matrix4(),inverse=new T.Matrix4(),query=new T.Matrix4();
+  for(let i=0;i<hz*48;i++){
+    play(i/hz);
+    for(const b of stops)b.node.updateWorldMatrix(true,false);
+    for(const {node,geo,offsets} of cast){
+      node.updateWorldMatrix(true,false);
+      inverse.copy(node.matrixWorld).invert();
+      for(const b of stops){
+        relative.multiplyMatrices(inverse,b.node.matrixWorld);
+        const near=geo.boundsTree.closestPointToGeometry(b.geo,relative,{},null,0,offsets[0].reach+.0001);
+        if(!near)continue;
+        for(const {reach,at,undo} of offsets){
+          if(reach+.0001<near.distance)break;
+          checks++;
+          query.multiplyMatrices(undo,relative);
+          if(geo.boundsTree.intersectsGeometry(b.geo,query))
+            throw Error('Ear against '+b.o.name+' at walk '+i/hz+' s and scare '+at+' s');
+        }
+      }
+    }
+  }
+  console.log(ears.length,'ears ×',48*hz,'street poses ×',cast[0].offsets.length,'CVE poses,',checks,'close pairs, no intersections');
+}
+if(process.argv.includes('ears')){sweptEars();process.exit(0)}
 if(process.argv.includes('airspace'))sweptAirspace();
-for(let sample=0;sample<hz*length;sample++){
+for(let sample=Math.ceil(from*hz);sample<hz*to;sample++){
   const t=sample/hz;
   const assembly=(origin+(incident?villageDelta(t)+fastForward(t):t))%48;
   if(bugs){
@@ -339,7 +408,7 @@ for(let sample=0;sample<hz*length;sample++){
     }
   }
 }
-console.log(Math.ceil(hz*length),'poses',selected.size,'meshes',pairs.length,'groups');
+console.log(Math.ceil(hz*to)-Math.ceil(hz*from),'poses',selected.size,'meshes',pairs.length,'groups');
 console.log(joints.size,'intentional joints,',found.size,'unexpected intersections');
 if(process.argv.includes('contacts'))for(const [name,span] of joints)console.log('Contact:',name,span);
 for(const [key,value] of found)console.log(key,value.start,value.end,value.samples);

@@ -14,11 +14,11 @@ assert (s.render.resolution_x,s.render.resolution_y)==(2164,727)
 assert s.camera.name=='Quay postcard'
 verify_ride(s)
 obs=b.data.objects
-for camera in ['Lost cargo','Moby and Traefik','The Moonlander','The FrankenPHP stall','The red bridge',
-               'Walk with Ollama','Walk with RabbitMQ','Walk with elePHPant','Fly with Duo','First flight','Six boxes before dark','A little lift','Ferris at work','Hardware test bench']:
+for camera in ['Lost cargo','Moby and Traefik','The Moonlander','The Raspberry Pi gramophone','The red bridge',
+               'Walk with Ollama','Walk with RabbitMQ','Walk with elePHPant','Fly with Duo','Composer and FrankenPHP','First flight','Six boxes before dark','A little lift','Ferris at work','Hardware test bench']:
     assert obs[camera].type=='CAMERA'
 for name in ['ZSA Moonlander','Moby Dock','Traefik • line up','Slonik • car badge','Express • RabbitMQ',
-             'SQLite • dispatch ledger','FrankenPHP • dab','Ferris • engineer','Kite • flight deck',
+             'SQLite • dispatch ledger','FrankenPHP • parade','Ferris • engineer','Kite • flight deck',
              'Duo • language courier','Post office • name stickers']:
     assert obs[name]['Channel']==name
 owl=obs['Duo • language courier']
@@ -30,6 +30,17 @@ for mark in '拉斐尔':
     card=obs['Sticker • '+mark]
     assert card.parent==wall and card.animation_data is None and card not in owl.children_recursive
 assert obs['Fly with Duo'].animation_data.action
+assert obs['Composer and FrankenPHP']['Dolly']==4 and obs['Composer and FrankenPHP'].animation_data.action
+march=obs['FrankenPHP • parade']
+assert obs['Composer • travelling seat'].parent==march
+assert obs['Composer • allegro'].parent==obs['Composer • travelling seat']
+for label,n in [('Composer • cue',2),('FrankenPHP • step',4),('FrankenPHP • head',1),('FrankenPHP • ear',2)]:
+    pieces=[o for o in march.children_recursive if o.get('Channel')==label]
+    assert len(pieces)==n and all(o.animation_data.action for o in pieces),label
+assert len([o for o in obs['FrankenPHP • trunk'].children if o.type=='MESH' and o.data.shape_keys and
+            len(o.data.shape_keys.key_blocks)==5])==1
+assert obs['Gramophone • mouth'].parent==obs['Gramophone • horn']
+assert len([o for o in s.objects if o.get('Channel')=='Composer • allegro'])==1
 assert len([o for o in owl.children_recursive if o.type=='MESH' and o.data.shape_keys])==2
 bed=obs['Beneath the canal']
 for name in ['jQuery • tube set','JavaScript • field manual','CorelDRAW • 3½ inch disk','Mill sandbar','Split packing crate']:
@@ -43,11 +54,11 @@ for label,n in [('Air pearl',16),('Minnow • tail',6)]:
 water=next(m for m in b.data.materials if m.name.startswith('Water ·'))
 assert .1<water.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value<.5
 tracks=sorted(s.sequence_editor.strips,key=lambda x:x.channel)
-assert len(tracks)==4 and all(q.sound.packed_file and q.sound.packed_file.size>3800000 for q in tracks)
+assert len(tracks)==5 and all(q.sound.packed_file and q.sound.packed_file.size>3800000 for q in tracks)
 assert not tracks[0].mute and all(q.mute for q in tracks[1:])
-assert tracks[3].left_handle==1 and tracks[3].right_handle==2881
+assert all(st.left_handle==1 and st.right_handle==2881 for st in tracks[3:5])
 assert tracks[2].left_handle==1201 and tracks[2].right_handle==2401
-for track,stem in zip(tracks,('town','drone','concert','duo')):
+for track,stem in zip(tracks,('town','drone','concert','duo','march')):
     pcm=Path(__file__).resolve().parents[1]/'studies'/(stem+'-score.wav')
     assert track.sound.packed_file.data==pcm.read_bytes(),stem+' score is out of date'
 assert len([o for o in s.objects if o.get('Channel','').startswith('Layer ')])==21
@@ -77,4 +88,4 @@ for t in [26.71,28.55,30.07,33.61,36.87,40.91,43.66,45.06]:
     assert (frame()-xyz('Kite • flight deck')).length<.00031
 pose(40.91);assert frame().z>4.56
 pose(45.05);assert (frame()-__import__('mathutils').Vector((-14.209,-3.534,3.963))).length<.006
-print('Native model verified',len(s.objects),'objects',len(b.data.actions),'actions, four packed scores, 21 print passes, four rotors, fluke travel',round(float(flex),4),flush=True)
+print('Native model verified',len(s.objects),'objects',len(b.data.actions),'actions, five packed scores, 21 print passes, four rotors, fluke travel',round(float(flex),4),flush=True)

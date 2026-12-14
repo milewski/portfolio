@@ -4,6 +4,7 @@ import {workshop} from './workbench.js';
 import {crossing} from './lanes.js';
 import {letterRide} from './saddle.js';
 import {concert} from './festival.js';
+import {parade} from './march.js';
 import {flightPose,courierPose} from './duo.js';
 import {dock,forks,printing,craft} from './assembly.js';
 const {sin,cos,PI}=Math,tau=2*PI;
@@ -49,6 +50,7 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
   const clock=posmod(t,48);
   const ride=letterRide(clock,walks[0]);
   const festival=concert(clock,walks[2]);
+  const band=parade(clock);
   const messenger=flightPose(clock);
   dock(clock,walks[1]);
   workshop.prepare(t);
@@ -258,6 +260,11 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
       y=-a*.119*sin(w*2+.171);
     }
     if(task==='fork'){forks(a,b,node,p,rest);continue}
+    if(task==='march'||task==='courier'&&a===3||task==='rider'&&a===2.94||
+       task==='jumbo'&&(a==='maestro'||a==='conduct')){
+      band(task,a,b,c,node,p,rest);
+      continue;
+    }
     if(task==='jumbo'||task==='silk'||task==='courier'&&a===2){
       festival(task,a,b,c,node,p,rest);
       continue;
@@ -440,40 +447,14 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
       z=.98*joy-.154*bite;
     }
     if(task==='maker'){
-      // Straighten, check the reel, trumpet and fold into two offset dabs.
-      // The trunk trails the head, the far ear catches up after the near one.
-      const r=posmod(t+.754,8),open=gate(r,.662,1.893,5.603,6.403);
-      const lift=gate(r,2.21,2.872,3.662,4.718);
-      const hit=gate(r,5.981,6.317,6.398,6.792)+.51*gate(r,6.883,7.147,7.244,7.563);
-      const wind=gate(r,4.81,5.462,5.624,6.204);
-      if(a==='head'){
-        x=.04*sin(second*13)+.214*open-.35*lift+.077*hit;
-        y=.303*open+.059*wind-.111*hit+.044*sin(second*12);
-        z=open*(-.179+.314*lift+.09*cos(second*6))+.061*sin(second*7)-.103*hit;
-        node.position.z+=.052*open+.039*lift-.052*hit+.014*cos(second*18);
-      }
-      if(a==='wave'){
-        x=-.19*open;
-        y=.856*open-.757*lift-.179*lift*sin(second*32)+.205*wind-.157*hit+.039*cos(second*18);
-        z=-.163*open-.171*wind;
-      }
-      if(a==='elbow'){
-        y=-.911*open-.195*wind+.037*hit-.038*sin(second*12+.61);
-        z=-.493*open-.116*wind-.104*hit;
-        x=.292*open-.089*hit;
-        node.position.x-=.036+.065*open+.07*wind+.022*hit;
-      }
-      if(a==='trunk'){
-        x=-.181*open-.539*gate(r,2.456,3.12,3.916,4.82)+.117*hit+.045*cos(second*25+.834);
-        y=.044*open+.077*lift*cos(second*18)+.059*sin(second*13-1.017);
-        z=(.15+.108*sin(second*12))*open+.173*hit;
-      }
-      if(a==='ear'){
-        const flap=gate(r,1.62,2.187,4.349,4.862);
-        z=b*(.103*cos(second*19+b*.21)+.221*flap*sin(second*39+b*.54)+.218*hit);
-        y=b*(.068*sin(second*18+b*.65)+.113*lift-.055*hit);
-      }
-      if(a==='tail'){z=.17+.532*sin(second*19)+.224*lift*sin(second*38);y=.246*cos(second*15)}
+      // The record makes 24 full turns in the 48-second performance.
+      // The brass bell keeps time with the organ during the afternoon solo.
+      const playing=gate(t,22.712,23.87,35.02,36.47),hush=cos(second*6);
+      const beat=.5+.5*cos(second*96-.45);
+      if(a==='platter')z=-24*second;
+      if(a==='swivel')z=.092*hush+playing*(-.392+.095*sin(second*24));
+      if(a==='horn')x=.026*sin(second*12)-.104*playing*beat**3;
+      if(a==='arm')z=.013*hush+.005*sin(second*24);
     }
     if(task==='blink'){
       const phase=posmod(t+a,4);

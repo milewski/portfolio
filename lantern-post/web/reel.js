@@ -5,7 +5,7 @@ import * as T from 'three';
 import {delivery} from './route.js';
 import {fitWhiskers} from './saddle.js';
 import {gate,ease,fastForward,villageDelta,pilotRoom,canoeBend} from './incident-score.js';
-import {isExpress,flinches,atShelter} from './express.js';
+import {isExpress,flinches,atShelter,shelterIn,shelterOut} from './express.js';
 import {swarmCues} from './swarm-score.js';
 const mod=(t,n)=>t-Math.floor(t/n)*n;
 const pos=new T.Vector3(),rot=new T.Quaternion(),size=new T.Vector3();
@@ -131,6 +131,7 @@ export function performanceDesk(town,motions,assets,paint,u){
     const root=new T.Group(),pools=new Map(),items=objects.slice();
     root.name='Cast · '+reel.edition;world.add(root);root.visible=false;
     const {stage}=reel;
+    const firstInside=Math.ceil(shelterIn*reel.fps),lastInside=Math.ceil(shelterOut*reel.fps)-1;
     for(const d of stage.extra){
       const actor=new T.Group();actor.name=d.name;
       if(d.part){
@@ -161,10 +162,15 @@ export function performanceDesk(town,motions,assets,paint,u){
       root.visible=t>=0;
       if(t<0)return;
       const frame=reel.frame(t);
+      // The editor cuts back to the street between two Blender frames.
+      // At higher refresh rates a blend into the street take would drag
+      // the sheltered cast across the bridge in a fraction of a second.
+      const inside=reel.edition==='bugs'&&atShelter(t);
+      const shelterFrame=inside?Math.min(lastInside,Math.max(firstInside,frame)):frame;
       const home=stage.origin+villageDelta(t);
       const fallback=loop.frame(mod(home+fastForward(t),48)),dock=loop.frame(mod(home,48));
       for(const tr of reel.tracks){
-        const v=tr.sample(frame);
+        const v=tr.sample(tr.line?shelterFrame:frame);
         const target=tr.socket<0?tr.actor:cargo[boat.freight.order[tr.socket]];
         if(!tr.extra&&tr.line){
           if(reel.edition==='cve'){
@@ -172,7 +178,7 @@ export function performanceDesk(town,motions,assets,paint,u){
             continue;
           }
           if(reel.edition==='bugs'){
-            if(atShelter(t))put(target,v);
+            if(inside)put(target,v);
             continue;
           }
         }

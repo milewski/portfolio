@@ -1,6 +1,6 @@
 # Lantern Post
 
-[Open the village](lantern-post.html) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
+[Open the village](lantern-post.html) · [Join the parade](lantern-post.html?view=8&t=15.4) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
 
 ![Lantern Post at dusk](lantern-post-banner.png)
 
@@ -16,6 +16,7 @@ To preview over HTTP, run `node web/local.mjs 4788` from the folder containing t
 
 | Visit on localhost | What to try |
 | --- | --- |
+| [Composer & FrankenPHP](http://localhost:4788/?view=8&t=15.4) · [Bridge portrait](http://localhost:4788/?photo=13) | Click either performer or press **8**. Listen for the trumpet answering the organ. |
 | [Fly with Duo](http://localhost:4788/?view=29&t=4.7) · [Post office stickers](http://localhost:4788/?photo=69) | Click the green owl or press **Y**. Press **S** to hear Duo whistle. **Home** brings you back. |
 | [PHP balloon concert](http://localhost:4788/?view=24&t=20.6) · [Five balloons](http://localhost:4788/?photo=64) | Hover over the individual marks, then press **Space** in the still view to rejoin the flight. |
 | [Canal sounds](http://localhost:4788/?ambience) | Press **S** to unlock sound and **N** to open the mixer. Leave the town running to see the encounters. |
@@ -25,6 +26,28 @@ To preview over HTTP, run `node web/local.mjs 4788` from the folder containing t
 | [RabbitMQ](http://localhost:4788/?view=23&t=5.6) · [GitHub & Ollama](http://localhost:4788/?view=22&t=2.6) · [The elePHPant](http://localhost:4788/?view=24&t=21) | Follow the couriers along the clockmaker’s lane, past the mill and over both crossings. |
 | [Drone build](http://localhost:4788/?build) · [Handoff](http://localhost:4788/?build=22.61) · [Flight](http://localhost:4788/?fly) | Follow the frame through the workshop, then take over in midair. |
 | [The Paper Mite](http://localhost:4788/?cve) · [Uncaught Exceptions](http://localhost:4788/?bugs) · [The Great Pull Request](http://localhost:4788/?kraken) | Play an encounter immediately. Choose sound or silent playback at the opening prompt. |
+
+## The Brass Parade
+
+[Join the walk](http://localhost:4788/?view=8&t=15.4) · [Watch the film](lantern-post-march.mp4) · [Browse 320 pictures](march-studies/index.html)
+
+![Composer conducts from a leather saddle as FrankenPHP crosses the bridge above the harbour](composer-frankenphp-parade.png)
+
+Click Composer, FrankenPHP or the **PHP 8** pendant, or press **8**. The camera follows a 48-second route across the red bridge and the stone arch. Composer salutes the stalls, jumps to the organ bench and calls to the blue elePHPant. Listen for the reply from the green elephant. Composer lands back in the saddle for the last crossing.
+
+[The salute](http://localhost:4788/?photo=13) · [Pixel shades](http://localhost:4788/?photo=18) · [The medallion](http://localhost:4788/?photo=73) · [The downbeat](http://localhost:4788/?photo=74) · [Back to the saddle](http://localhost:4788/?photo=75) · [Raspberry Pi gramophone](http://localhost:4788/?photo=76) · [Reprise](http://localhost:4788/?photo=78)
+
+Press **Space** to play from a portrait, drag to look around and press **8** to rejoin the moving camera. Press **S** to hear the trunk, moving chain, saddle and four footfalls. The **Village** slider controls the trumpet. **Footsteps** controls the leather, chain and steps.
+
+### The pair on their own
+
+![Composer conducts from the green elephant’s saddle](composer-frankenphp.webp)
+
+[Blender source](composer-frankenphp.blend) · [Animated GLB](composer-frankenphp.glb) · [Transparent PNG](composer-frankenphp.png) · [720 px animation](composer-frankenphp-loop.webp) · [320 px animation](composer-frankenphp.webp) · [120 individual frames](march-studies/frames/)
+
+[Banner, 2164 × 727](composer-frankenphp-parade.png) · [Banner, 4328 × 1454](composer-frankenphp-parade@2x.png) · [Storyboard](march-studies/street/)
+
+Move **FrankenPHP • parade** to position both performers together. The independent loop has five strides over four seconds. Render frames 1–240 at 60 fps. Frame 241 matches the first pose. To package both models, the animations, transparent print and both banners, run `python source/build.py march-archive`.
 
 ## Air Mail
 
@@ -52,7 +75,7 @@ The short loop lasts four seconds. In Blender, render frames 1–240 at 60 fps. 
 
 ![The PHP elephant holding Nova beneath five balloons above the canal](php-balloons-canal.png)
 
-Composer hops off at the bridge organ. A brass arm lowers a ring into the elephant’s tail tuft. Five balloons lift the elephant over the canal, where the Nova ball brushes the water and sends a ripple past the mill. The elephant returns to the same boards to pick up Composer. Press **S** to hear the pipes, the catch, the strain on the cords and the splash. The organ stays on the bridge as the camera follows the flight.
+Composer jumps from FrankenPHP’s saddle to the bridge organ. A brass arm lowers a ring into the blue elePHPant’s tail tuft. Five balloons lift the elephant over the canal, where the Nova ball brushes the water and sends a ripple past the mill. The blue performer returns to the bridge as Composer climbs back aboard FrankenPHP. Press **S** to hear the pipes, the catch, the strain on the cords and the splash. The organ stays on the bridge as the camera follows the flight.
 
 Pause on [the five balloons](http://localhost:4788/?photo=64). Hover or tap each one. From the top left across the crown are **Laravel Horizon**, **Laravel** and **Filament**. The lower pair are **Laravel Telescope** and **Laravel Pulse**. The spiral ball is **Laravel Nova**. Press **Space** to resume the moving shot or drag to orbit.
 
@@ -84,7 +107,7 @@ Open a photograph to start paused at that moment. Press **Space** or select Play
 
 [Crossing paths, 2164 × 727](github-ollama-bridge.png) · [Double size, 4328 × 1454](github-ollama-bridge@2x.png)
 
-In this alternate profile banner, Octocat and Ollama meet Composer and the PHP elephant on the red bridge. Run `node web/artwork.mjs github-ollama-bridge` to render both sizes from the current viewer.
+In this alternate profile banner, Octocat and Ollama meet Composer and FrankenPHP on the red bridge. Run `node web/artwork.mjs github-ollama-bridge` to render both sizes from the current viewer.
 
 [README animation, 416 × 416](github-ollama.webp) · [Large animation, 768 × 768](github-ollama-loop.webp) · [Transparent portrait, 2048 × 2048](github-ollama.png)
 
@@ -102,7 +125,7 @@ The pair trots in place in the separate files. The **Express • Ollama** parent
 
 ## Sound
 
-[Listen to the canal on its own](lantern-post-ambience.mp3) · [Loopable stereo WAV](studies/ambience-score.wav) · [128 individual effects](studies/audio/effects/)
+[Listen to the canal on its own](lantern-post-ambience.mp3) · [Loopable stereo WAV](studies/ambience-score.wav) · [144 individual effects](studies/audio/effects/)
 
 The recording lasts 3 minutes and 12 seconds. It follows the river as dusk turns to night and the morning birds return. The eight-second crossfade joins the ends for continuous listening. In the interactive village the sounds respond to your camera and time of day.
 
@@ -135,7 +158,7 @@ Scroll over a detail to move towards its visible surface. Hover or tap a marked 
 | **Z** · **Q** | Clockmaker’s lane · Snapmaker U1 |
 | **W** | Look down through the canal at the lost cargo |
 | **Y** | Join Duo’s 48-second flight |
-| **Left** · **Right** | Cycle through 30 views, including three walking routes, the flight and four water close-ups |
+| **Left** · **Right** | Cycle through 32 views, including four walking routes, the flight and four water close-ups |
 | **Space** · **L** | Pause or resume · Cycle dusk, night and day |
 | **S** · **N** | Toggle sound · Sound settings |
 | **C** · **B** · **O** | CVE · Coding bugs · Compose Kraken |
@@ -189,10 +212,11 @@ Use `?seed=0` to match the film and Blender manifest. Other nonzero integer seed
 
 [Profile banner, 2164 × 727](lantern-post-banner.png) · [Double size, 4328 × 1454](lantern-post-banner@2x.png) · [Closer crop](lantern-post-banner-close.png) · [Full village](lantern-post.png) · [Ultrawide, 5120 × 1440](lantern-post-ultrawide.png) · [Transparent Kraken](compose-kraken.png)
 
-All seven films are 1920 × 1080 at 60 frames per second with stereo sound. The 72 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the drone story for portraits 41–50, the balloon concert for 61–67, Duo’s flight for 68 and 70–72, and the village film for the other portraits.
+All eight films are 1920 × 1080 at 60 frames per second with stereo sound. The 78 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The drone build, the balloon flight and Duo have their own films.
 
 | Film | Duration | Audio | Stills |
 | --- | --- | --- | --- |
+| [The Brass Parade](lantern-post-march.mp4) | 48 s | [Stereo](lantern-post-march.mp3) · [PCM](studies/march-score.wav) | [Bridge salute](portraits/index.html#13-composer-and-php) |
 | [Six Boxes Before Dark](lantern-post.mp4) | 48 s | [Stereo](lantern-post.mp3) · [PCM](studies/town-score.wav) | [Village gallery](portraits/index.html) |
 | [A Little Lift](lantern-post-concert.mp4) | 20 s | [Stereo](lantern-post-concert.mp3) · [PCM](studies/concert-score.wav) | [Tailwind](portraits/index.html#61-tailwind) |
 | [Air Mail](lantern-post-duo.mp4) | 48 s | [Stereo](lantern-post-duo.mp3) · [PCM](studies/duo-score.wav) | [Duo](portraits/index.html#68-duolingo) |
@@ -203,11 +227,12 @@ All seven films are 1920 × 1080 at 60 frames per second with stereo sound. The 
 
 ## Work in Blender
 
-Start with [lantern-post.blend](lantern-post.blend). The camera opens on the profile banner. Scrub the markers for printer pickup, the handoff, the ESP32 fit check, takeoff and landing. **Quay postcard** uses the banner aspect ratio. Choose **Six boxes before dark**, **First flight**, **A little lift**, **Fly with Duo** or any of the three **Walk with** cameras and set the output to 1920 × 1080 to see the film framing. The four stereo mixes are packed in the Video Sequencer. Unmute only the matching channel. Channel 1 is the town, channel 2 is the drone, channel 3 is the concert and channel 4 follows Duo. For the concert, set the playback range to frames **1201–2400**. The other three films run from frame 1 through 2880.
+Start with [lantern-post.blend](lantern-post.blend). The camera opens on the profile banner. Scrub the markers for printer pickup, the handoff, the ESP32 fit check, takeoff and landing. **Quay postcard** uses the banner aspect ratio. Choose **Six boxes before dark**, **First flight**, **A little lift**, **Fly with Duo**, **Composer and FrankenPHP** or any of the three **Walk with** cameras and set the output to 1920 × 1080 to see the film framing. The five stereo mixes are packed in the Video Sequencer. Unmute only the matching channel. Channel 1 is the town, channel 2 is the drone, channel 3 is the concert, channel 4 follows Duo and channel 5 follows the parade. For the concert, set the playback range to frames **1201–2400**. The other four films run from frame 1 through 2880.
 
 | Editable Blender file | Interchange copy | Contents |
 | --- | --- | --- |
 | [Village](lantern-post.blend) | [GLB](lantern-post.glb) | Both quays, characters, electronics, freight run, sunken cargo, printer delivery and first flight |
+| [The Brass Parade](composer-frankenphp.blend) | [GLB](composer-frankenphp.glb) | FrankenPHP and Composer, moving trunk, ears, saddle, chain, feet, bow and baton |
 | [Air Mail](duolingo.blend) | [GLB](duolingo.glb) | One owl, deforming wings, blinking eyes, beak, feet and schoolbag with moving zip pulls |
 | [A Little Lift](php-balloons.blend) | [GLB](php-balloons.glb) | Isolated elePHPant, Nova ball, five balloon envelopes, cords and brass ring |
 | [GitHub & Ollama](github-ollama.blend) | [GLB](github-ollama.glb) | In-place walk, curved tail, leather saddle grips, embroidered blanket and pendant |
@@ -226,17 +251,18 @@ In the CVE and Kraken files, switch between the two scenes in Blender’s scene 
 - The [Blender source](source/blender.py) builds the rest poses. [Workshop](source/avionics.py), [drone](source/copter.py), [streets](source/lanes.py), [waterfront](source/moby.py), [hardware](source/silicon.py) and [Kraken](source/maelstrom/) have separate source files. [Writeback](source/studio/writeback.py) reads the evaluated Blender meshes into the lighting and export pipeline.
 - In Blender, select the **Lost cargo** camera and set the output to 1680 × 1120 for a close-up. The **Below the waterline** collection contains the **Beneath the canal** pivot. The [riverbed source](source/canal.py) places the sandbar, loose props, animated plants and fish. Edit the three labelled pivots separately. The book uses the full JavaScript name so the square JS logo stays unique to the freight run.
 - [Riverbed lighting](web/riverbed.js) shades the submerged Blender meshes. [Water](web/pigment.js) combines their colour with the reflected village, foam and ripples. The same coordinates drive hover selection. The native file and GLB use a translucent water material. The live refraction and highlights run in the web viewer.
+- The [FrankenPHP model](source/parade.py) and [conductor](source/maestro.py) share the **FrankenPHP • parade** parent. Adjust the four shape keys on the trunk mesh, or move **Composer • travelling seat** independently. The [route](web/procession.js) controls the turns, and [walk and conducting cues](web/march.js) control the feet, head, trunk, hands and leaps. [The standalone studio](source/studio/march_print.py) extracts the short loop from the village. Run `python source/build.py march` to regenerate it after editing the source take. Keep hand edits to the standalone file in a separate copy.
 - [Duo’s Blender model](source/duo.py) includes the owl and a separate builder for the wall stickers. Select **Duo • wing -1** or **Duo • wing 1** and edit the shape keys on the child mesh. [The flight guide](web/duo.js) sets the route, whistles, wingbeats and glances before recording. The web viewer plays the exported Blender actions. The [flight camera](source/dolly.py) and [film](web/flyalong.mjs) share the same camera track. [The owl studio](source/studio/duo_print.py) makes a separate loop from the canal crossing. Run `python source/build.py duo` to rebuild it.
-- The [elePHPant](source/elephant.py) and [balloons and organ](source/bunting.py) have their own Blender sources. The [performance](web/festival.js) sets the crossing, tail grip, individual strings, the return to the saddle and the water contact. The [score](web/nocturne.js) drives the organ valves and [dry sound recipes](source/sound/festival.py). The [camera edit](web/concert.mjs) defines eight shots. [The portrait studio](source/studio/balloon_print.py) produces the independent 4.8-second animation. Run `uv run --no-project --python 3.12 python source/build.py balloons` to render it again from the master.
+- The [elePHPant](source/elephant.py) and [balloons and organ](source/bunting.py) have their own Blender sources. The [performance](web/festival.js) sets the crossing, tail grip, individual strings, the landing and the water contact. The [score](web/nocturne.js) drives the organ valves and [dry sound recipes](source/sound/festival.py). The [camera edit](web/concert.mjs) defines eight shots. [The portrait studio](source/studio/balloon_print.py) produces the independent 4.8-second animation. Run `uv run --no-project --python 3.12 python source/build.py balloons` to render it again from the master.
 - [Ollama and the saddle](source/saddle.py) and [Octocat](source/mona.py) use [subdivision cages](source/silhouette.py). Edit the coarse loops beneath the live subdivision modifiers. Select **Mona • tail · Skin** for the **Perk**, **Hook** and **Counterturn** shape keys. The [ride cues](web/saddle.js) set the stride, glances, ears, whiskers and hand gestures before the actions are recorded in Blender.
 - The [portrait studio](source/studio/saddle_print.py) extracts the pair from the village, drops the travel and bridge offsets, and sets up the transparent render. Run `uv run --no-project --python 3.12 python source/build.py saddle` to replace the three separate exports from the master. Save any independent edits to the pair under another name first.
-- The [riding list](web/rider-files.js), [balloon list](web/balloon-files.js) and [owl list](web/duo-files.js) name each study. Run `node web/ride-studies.mjs` to regenerate the riding index and add `--balloons` for the concert or `--duo` for the owl. With `--collect`, the script also adds missing originals from the working folder. It leaves previous prints intact. Use a new filename for an additional version.
+- The [riding list](web/rider-files.js), [balloon list](web/balloon-files.js), [owl list](web/duo-files.js) and [parade list](web/march-files.js) name each study. Run `node web/ride-studies.mjs` to regenerate the riding index and add `--balloons` for the concert, `--duo` for the owl or `--march` for the parade. With `--collect`, the script also adds missing originals from the working folder. It leaves previous prints intact. Use a new filename for an additional version.
 - The [greeting studio](source/studio/ride_loop.py) makes a seamless take from two moments in the long walk. Run `uv run --no-project --python 3.12 python source/build.py greeting` to rebuild the short Blender file, GLB and both WebPs from `github-ollama.blend`. The two sizes share one set of [transparent frames](rider-studies/frames/).
 - [Motion](source/studio/motion.py) and [cut](source/studio/cut.py) turn the timing and pose data into Blender actions. [Reel](source/studio/reel.py) reads the saved Blender keys into compact animation tracks for the browser. [Dolly](source/dolly.py) plans the courier cameras. [Theatre](source/studio/theatre.py) and [window](source/studio/window.py) assemble the two paper encounters.
 - [Three.js playback](web/main.js) handles input, selection, camera control, playback, the shuffled cargo and manual flight. The browser draws water, atmospheric effects, depth of field and interactive highlights in real time. The controls, live mix and browser effects are specific to the web edition. The films use this same renderer.
-- The [sound generator](source/sound/record.py) builds a bank of 128 dry sounds, including the [owl whistles and wing strokes](source/sound/feathers.py) and the [water and footstep effects](source/sound/quay.py). [CVE](source/foley.py), [exceptions](source/buzz.py) and [Kraken](source/ink_music.py) generate the encounter scores.
+- The [sound generator](source/sound/record.py) builds a bank of 144 dry sounds, including [the trumpet and saddle](source/sound/march.py), the [owl whistles and wing strokes](source/sound/feathers.py) and the [water and footstep effects](source/sound/quay.py). [CVE](source/foley.py), [exceptions](source/buzz.py) and [Kraken](source/ink_music.py) generate the encounter scores.
 - [Listener and emitters](web/ear.js) locate sources in Blender space. [Contacts](web/contacts.js) detect feet, beaks, oars, fish and wheel movement on the evaluated animation. [Cues](web/locations.js) control timing, level and range. [Spatial playback](web/spatial.js), [mixing](web/dub.js) and [sound settings](web/sound-panel.js) control the live mix.
-- [Stamp sound](web/stamp-sound.mjs) records the three 48-second camera mixes, the 20-second concert and the longer stereo canal loop. To print just the canal recording from the saved assets, run `node web/stamp-sound.mjs ambience`.
+- [Stamp sound](web/stamp-sound.mjs) records the four 48-second camera mixes, the 20-second concert and the longer stereo canal loop. To print just the canal recording from the saved assets, run `node web/stamp-sound.mjs ambience`.
 
 ### Audition individual sounds
 
@@ -291,7 +317,9 @@ uv run --no-project --python 3.12 python source/build.py actions export viewer
 
 Every packed sound and print points back to its copy under `studies/`. The [path check](source/studio/paths.py) runs after export. Use the `relink` target after rebuilding an individual master to update these paths. It checks the packed bytes against the originals, writes a temporary copy and reopens it before replacing the generated file. The [metadata pass](source/studio/blend_metadata.py) removes local folder names from the published Blender files. It checks the binary layout against the Blender 5.2 format before making a change.
 
-The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all seven films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
+The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all eight films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
+
+Run `node web/verify-march.mjs` to compare the GLB and the transparent renders. `node web/march-check.mjs` checks foot motion, trumpet cues, saddle contact and the jumps to and from the organ. `node web/clearance.mjs 60 ears` tests every recorded ear reaction at every point of the walk. `node web/ride-studies-check.mjs --local --march` compares the 320 album files with their served copies.
 
 Run `node web/verify-duo.mjs` to compare the glTF silhouette with the PNG and both WebP loops. `node web/duo-airspace.mjs` checks Duo against the paper plane, whale, pilot and cargo at independent starting times. Add `--guide` to check a proposed flight path before recording it. `node web/ride-studies-check.mjs --local --duo` checks the owl album offline and on localhost.
 
@@ -320,7 +348,7 @@ The sculptures and animation interpret the supplied artwork and the projects' vi
 - Moby and the loading crane draw on [Docker's Moby Dock](https://www.docker.com/blog/call-me-moby-dock/) and [container illustration](https://www.docker.com/app/uploads/2022/08/build-container-scaled.jpg).
 - The pilot is a 3D adaptation of the [Traefik gopher](https://github.com/traefik/traefik#credits) by Peka, inspired by Takuya Ueda, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The [original Go gopher](https://go.dev/blog/gopher) is by Renée French. The cargo uses the [Go wordmark](https://go.dev/blog/go-brand).
 - The split keyboard follows [ZSA's Moonlander](https://www.zsa.io/moonlander) and its [printable drawing](https://www.zsa.io/1-1.pdf). The operator draws on the [Unsloth mark](https://github.com/unslothai/unsloth/blob/main/images/unsloth%20logo%20black%20text.png).
-- The green elephant sign uses the supplied [FrankenPHP pose](https://frankenphp.dev/img/dab.svg) from [FrankenPHP](https://frankenphp.dev/), with the original design credited to Laury Sorriaux.
+- Composer rides FrankenPHP in the supplied illustration of the pair. The green elephant is based on the [FrankenPHP mascot](https://frankenphp.dev/img/dab.svg) by Laury Sorriaux. The parade and the pipe organ sequence were made for Lantern Post.
 - The mechanical courier is built around the [RabbitMQ mark](https://www.rabbitmq.com/trademark-guidelines). The ledger carries the [SQLite feather](https://sqlite.org/talks/howitworks-20240624.pdf#page=1). The cable car carries [Slonik](https://wiki.postgresql.org/wiki/Logo).
 - Other references include [Ferris](https://rustacean.net/) by Karen Rustad Tölva, [the Node.js rocket turtle](https://nodejs.org/en/about/branding) by Angela Angelini, [Tux](https://isc.tamu.edu/~lewing/linux/) by Larry Ewing using GIMP, [Mona](https://brand.github.com/graphic-elements/mascots) and [Composer](https://getcomposer.org/).
 - [Simple Icons](https://simpleicons.org/) provided vector marks. [marks.json](source/marks.json) keeps the paths and per-mark source links.

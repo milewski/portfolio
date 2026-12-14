@@ -100,12 +100,6 @@ export function locations({sources:src,head,listen},bus){
       own(i*12+.087,i%2?'time':'tower','clock',i?.229:.311,1,13);
       if(!i)own(.79,'time','clock',.184,.943,13);
     }
-    for(const [at,p,n] of [[2.162,1,'trunk'],[17.928,.923,'trunk'],[33.813,1.076,'brass']])
-      own(at,n,'trunk',.131,p,6.33);
-    const maker=strip('maker',t,8);
-    maker(5.215,'flutter','trunk',.089,1.291,4.3);
-    maker(5.537,'knock','trunk',.101,1.271,4.336);
-    maker(6.322,'knock','trunk',.081,1.484,3.97);
     round(3.46,'switch','line',.191,.812);
     round(4.432,'peep','line',.148,1.282,5);
     bed('pulley','line',.168*gate(wrap(t,12),3.91,4.261,5.799,6.164),1.451,4.629,'work',0,'reel');
@@ -163,17 +157,24 @@ export function locations({sources:src,head,listen},bus){
     }
     bed('paddling','whale',.29*boat.speed*(1-boat.hidden),.724+.311*boat.speed,8.64,'water',0,'current');
   }
-  function traffic(t){
+  function traffic(t,cartTime){
     const crew=strip('crew',t);
     crew(3.733,'bleat','llamaHead',.172,.973,7.743);
     crew(28.654,'bleat','llamaHead',.172,1.138);
     crew(10.157,'trunk','phpHead',.191,.802,7.286);
     crew(40.619,'trunk','phpHead',.19,.918,7.419);
+    // Start the air just before the five trunk lifts. The G above the
+    // ninth bar's bass is a quiet reply, leaving the melody to the pipes.
+    crew(6.776,'marchCall','trunk',.144,1,6.48);
+    crew(16.703,'marchBreath1','trunk',.076,1.234,4.65);
+    crew(22.082,'marchBreath0','trunk',.073,1,3.97);
+    crew(31.083,'marchEcho','trunk',.065,1,5.24);
+    crew(43.314,'marchBreath1','trunk',.089,1,4.12);
     if(t>21.5&&t<38.2){
       // The music stays on the bridge. Rope, breath and cloth come with
       // the elephant when it crosses toward the listener.
       for(const {time,sample,rate,level} of notes)crew(time,sample,'organ',level,rate,8.73);
-      crew(22.077,'paper','phpHead',.147,1.154,4.23);
+      crew(22.176,'marchSaddle0','saddle',.112,1,4.23,'steps');
       crew(22.972,'wood','organ',.169,.837,6.17);
       for(const at of [22.997,23.954,34.854,35.858])
         crew(at,'escapement','organ',.102,.96+.052*cos(5*at),5.97);
@@ -191,18 +192,20 @@ export function locations({sources:src,head,listen},bus){
       crew(35.251,'wood','phpHead',.136,.757,6.23);
       crew(35.301,'creak2','redBridge',.146,.956,6.182,'steps');
       crew(35.685,'shackle','rigging',.139,.904,6.13);
-      crew(36.773,'board','phpHead',.138,.809,5.21);
+      crew(36.773,'marchSaddle1','saddle',.151,1,4.84,'steps');
     }
+    // Only RabbitMQ follows the manual pilot's delivery clock.
+    const cart=strip('cart',cartTime);
     const speed=clamp(src.cart.speed/2.929);
     bed('cart','cart',.217*sqrt(speed),.496+.794*speed,6.689,'steps');
     bed('drive','cart',.096*speed,.537+.729*speed,5.632);
     for(const at of [5.62,6.192,7.237,22.539,23.002,24.184]){
-      crew(at,'servo','cart',.211,at>20?1.076:.991,7.48);
+      cart(at,'servo','cart',.211,at>20?1.076:.991,7.48);
     }
     for(const at of [6.947,8.407,22.863,24.11,25.42,45.662])
-      crew(at,'tray','cart',.257,.924+.078*cos(at*2.385),6.892);
+      cart(at,'tray','cart',.257,.924+.078*cos(at*2.385),6.892);
     for(const at of [8.71,16.896,21.874,25.994,30.817,35.516,45.29])
-      crew(at,'handbell','cart',.136,1.07+.06*cos(at),8.26);
+      cart(at,'handbell','cart',.136,1.07+.06*cos(at),8.26);
   }
   function workshop(t){
     const fire=strip('workshop',t);
@@ -293,7 +296,7 @@ export function locations({sources:src,head,listen},bus){
       port(boat);
       const t=wrap(express,48);
       const override=mode==='home'||mode==='free';
-      traffic(override?radio.cart:t);
+      traffic(t,override?radio.cart:t);
       if(!override)workshop(t);
       rotor(t,radio,mode,dt);
     }

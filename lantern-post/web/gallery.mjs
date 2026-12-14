@@ -22,7 +22,8 @@ function gallery(folder,frames,heading,item,w,h,tw,th,film,seconds){
     const number=Number(frame.id.slice(0,2));
     let movie;
     if(folder==='portraits'){
-      if(frame.stop===29)movie=['lantern-post-duo.mp4',48,'Air Mail'];
+      if(frame.stop===8)movie=['lantern-post-march.mp4',48,'The Brass Parade'];
+      else if(frame.stop===29)movie=['lantern-post-duo.mp4',48,'Air Mail'];
       else if(number>=61&&number<=67)movie=['lantern-post-concert.mp4',20,'A Little Lift'];
       else if(number>=41&&number<=50)movie=['lantern-post-drone.mp4',48,'First Flight'];
       else movie=[film,seconds,'Six Boxes Before Dark'];

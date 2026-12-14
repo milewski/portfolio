@@ -29,3 +29,5 @@ SHA256SUMS text eol=lf
 /php-balloons.webp -filter -diff -merge -text
 /duolingo.webp -filter -diff -merge -text
 /duolingo-flight.png -filter -diff -merge -text
+/composer-frankenphp.webp -filter -diff -merge -text
+/composer-frankenphp-parade.png -filter -diff -merge -text

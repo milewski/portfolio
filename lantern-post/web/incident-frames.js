@@ -28,7 +28,7 @@ export const bugsMoments=shots('bugs',5.108,[
   ['06-bolt-the-door',17.377,'Right behind you','The east lock','The last courier slips inside before the doors close.'],
   ['07-stack-overflow',21.63,'Stack overflow','The clock tower','The clock face multiplies along with the frames on a runaway call stack.'],
   ['08-at-the-door',26.111,'Hold fast','The post office','A glitching arrow bounces off a locked door.'],
-  ['09-count-to-three',27.794,'One deep breath','The market','FrankenPHP braces for the cloud of floating errors.'],
+  ['09-count-to-three',27.794,'Turn it up','The market','The Raspberry Pi gramophone swings its brass horn toward the cloud of errors.'],
   ['10-a-clean-build',30.92,'Clear the air','The canal','A blue wave shoots across the village, clearing the swarm.'],
   ['11-all-clear',34.361,'Is it safe?','The post office','A little courier peeks through the unlocked doors.'],
   ['12-passing',38.53,'Back to green','The workbench','The terminal shows three passing checks.']

@@ -11,8 +11,8 @@ export function skipper(world,rigs){
   const signal=byRole('baton'),tail=find('Moby • flukes');
   const sloth=find('Sloth / head');
   const crew=['Android / head','Go • following the current','Owl / head'].map(find);
-  const ears=byRole('maker').filter(r=>r.o.anim[1]==='ear');
-  const salute=find('FrankenPHP • wave');
+  const ears=byRole('march').filter(r=>r.o.anim[1]==='ear');
+  const salute=find('Gramophone • horn');
   return function castAway(c,b){
     const {fright,gasp,worry,sink}=c;
     // Let the pilot see the first grab, signal the swimmer, then look back
@@ -63,8 +63,8 @@ export function skipper(world,rigs){
     }
     sloth.rotateZ(1.152*gate(t,5.961,6.712,12.415,13.09));
     const startled=gate(t,10.836,11.549,16.619,17.644);
-    for(const {node,o} of ears)node.rotateZ(o.anim[2]*startled*(.182+.085*sin(t*21.936)));
-    salute.rotateY(-startled*(.288+.165*sin(13.731*t)));
+    for(const {node,o} of ears)node.rotateZ(-o.anim[2]*startled*(.127+.065*sin(t*21.936)));
+    salute.rotateY(-startled*(.072+.051*sin(13.731*t)));
     crew.forEach((head,i)=>{
       const y=gate(t,9.346+i*.51,10.217+i*.492,15.038+i*.636,16.21+i*.61);
       head.rotateZ((-.474+.21*sin(t*5.829+i))*y);head.rotateX(.436*y);

@@ -1,4 +1,4 @@
-// Check all 11,520 saved camera poses and make a visual inspection sheet.
+// Check all 14,400 saved camera poses and make a visual inspection sheet.
 import * as T from 'three';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
@@ -6,18 +6,21 @@ import assert from 'node:assert/strict';
 import {parseReel} from './reel.js';
 import {chromium} from 'playwright';
 const root=new URL('../',import.meta.url);
-const file=fs.readFileSync(new URL('studies/studio/dolly.reel',root));
-const reel=parseReel(file.buffer,file.byteOffset);
-const names=['ollama','rabbitmq','elephpant','duo'];
+const names=['ollama','rabbitmq','elephpant','duo','march'];
+const blockingMode=process.argv.includes('--blocking');
+const file=blockingMode?null:fs.readFileSync(new URL('studies/studio/dolly.reel',root));
+const reel=blockingMode?{length:2881,tracks:names.map((_,id)=>({id}))}:parseReel(file.buffer,file.byteOffset);
 const shots=[];
-assert.equal(reel.tracks.length,4);
+assert.equal(reel.length,2881);
+assert.deepEqual(reel.tracks.map(t=>t.id).sort(),names.map((_,id)=>id));
 for(const track of reel.tracks){
   const name=names[track.id];
   const list=[];
-  const blocking=process.argv.includes('--blocking')?JSON.parse(fs.readFileSync(new URL(`studies/${name}-camera.json`,root))):null;
+  const blocking=blockingMode?JSON.parse(fs.readFileSync(new URL(`studies/${name}-camera.json`,root))):null;
+  if(blocking)assert.equal(blocking.length,reel.length,name+' blocking length');
   let old,first,maxSpeed=0,maxPan=0;
   for(let i=0;i<reel.length;i++){
-    const v=blocking?blocking[i]:track.sample(i),r=(blocking?v[8]:v[10])??[3.958,4.345,5.317,4.36][track.id];
+    const v=blocking?blocking[i]:track.sample(i),r=(blocking?v[8]:v[10])??[3.958,4.345,5.317,4.36,4.94][track.id];
     assert(Number.isFinite(r)&&r>=3.5&&r<8,'Unexpected lens focus');
     const eye=new T.Vector3().fromArray(v),q=new T.Quaternion().fromArray(v,3).normalize();
     const n=new T.Vector3(0,0,1).applyQuaternion(q),p=eye.clone().addScaledVector(n,-r);

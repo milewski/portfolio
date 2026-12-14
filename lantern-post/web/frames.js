@@ -14,12 +14,12 @@ const exposures=[
   ["10-go-and-python",9.71,-0.44,-4.24,0.873,5.572,4,20,0.254,2,"Go & Python","Canal","A gopher rows a canoe loaded with parcels beneath the lanterns."],
   ["11-github-and-ollama",3.5,-0.62444,0.75,3.73312,3.597,171,14.1,0.145,22,"GitHub & Ollama","Red bridge","Ollama carries a waving Octocat across the red bridge."],
   ["12-rabbitmq",19.214,-1.778,2.059,3.213,4.071,-24.8,25.22,0.208,23,"RabbitMQ","Red bridge","An orange RabbitMQ carrier wheels four printed propeller guards over the canal."],
-  ["13-composer-and-php",38.749,-1.796,2.057,3.537,3.806,-17.773,14.74,0.202,24,"Composer & PHP","Red bridge","A conductor lifts a baton on the back of the purple PHP elephant."],
+  ["13-composer-and-php",17.051,1.383,0.6492,3.6345,3.941,124,6.87,0.144,8,"Composer & FrankenPHP","Red bridge","Composer raises his baton from the saddle as FrankenPHP curls up his trunk for a trumpet solo."],
   ["14-postgresql",3.329,3.658,5.052,6.29,3.295,1,5,0.244,5,"PostgreSQL","Cable cars","A blue cable car with an elephant emblem passes over the waterfall."],
   ["15-redis",1.49,-2.8,5.133,6.163,3.844,11,12,0.254,5,"Redis","Cable cars","A red gondola carries the white Redis mark above the trees."],
   ["16-nodejs",3.932,-3.701,5.42,4.44,3.77,7,12,0.254,5,"Node.js","North bank","A green turtle rides a rocket above the Node.js sign."],
   ["17-linux",4.324,4.14,4.091,3.812,3.625,-13,3,0.254,5,"Linux","North bank","Tux sits above the gold Linux drawing on a hanging sign."],
-  ["18-frankenphp",2.462,8.103,-3.341,3.091,4.114,-7.2,14,0.254,8,"FrankenPHP","Workshop","A green elephant with a stitched purple head dabs under the awning."],
+  ["18-frankenphp",16.948,1.7982,0.704,3.538,1.937,123,8,0.158,8,"FrankenPHP","Red bridge","A stitched fringe, violet bolts and mirrored pixel shades frame the elephant’s face."],
   ["19-snapmaker-u1-and-blender",4.487,10.892,-3.478,2.376,3.588,-40.06,13,0.244,21,"Snapmaker U1 & Blender","Workshop","The four spools feed a turquoise drone frame in the print chamber."],
   ["20-android-and-esp32",5.15,7.86,-5.5,1.63,7.438,13,18,0.254,3,"The east quay","Workshop","A fishing robot sits between the mill race and the workshop."],
   ["21-tailwind-angler",7.14,6.354,-5.917,1.63,4.717,-12,17,0.254,15,"Android & Tailwind","Fish market","The green robot pulls up a fish by the water wheel."],
@@ -53,7 +53,7 @@ const exposures=[
   ["49-mill-pass",38.679,6.261,-7.426,4.301,2.515,-7.761,29.21,0.254,15,"Over the wheel","East quay","The pilot steers past the water wheel and the fish market."],
   ["50-west-landing",45.023,-14.209,-3.534,4.043,4.927,5.771,29,0.254,11,"West landing","Airmail depot","The drone sets down on a retractable pad between the houses."],
   ["51-new-ways",25.485,-3.213,3.498,1.68,17.739,10.336,56.83,0.254,20,"Two crossings","North bank","Two separate routes connect the east and west banks."],
-  ["52-clockmakers-lane",41.853,-4.979,4.052,2.265,5.215,89.311,21.512,.262,24,"Clockmaker’s lane","West bank","The purple elephant and conductor follow the newly opened lane."],
+  ["52-clockmakers-lane",41.853,-4.979,4.052,2.265,5.215,89.311,21.512,.262,24,"Clockmaker’s lane","West bank","The blue PHP elephant leads the way into the lane by the clock tower."],
   ["53-lost-cargo",43.249,1.62,-6.199,0,4.31,3,63,.196,28,"Lost cargo","Under the mill","Two schools of minnows pass a broken crate, a glowing monitor, a manual and a disk."],
   ["54-jquery",3.164,1.518,-5.877,0,1.994,-8,56,.886,28,"jQuery","Under the mill","Air escapes from the chipped screen of a CRT still glowing after dark."],
   ["55-javascript",24.63,.303,-6.367,0,1.534,8,74.7,.161,28,"JavaScript","Under the mill","A mouse cable curls around a yellow first edition marked with a red ribbon."],
@@ -64,7 +64,7 @@ const exposures=[
   ["60-a-wink",23.588,.22710,4.87974,3.13870,2.524,-19.61571,15.27,.561,22,"A wink","Spray walk","Octocat waves and winks as Ollama trots past the waterfall."],
   ["61-tailwind",29.076,.329,-3.521,3.787,5.932,-4.4,8.1,.157,24,"Tailwind","Above the canal","A blue elePHPant and the spiral Nova ball fly under five festival balloons."],
   ["62-the-catch",23.883,1.851,2.421,3.985,5.834,-9.4,15.12,0.198,24,"The catch","Red bridge","The brass swivel lowers the keeper into the waiting tuft."],
-  ["63-the-organist",27.716,2.966,3.218,3.717,2.958,15,17.9,0.18,24,"The organist","Red bridge","Composer conducts the ten little valves on a pipe organ mounted on the bridge rail."],
+  ["63-the-organist",27.716,2.966,3.218,3.717,2.958,15,17.9,0.18,8,"The organist","Red bridge","Composer conducts the ten little valves on a pipe organ mounted on the bridge rail."],
   ["64-five-balloons",28.733,.863,-3.112,4.692,2.898,1.22,6.118,.165,24,"Five balloons","Above the canal","Laravel, Horizon, Filament, Telescope and Pulse open into a fan as the cords pull taut."],
   ["65-hold-tight",29.04,.017,-3.746,2.679,2.642,-6.22,8.131,.129,24,"Hold tight","Above the canal","The elephant curls its trunk around Nova while a bead of sweat slips down its face."],
   ["66-skimming",30.914,-1.781,-4.154,1.059,3.378,6.11,11.73,.182,24,"Skipping a beat","Mill race","A grazing touch from Nova scatters nine beads of water."],
@@ -73,7 +73,13 @@ const exposures=[
   ["69-la-fei-er",13,-6.76,-0.83,2.41,4.26,68,13,0.254,1,"拉斐尔","Post office","Three handwritten stickers curl at the corners beside the blue post office doors."],
   ["70-the-schoolbag",39.72,-4.2239,-3.8568,6.787,2.859,-68.86,27.624,0.317,29,"The schoolbag","Red bridge","A stamped envelope peeks out of the blue bag as Duo banks above the bridge."],
   ["71-a-low-pass",31.33,-1.9618,-12.3752,1.5262,5.54,-38.81,8.611,0.223,29,"A low pass","Mill race","The Docker whale looks up as Duo skims over the lilies. Both are reflected in the canal."],
-  ["72-special-delivery",22.62,4.6569,-7.2245,7.2011,3.248,27.88,16.462,0.515,29,"Special delivery","Clock tower","A paper plane slips past Duo’s feet. PHP and the balloons pass behind the bridge at dusk."]
+  ["72-special-delivery",22.62,4.6569,-7.2245,7.2011,3.248,27.88,16.462,0.515,29,"Special delivery","Clock tower","A paper plane slips past Duo’s feet. PHP and the balloons pass behind the bridge at dusk."],
+  ["73-php-eight",7.011,-.207,1.99,3.304,1.32,-43,6.38,.188,8,"PHP 8","Red bridge","Gold links carry a blue and white PHP 8 medallion beneath two ivory tusks."],
+  ["74-the-downbeat",16.963,1.0752,0.7774,4.5076,2.106,126,10.476,0.157,8,"The downbeat","Red bridge","In a checked brown coat and white cuffs, Composer shapes a phrase with his free hand."],
+  ["75-curtain-call",36.372,3.743,2.686,3.824,5.167,-12.057,13.947,.291,8,"Curtain call","Concert organ","Composer leaps from the organ bench back into the saddle."],
+  ["76-raspberry-pi",27.64,8.115,-3.332,3.057,4.143,-8,13,.213,30,"Raspberry Pi","Fish market","A gramophone plays the concert under the awning. A Raspberry Pi drives the turntable."],
+  ["77-the-brass-parade",40.403,-2.0714,1.9383,3.608,4.7,-46,12,0.655,8,"The Brass Parade","Red bridge","FrankenPHP and Composer set off across the lamplit canal after the concert."],
+  ["78-reprise",31.12,3.5,2.61,3.12,5.43,-41,23,0.193,8,"Reprise","East bank","A trumpet call from the bridge answers Composer’s organ."]
 ];
 export const album=exposures.map(([id,t,x,y,z,distance,yaw,tilt,dusk,stop,title,place,alt],i)=>{
   if(!id.startsWith(String(i+1).padStart(2,'0')+'-'))throw Error('Missing photograph '+(i+1));

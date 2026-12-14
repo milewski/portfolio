@@ -128,5 +128,7 @@ def traffic():
     with joint('Express • elePHPant',anim=['courier',2],tag='PHP'):elephpant()
     from bunting import orchestra
     orchestra()
+    from parade import procession
+    procession()
     # Each courier used to draw a random accent. Leave the remaining set untouched.
     for _ in range(3):rand()

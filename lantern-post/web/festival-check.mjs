@@ -49,7 +49,7 @@ function report(label,stats){
 const {nodes}=JSON.parse(read('studies/mesh.json'));
 const stream=read('studies/studio/town.reel'),reel=parseReel(stream.buffer,stream.byteOffset);
 const tracks=new Map(reel.tracks.map(t=>[t.id,t]));
-const ids=nodes.map((o,i)=>[o,i]).filter(([o])=>['silk','jumbo'].includes(o.anim?.[0]));
+const ids=nodes.map((o,i)=>[o,i]).filter(([o])=>['silk','jumbo','march'].includes(o.anim?.[0]));
 const active=new Set();
 for(const [,id] of ids)for(let i=id;i>=0;i=nodes[i].parent)active.add(i);
 const groups=nodes.map((o,id)=>{
@@ -62,6 +62,7 @@ for(const [i,g] of groups.entries())if(g.visible&&nodes[i].parent>=0)groups[node
 const get=name=>groups.find(o=>o.name===name);
 const stage=rig(get);
 const sphere=get('Nova • held sphere'),elephant=get('Express • elePHPant');
+const mount=get('FrankenPHP • mount');
 const swing=get('Festival • clevis'),seat=get('Composer • travelling seat');
 const organ=Array.from({length:10},(_,i)=>get('Composer • pipe '+(i+1)));
 const valves=organ.map(o=>o.position.z);
@@ -81,10 +82,10 @@ for(let k=0;k<=48*120;k++){
   show(k*.5);
   stage.check(t>=23.878&&t<=35.696,swing,k%2===0);
   if(t>23.01&&t<36.0){
-    assert(pos(seat).distanceTo(new Vector3(3.04,3.242,3.532))<.0016,'organ seat at '+t);
+    assert(pos(seat).distanceTo(new Vector3(3.04,3.242,3.532-.038*Math.exp(-(((t-23.05)/.094)**2))))<.0016,'organ seat at '+t);
     grounded++;
   }
-  if(t<21.8||t>37.1)assert(pos(seat).distanceTo(pos(elephant))<1.54,'out of the saddle');
+  if(t<21.8||t>37.1)assert(pos(seat).distanceTo(pin(mount,0,.201,.594))<.0016,'out of the saddle at '+t);
   const altitude=pos(sphere).z-.335;
   bottom=Math.min(bottom,altitude);
   if(altitude<0){

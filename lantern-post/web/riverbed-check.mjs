@@ -41,7 +41,7 @@ try{
   await open();
   await menu.click();
   const stops=p.locator('#stops button'),cargo=stops.nth(28);
-  assert.equal(await stops.count(),30);
+  assert.equal(await stops.count(),32);
   assert.equal(await cargo.getAttribute('aria-current'),'true');
   assert(await p.locator('#routes').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight+1));
   await cargo.click();await settle();
@@ -62,6 +62,10 @@ try{
   await aim('jQuery',628,339);
   await p.keyboard.press('ArrowRight');await settle();
   assert.equal(await p.locator('#where').innerText(),'Duolingo');
+  await p.keyboard.press('ArrowRight');await settle();
+  assert.equal(await p.locator('#where').innerText(),'Raspberry Pi');
+  await p.keyboard.press('ArrowRight');await settle();
+  assert.equal(await p.locator('#where').innerText(),'Concert organ');
   await p.keyboard.press('ArrowRight');await settle();
   assert.equal(await p.locator('#where').innerText(),'Lantern Post');
   await jump();

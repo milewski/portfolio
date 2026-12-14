@@ -9,9 +9,10 @@ import {flyalong} from './flyalong.mjs';
 const drone=process.argv.includes('drone');
 const short=process.argv.includes('concert');
 const duo=process.argv.includes('duo');
-const name=short?'concert':drone?'drone':duo?'duo':'town',base='lantern-post'+(name==='town'?'':'-'+name);
-const take=short?concert(true):duo?flyalong():director;
-const title=short?'A Little Lift':drone?'First Flight':duo?'Air Mail':'Six Boxes Before Dark';
+const march=process.argv.includes('march');
+const name=short?'concert':drone?'drone':duo?'duo':march?'march':'town',base='lantern-post'+(name==='town'?'':'-'+name);
+const take=short?concert(true):duo||march?flyalong(name):director;
+const title=short?'A Little Lift':drone?'First Flight':duo?'Air Mail':march?'The Brass Parade':'Six Boxes Before Dark';
 
 const proof=process.argv.includes('proof');
 const width=proof?704:1920,height=proof?396:1080;

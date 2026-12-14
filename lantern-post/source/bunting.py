@@ -149,6 +149,8 @@ def orchestra():
                     cyl((0,0,.104+h),.038,.008,ink,k=12)
                     box((0,-.035,h+.036),(.041,.008,.021),umber)
         box((.051,.023,.423),(.541,.377,.096),lacquer,.047,mode=CLOTH)
+        ball((.05,-.078,.476),(.238,.226,.061),'a33f36',BROCADE,k=24)
+        hoop((.05,-.078,.481),.222,.007,brass,METAL,(90,0,0),k=24)
         # Music stand, turned brass stem and butterfly adjuster.
         with group((-.425,-.196,.029),-44):
             cyl((0,0,.289),.029,.579,brass,METAL)

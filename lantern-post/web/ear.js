@@ -60,7 +60,8 @@ export function ear(world){
   for(const [name,ref] of Object.entries({
     whale:'Moby Dock',paper:'Folded dispatch',cart:'Express • RabbitMQ',llama:'Express • Ollama',php:'Express • elePHPant',
     drone:'Kite • printed guards',canoe:'Packet canoe',duck:'Mallard',lift:'Mountain lift Redis',lift2:'Mountain lift PostgreSQL',
-    trunk:'FrankenPHP • head',wheel:'Mill race',mill:'Windmill sails',clock:'Bell',nozzle:'Tool head',sky:'Duo • language courier',
+    march:'FrankenPHP • parade',trunk:'FrankenPHP • head',saddle:'FrankenPHP • saddle',
+    wheel:'Mill race',mill:'Windmill sails',clock:'Bell',nozzle:'Tool head',sky:'Duo • language courier',
     keys:'ZSA Moonlander',keychron:'Keychron • 87 switches',line:'Bamboo rod',fishing:'Ripple',catch:'The catch',
     llamaHead:'Ollama • head',phpHead:'elePHPant • trunk',organ:'Festival • orchestra box',
     rigging:'Balloon • keeper',tassel:'PHP • grip',balloon:'Balloon • Laravel',nova:'Nova • held sphere',winch:'Winch',clamp:'Clamp',tool:'Ferris • soldering pincer'
@@ -80,6 +81,7 @@ export function ear(world){
     mark('pearl'+i,named('Air pearl',4*i),V(),'water');
     mark('llama'+i,named('Hoof',i),V(0,0,-.519),'steps');
     mark('php'+i,named('ElePHPant • step',i),V(0,0,-.53),'steps');
+    mark('march'+i,named('FrankenPHP • step',i),V(0,0,-.53),'steps');
     mark('beak'+i,named('Look for crumbs',i),V(.204,0,.052),'water');
   }
   for(let i=0;i<2;i++){

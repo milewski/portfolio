@@ -193,8 +193,8 @@ export async function swarm(world,rigs,paint,u,templates,read=loadWorld){
     const {t}=c;
     if(t<15.68||t>21.648)return;
     // Anchor every new curl on the articulated elephant's nostrils.
-    tip.set(.243,-.529,-.724);
-    cast.trunk.localToWorld(tip);
+    tip.set(0,0,0);
+    cast.mouth.localToWorld(tip);
     function flight(d){
       point.set(tip.x-d*.941,tip.y-.602*d*exp(-d*.227)+.126*d,tip.z+.085*d+.238*sin(.68*d));
       return point;

@@ -127,7 +127,7 @@ def export():
     if kind=='town':
         rigs={o['Dolly']:o for o in S.objects if 'Dolly' in o}
         if rigs:
-            assert len(rigs)==4
+            assert len(rigs)==5
             stream(rigs,{},'dolly',None)
 
 if __name__=='__main__':export()

@@ -2,6 +2,12 @@
 // travelled or attempt to play every missed cue after a scrub.
 const {abs,min,max,sin,floor}=Math;
 const unit=x=>min(1,max(x));
+// Voice, weight of a planted foot, pitch, audible radius, timber creak.
+const walkers=[
+  ['llama',.345,1.037,4.295,.082],
+  ['php',.457,.937,4.75,.146],
+  ['march',.287,1,4.17,0]
+];
 function deck(p){
   if(p.y>3.92&&p.y<5.84&&abs(p.x)<3.66)return 2;
   if(p.y>-.22&&p.y<3&&abs(p.x)<5.412)return 1;
@@ -10,30 +16,39 @@ function deck(p){
 export function contacts(src,one,measure){
   let turn=0;
   function feet(when,live){
-    for(const kind of ['llama','php']){
-      const root=src[kind],light=kind==='llama';
+    for(const [kind,weight,tone,radius,creak] of walkers){
+      const root=src[kind];
       const power=unit(root.speed*1.31);
       // A dangling leg can extend before the deck comes up to meet it.
       // While the tuft holds the brass ring the landing has its own cue.
-      const tethered=!light&&src.tassel.point.distanceToSquared(src.rigging.point)<.04;
+      const tethered=kind==='php'&&src.tassel.point.distanceToSquared(src.rigging.point)<.04;
       for(let i=0;i<4;i++){
         const id=kind+i,s=src[id],o=s.obj,q=o.quaternion;
         // Height of the sole in the pitched local frame of the animal.
         // Two thresholds prevent double triggers while a hoof is planted.
-        const z=o.position.z+s.offset.z*(1-2*(q.x*q.x+q.y*q.y));
+        const roll=kind==='march'?.118*abs(2*(q.w*q.x-q.y*q.z)):0;
+        const z=o.position.z+s.offset.z*(1-2*(q.x*q.x+q.y*q.y))-roll;
         if(tethered){s.raised=false;continue}
         if(!live){s.raised=z>.018;continue}
         if(z>.043)s.raised=true;
         if(z>.012||!s.raised)continue;
         s.raised=false;
         if(!root.visible||root.obj.scale.x<.3||power<.106||when-s.last<.118)continue;
+        // FrankenPHP walks in four beats. Coalesce a pair of contacts
+        // sampled on the same late frame, especially during a scramble.
+        if(kind==='march'&&when===root.last)continue;
+        root.last=when;
         s.last=when;
         const n=s.count++,side=i%2,bridge=deck(s.point),variant=(3*n+i+(n>>2))%4;
-        const level=(light?.345:.457)*(.64+.36*power)*(side?.724:1)*(.932+.068*sin(1.921*n+i));
-        const pitch=(light?1.037:.937)+.053*sin(2.81*n+i*.91);
-        one(kind+(bridge?'Board':'Stone')+variant,id,level,pitch,light?4.295:4.75,'steps');
-        if(bridge&&!side&&(n+i)%5===1)
-          one('creak'+(n%3),bridge===1?'redBridge':'highBridge',light?.082:.146,.857+.137*bridge,4.94,'steps');
+        const level=weight*(.64+.36*power)*(side?.724:1)*(.932+.068*sin(1.921*n+i));
+        const pitch=tone+.053*sin(2.81*n+i*.91);
+        one(kind+(bridge?'Board':'Stone')+variant,id,level,pitch,radius,'steps');
+        if(creak&&bridge&&!side&&(n+i)%5===1)
+          one('creak'+(n%3),bridge===1?'redBridge':'highBridge',creak,.857+.137*bridge,4.94,'steps');
+        // Only the heavier swings bring the links together. The necklace
+        // travels on with the animal after a foot has left the board.
+        if(kind==='march'&&root.count++%9===4)
+          one('marchChain'+(floor(root.count/9)%2),'trunk',.061*power,1+.078*sin(root.count),3.46,'steps');
       }
     }
     // The cart has two axles. They pass the same crossmember a fraction

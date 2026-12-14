@@ -72,27 +72,33 @@ try{
     assert.equal(await page.locator('#where').textContent(),before);
     assert.ok(await page.locator('#scene').isVisible());
   }
-  // A tap attaches to the owl on the moving camera. Seeking an encounter
-  // changes the village clock, so the return needs to find Duo again.
+  // Seeking changes the street clock. Check both the stop name and the
+  // object under the camera after each cut back to the moving subject.
   await page.setViewportSize({width:1440,height:856});
-  await open('?paused&t=5.108');
-  await page.touchscreen.tap(711,115);
-  await page.waitForFunction(()=>document.querySelector('#where').textContent==='Duolingo');
-  await wait(1110);
-  for(const [shortcut,t] of [['b',17.891],['o',9.317],['c',13.31]]){
-    await key(shortcut);await page.waitForFunction(()=>window.incidentStatus().age>.24);
-    await key('Space');
-    await page.locator('#seek').evaluate((s,t)=>{
-      s.value=String(t);s.dispatchEvent(new Event('input',{bubbles:true}));
-    },t);
-    await key('Home');await key('Escape');await wait(263);
-    assert.equal((await state()).phase,'complete');
-    assert.equal(await page.locator('#where').textContent(),'Duolingo');
-    await page.mouse.move(1,1);await page.mouse.move(720,428);
-    await page.waitForFunction(()=>{
-      const tip=document.querySelector('#tip');return !tip.hidden&&tip.textContent==='Duolingo';
-    },null,{timeout:2500});
+  for(const [name,x,y,times,labels] of [
+    ['Duolingo',711,115,[17.891,9.317,13.31],['Duolingo']],
+    ['FrankenPHP',870,362,[6.65,5.01,12],['FrankenPHP','Composer','PHP 8']]
+  ]){
+    await open('?paused&t=5.108');
+    await page.touchscreen.tap(x,y);
+    await page.waitForFunction(n=>document.querySelector('#where').textContent===n,name);
+    await wait(1110);
+    for(const [i,shortcut] of ['b','o','c'].entries()){
+      await key(shortcut);await page.waitForFunction(()=>window.incidentStatus().age>.24);
+      await key('Space');
+      await page.locator('#seek').evaluate((s,t)=>{
+        s.value=String(t);s.dispatchEvent(new Event('input',{bubbles:true}));
+      },times[i]);
+      await key('Home');await key('Escape');await wait(263);
+      assert.equal((await state()).phase,'complete');
+      assert.equal(await page.locator('#where').textContent(),name);
+      await page.mouse.move(1,1);await page.mouse.move(720,428);
+      await page.waitForFunction(names=>{
+        const tip=document.querySelector('#tip');return !tip.hidden&&names.includes(tip.textContent);
+      },labels,{timeout:2500});
+      console.log(shortcut,'returned to',name,'on',await page.locator('#tip').textContent());
+    }
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS touch, sound, speed changes, 10 cameras and following Duo through three encounters');
+  console.log('PASS touch, sound, speed changes, 10 cameras and following Duo and FrankenPHP through three encounters');
 }finally{await browser.close()}

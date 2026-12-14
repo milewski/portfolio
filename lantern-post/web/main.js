@@ -107,6 +107,13 @@ async function start(){
     // hoist. Retreating through the crane would cover the keyboard.
     if(framing.desk&&cam.aspect<1.108)
       normal=Math.min(101,Math.atan(Math.tan(rad(normal)*.5)*1.108/cam.aspect)*360/Math.PI);
+    // Leave room for the feet above the toolbar on a short screen.
+    // Widen the live shot in place, preserving prints and the film lens.
+    if(framing.parade&&cam.aspect>1&&innerHeight<1010){
+      const room=.222*(1-T.MathUtils.smoothstep(innerHeight,390,1010))*
+        (1-framing.blend)*(1-T.MathUtils.smoothstep(distance,7,12))*T.MathUtils.smoothstep(cam.aspect,1,1.28);
+      normal=Math.atan(Math.tan(rad(normal)*.5)*(1+room))*360/Math.PI;
+    }
     if(!framing.blend||has('fov'))return num('fov',normal);
     const half=Math.tan(rad(angleFor(distance,1.5,base))*.5);
     const fit=Math.atan(half*Math.max(1,1.5/cam.aspect))*360/Math.PI;
@@ -144,21 +151,28 @@ async function start(){
   let stepDelta=1/60;
   const pilot=ui&&flight({cam,world,clock,ui,show,params,mark:()=>changed=true,speed:u.speed,cinema:tour});
   clock.flight=pilot;
-  // Read the four evaluated Blender hooves, including the compressed
-  // escape action. The contact shadows need no extra geometry or pass.
-  const mount=world.getObjectByName('Express • Ollama');
-  const shoes=mount.getObjectsByProperty('name','Hoof');
-  if(shoes.length!==4)throw Error('Ollama is missing a hoof');
-  function groundContact(){
-    if(!mount.visible||mount.scale.x<.01){u.roving.value.w=0;return}
-    mount.updateWorldMatrix(true,false);
-    u.courierInverse.value.copy(mount.matrixWorld).invert();
-    u.roving.value.set(mount.position.x,mount.position.y,mount.position.z,1);
-    for(let i=0;i<4;i++){
-      const shoe=shoes[i];
-      u.soles.value[i].set(0,-.044,-.517).applyQuaternion(shoe.quaternion).add(shoe.position).add(shoe.parent.position);
-    }
+  u.paradeInk.value.set(names.indexOf('FrankenPHP'),names.indexOf('Composer'));
+  // Cache joints once. The grade pivots on both carriers affect the real
+  // sole positions, including pitch at the bridge abutments.
+  function contact(name,shoe,inv,where,offset,dy,dz){
+    const mount=world.getObjectByName(name),feet=mount.getObjectsByProperty('name',shoe);
+    if(feet.length!==4)throw Error(name+' needs four feet');
+    return ()=>{
+      if(!mount.visible||mount.scale.x<.01){where.w=0;return}
+      mount.updateWorldMatrix(true,false);
+      inv.copy(mount.matrixWorld).invert();
+      const p=mount.matrixWorld.elements;
+      where.set(p[12],p[13],p[14],1);
+      for(let i=0;i<4;i++){
+        const foot=feet[i],grade=foot.parent;
+        u.soles.value[offset+i].set(0,dy,dz).applyQuaternion(foot.quaternion).add(foot.position)
+          .applyQuaternion(grade.quaternion).add(grade.position);
+      }
+    };
   }
+  const hooves=contact('Express • Ollama','Hoof',u.courierInverse.value,u.roving.value,0,-.044,-.517);
+  const soles=contact('FrankenPHP • parade','FrankenPHP • step',u.marchInverse.value,u.procession.value,4,-.018,-.53);
+  function groundContact(){hooves();soles()}
   bottom=riverbed(world,u,submerged);
   bottom.resize(target.width,target.height);
   function draw(force=false){

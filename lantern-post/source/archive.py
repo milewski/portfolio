@@ -10,12 +10,13 @@ ARCHIVE=BASE/'lantern-post-project.zip'
 PAIR=BASE/'github-ollama-assets.zip'
 BALLOONS=BASE/'php-balloons-assets.zip'
 DUO=BASE/'duolingo-assets.zip'
+MARCH=BASE/'composer-frankenphp-assets.zip'
 CACHE=BASE/'studies'
 MANIFEST=BASE/'SHA256SUMS'
 MODELS=('town','mite','swarm','rush')
 TAKES=('cve','bugs','kraken')
-BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo',*('lantern-post-'+n for n in TAKES))
-MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo',*('lantern-post-'+n for n in TAKES))
+BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp',*('lantern-post-'+n for n in TAKES))
+MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march',*('lantern-post-'+n for n in TAKES))
 # Ship the complete code directories, including the early motion studies.
 # Keep local dependencies, backups and personal reference material out.
 def source_files():
@@ -38,12 +39,14 @@ def contents():
                 'php-balloons.png','php-balloons.webp','php-balloons-loop.webp',
                 'php-balloons-canal.png','php-balloons-canal@2x.png',
                 'duolingo.png','duolingo.webp','duolingo-loop.webp','duolingo-flight.png','duolingo-flight@2x.png',
+                'composer-frankenphp.png','composer-frankenphp.webp','composer-frankenphp-loop.webp',
+                'composer-frankenphp-parade.png','composer-frankenphp-parade@2x.png',
                 'github-ollama-bridge.png','github-ollama-bridge@2x.png',*('lantern-post-'+t+'.png' for t in TAKES)):
         yield BASE/doc
     for names,extensions in [(BLENDS,('.blend','.glb')),(MEDIA,('.mp4','.mp3'))]:
         for stem in names:
             for ext in extensions:yield BASE/(stem+ext)
-    for album,number in [('portraits',72),('incident-stills',12),('bugs-stills',12),('kraken-stills',12)]:
+    for album,number in [('portraits',78),('incident-stills',12),('bugs-stills',12),('kraken-stills',12)]:
         yield BASE/album/'index.html'
         images=sorted((BASE/album).glob('[0-9][0-9]-*.png'))
         if [int(p.name[:2]) for p in images]!=list(range(1,number+1)):
@@ -51,7 +54,7 @@ def contents():
         yield from images
     # The early studies are independent, retained exports. Limit the
     # public album to the exact paths selected by the gallery builder.
-    for book,count in (('rider-studies',320),('balloon-studies',343),('duo-studies',209)):
+    for book,count in (('rider-studies',320),('balloon-studies',343),('duo-studies',209),('march-studies',320)):
         album=BASE/book
         yield album/'index.html'
         paths=json.loads((album/'files.json').read_text(encoding='utf8'))
@@ -66,12 +69,13 @@ def contents():
         if not name.isascii() or not name.isalnum():raise ValueError(name)
         yield CACHE/'audio'/'effects'/(name+'.wav')
     yield BASE/'lantern-post-ambience.mp3'
-    for take in ('town','drone','concert','duo','ambience',*TAKES):yield CACHE/(take+'-score.wav')
-    for lens in ('town','drone','concert','ollama','rabbitmq','elephpant','duo'):yield CACHE/(lens+'-camera.json')
+    for take in ('town','drone','concert','duo','march','ambience',*TAKES):yield CACHE/(take+'-score.wav')
+    for lens in ('town','drone','concert','ollama','rabbitmq','elephpant','duo','march'):yield CACHE/(lens+'-camera.json')
     for item in ('tail','chin','gasp','mona'):
         yield CACHE/'control'/(item+'.npy')
         yield CACHE/(item+'.npy')
     for side in ('left','right'):yield CACHE/('duo-'+side+'.npy')
+    yield CACHE/'trumpet.npy'
     yield CACHE/'ceiling.bin'
     for kind in MODELS:
         folder=CACHE if kind=='town' else CACHE/kind
@@ -149,6 +153,10 @@ def duo():
     for suffix in ('.blend','.glb','.png','.webp','-loop.webp','-flight.png','-flight@2x.png'):
         yield BASE/('duolingo'+suffix)
 
+def march():
+    for suffix in ('.blend','.glb','.png','.webp','-loop.webp','-parade.png','-parade@2x.png'):
+        yield BASE/('composer-frankenphp'+suffix)
+
 def pack(archive,paths):
     files={}
     for p in paths:
@@ -178,6 +186,7 @@ if __name__=='__main__':
     if '--pair' in sys.argv:pack(PAIR,pair())
     elif '--balloons' in sys.argv:pack(BALLOONS,balloons())
     elif '--duo' in sys.argv:pack(DUO,duo())
+    elif '--march' in sys.argv:pack(MARCH,march())
     else:
         files=list(contents())
         if '--check-files' in sys.argv:checksums(files,True)

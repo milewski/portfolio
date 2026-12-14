@@ -26,7 +26,7 @@ export function reactions({objects,rigs,world}){
     return {node,offset:o.anim[1],joints};
   });
   const restores=[];
-  const nonmoving=['Android service','Letter reader','FrankenPHP • dab','Node.js • carved guide','Linux • carved guide','Go • oarsman'];
+  const nonmoving=['Android service','Letter reader','Market • gramophone','Node.js • carved guide','Linux • carved guide','Go • oarsman'];
   for(const name of nonmoving){
     const node=get(name);
     restores.push([node,node.position.clone(),node.quaternion.clone(),node.scale.clone()]);
@@ -80,6 +80,12 @@ export function reactions({objects,rigs,world}){
           bone.rotateZ(-s*(i===0?.047*look+.026*hide:.29*look+.164*hide));
           bone.rotateX(-.184*fear-.119*hop-.081*roar);
           bone.rotateY(.131*look*sin(11.9*t+i));
+        }else if(task==='march'&&who==='ear'){
+          // Draw the rim inward before it cups forward. A flat swivel
+          // clips the rail on the east turn or the boot on the west.
+          bone.rotateX(look*(-.056*hop+.041*sin(phase)));
+          bone.rotateY(-part*.107*look);
+          bone.rotateZ(-part*.09*fear);
         }else if(task==='jumbo'&&who==='ear'){
           // Keep both the latch and the passenger on their own marks.
           // Surprise reads in the ear tips, the brow and the pupil.
@@ -169,8 +175,8 @@ export function reactions({objects,rigs,world}){
     const rod=get('Bamboo rod');
     rod.rotateY(.314*hop(.171)+.195*fear);
     get('Reel').rotateY(-.314*hop(.171)-.195*fear);
-    // The maker sign and the two metal wayfinders rock on their brackets.
-    for(const [i,id] of ['FrankenPHP • dab','Node.js • carved guide','Linux • carved guide'].entries()){
+    // The record player and two metal wayfinders rattle.
+    for(const [i,id] of ['Market • gramophone','Node.js • carved guide','Linux • carved guide'].entries()){
       const item=get(id);
       const swivel=i===2?.114:1;
       item.rotateY((.049+.116*hop(i*.077))*swivel*(i===1?-1:1)*fear*cos(9.791*t+i*1.76));

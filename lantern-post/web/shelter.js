@@ -115,7 +115,8 @@ function courier(rig,portal,index,byBone){
   const [start,finish,x,lane,size]=[
     [5.376,9.973,1.874,1.988,.831],
     [7.644,13.408,-.106,.783,.94],
-    [5.694,10.089,1.954,1.114,.832]][index];
+    [5.694,10.089,1.781,1.879,.832],
+    [5.421,9.142,3.314,.86,.7]][index];
   const cart=index===1;
   const last=portal.threshold+(cart?1.87:2.16);
   function run(t){
@@ -145,6 +146,16 @@ function courier(rig,portal,index,byBone){
         fitWhiskers(bone,sign);
       }else if(role==='ride'&&who==='grade'){
         bone.position.z=0;
+      }else if(role==='march'){
+        if(who==='grade'){
+          bone.position.set(0,0,0);bone.quaternion.identity();
+        }else if(who==='step'){
+          const cycle=phase+sign*PI/2+(end===1?1.94:0);
+          bone.position.set(.217*sign,(end<0?-.242:.472)+.074*rush*sin(cycle),
+            .53+.134*rush*max(0,cos(cycle)));
+          bone.rotation.set(-.255*sin(cycle)*rush+.078*hop,sign*.02*rush,0,'ZYX');
+        }else if(who==='ear')bone.rotateZ(sign*(.184*checked+.16*sin(phase+sign)*rush));
+        else if(who==='head')bone.rotateX(-.139*checked-.056*rush*cos(phase*2));
       }else if(role==='jumbo'){
         if(who==='step'){
           const w=sign*end;
@@ -154,6 +165,10 @@ function courier(rig,portal,index,byBone){
         else if(who==='ear')bone.rotateX(.216*sin(phase+sign)*rush-.231*hop);
         else if(who==='worry')bone.position.z+=.018*checked+.013*rush;
         else if(who==='pupil')bone.scale.multiplyScalar(1-.171*checked);
+        else if(who==='maestro'){
+          bone.rotateZ(-.591*checked-.172*rush);
+          bone.rotateX(-.218*hop+.153*rush);
+        }
         else if(who==='conduct')bone.rotateX(.113*sin(phase+sign)*rush-.231*checked);
       }else if(role==='trot'){
         bone.rotation.x=sign*.595*sin(phase)*rush+.116*hop;
@@ -161,7 +176,7 @@ function courier(rig,portal,index,byBone){
       }else if(role==='saddle'){
         bone.position.z+=.071*bounce;
         bone.rotation.x=.037*checked+.118*rush;
-      }else if(role==='rider'){
+      }else if(role==='rider'&&index!==3){
         bone.rotation.x=(index===0?-.047:.149)*rush-.26*hop;
         bone.rotation.z=-s*(.42*checked+.153*rush);
       }else if(role==='lookAcross'){
@@ -185,7 +200,7 @@ export function shelter({world,rigs,templates}){
   const byBone=new Map(rigs.map(r=>[r.node,r.o.anim]));
   const animals=rigs.filter(r=>r.o.anim[0]==='courier').map(r=>{
     const id=r.o.anim[1];
-    return courier(r,id===2?e:w,id,byBone);
+    return courier(r,id>=2?e:w,id,byBone);
   });
   const runners=[envelope(templates.getObjectByName('Runner 2'),w,0,false),
                  envelope(templates.getObjectByName('Runner 1'),e,1,true)];
@@ -196,9 +211,7 @@ export function shelter({world,rigs,templates}){
   const rapid=rigs.filter(r=>alert.has(r.o.anim[0]));
   const keep=rigs.filter(r=>r.o.anim[0]==='maker');
   const postalRigs=rigs.filter(r=>r.o.anim[0]==='postal');
-  const face=get('FrankenPHP • head'),trunk=get('FrankenPHP • trunk');
-  const ears=keep.filter(r=>r.o.anim[1]==='ear');
-  const wave=get('FrankenPHP • wave'),elbow=get('FrankenPHP • elbow');
+  const swivel=get('Gramophone • swivel'),horn=get('Gramophone • horn'),mouth=get('Gramophone • mouth');
   const cast=['Owl / head','Android / head','Go • following the current','Sloth / head','Traefik • watch the load'].map(get);
   const cheer=get('Android • free hand'),manifold=get('Windmill sails');
   const sights=rigs.filter(r=>r.o.anim[0]==='blink');
@@ -240,25 +253,17 @@ export function shelter({world,rigs,templates}){
     for(const {node,o} of sights)node.scale.z*=1+.172*fear-.787*bell(t,18.689+.037*o.anim[1],.096);
     workshop.prepare(cut?outage(t):clock,fear,bell(t,4.693,.153),fear,panic);
     for(const {node,p,q,o} of postalRigs)workshop.apply(o.anim[1],o.anim[2],o.anim[3],node,p,q);
-    // The host takes a deep breath and blows a gust across the water.
+    // Swing the bell into the wind. The visible gust starts at its moving rim.
     const lead=gate(t,14.557,16.201,25.078,26.423);
     if(lead){
       for(const r of makerState){r.p.copy(r.node.position);r.q.copy(r.node.quaternion)}
-      advance(keep,2.462+.219*sin((t-16.22)*2.431));
-      face.rotateX(.362*intake-.129*blow+.176*flash);
-      face.rotateZ(-.962*blow+.185*intake-.173);
-      face.rotateY(.113*intake+.119*blow);
-      face.position.z+=.106*intake-.077*flash+.029*blow*sin(17*t);
-      trunk.rotateX(.534*intake-.236*blow);
-      trunk.rotateZ(.147*intake-.283*blow);trunk.rotateY(.367*blow);
-      wave.rotateY(-.33*intake+.417*blow);
-      elbow.rotateZ(-.089*intake-.213*blow);
-      for(const {o,node} of ears)node.rotateZ(o.anim[2]*(.431*intake-.44*blow+.071*blow*sin(38*t)));
+      swivel.rotation.z=-.642-.583*blow+.207*intake+.026*flash*sin(t*19);
+      horn.rotation.x=-.37+.131*intake+.174*blow-.072*flash+.019*blow*sin(17*t);
       for(const {node,p,q} of makerState){
         node.position.lerp(p,1-lead);node.quaternion.slerp(q,1-lead);
       }
     }
     manifold.rotateY(tau*2*step(t,18.934,21.878));
   }
-  return {restore,perform,trunk,portal:{w,e},animals,runners};
+  return {restore,perform,mouth,portal:{w,e},animals,runners};
 }

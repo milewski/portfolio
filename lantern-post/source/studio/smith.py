@@ -16,6 +16,7 @@ def place(kind,j,node):
         if kind=='mite':return '01    Carapace' if not name.startswith(('Grip','Lower')) else '02    Gripping claws'
         return '01    Towpath' if name=='Towpath' else '02    Cast'
     if name.startswith('Duo •'):return '08    Duolingo air mail'
+    if name.startswith('FrankenPHP •'):return '09    The PHP 8 procession'
     if name=='Beneath the canal':return '07    Below the waterline'
     if j in (0,1,2,3,4) or name in ['Foreground','Lily pads','Canal','Waterway','River']:return '01    Water, foliage and stone'
     if name.startswith(('elePHPant','ElePHPant','Balloon','PHP •','Festival','Nova •','Composer','Express • elePHPant')):return '07    The balloon concert'
@@ -66,6 +67,10 @@ def assemble(k):
                 from duo import fold
                 assert len(batches)==1
                 fold(body,node)
+            if node.get('trumpet'):
+                from parade import call_shapes
+                assert len(batches)==1
+                call_shapes(body,node)
     b.data.texts.new(s['Layout']).write(json.dumps(layout,ensure_ascii=False,separators=(',',':')))
     ink.paths(k,kind,objects,groups)
     ink.badges(k,kind,objects,groups)

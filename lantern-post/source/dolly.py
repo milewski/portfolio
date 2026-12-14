@@ -1,9 +1,9 @@
-"""Block four continuous follow shots through the real Blender set.
+"""Block five continuous follow shots through the real Blender set.
 
 At each point on a walk, survey the view from a ring of dolly positions.
 A least-cost path on the cylinder favours steady shots with a clear view
 of the rider, feet, forks, and whatever the courier is carrying. Ray tests
-only run during production. Playback reads the four saved Blender Actions.
+only run during production. Playback reads the five saved Blender Actions.
 """
 import json
 import numpy as np
@@ -285,11 +285,84 @@ def follow_duo():
     (OUT/'duo-camera.json').write_text(json.dumps(poses,separators=(',',':')))
     if len(risk):raise ValueError('Duo camera obstruction at '+str(np.round(risk[::6],3)))
 
+def follow_march():
+    """Follow FrankenPHP, widening to a two-shot for the organ solo."""
+    from scipy.interpolate import CubicSpline
+    def motion(name):
+        j=next(i for i,node in enumerate(nodes) if node['name']==name)
+        row=next(row for row in layout['tracks'] if row['id']==j)
+        return np.fromfile(OUT/'poses.dat',dtype='<f4',offset=row['offset'],
+                           count=layout['frames']*10).reshape(-1,10)[:-1].astype('d')
+    root=motion('FrankenPHP • parade')
+    xyz=root[:,:3]
+    turn=Rotation.from_quat(root[:,3:7])
+    seat=xyz+turn.apply(motion('Composer • travelling seat')[:,:3])
+    t=np.arange(len(xyz))/layout['rate']
+    def point(x,y,z):
+        return xyz+turn.apply([x,y,z])
+    def step(a,b):
+        v=np.clip((t-a)/(b-a),0,1)[:,None]
+        return v*v*(3.-2.*v)
+    music=step(20.675,22.831)-step(35.936,37.89)
+    centre=smooth(point(0,-.104,1.297),6.4)*(1.-music)+music*[3.538,2.536,3.061]
+    # Seconds, unwrapped azimuth, elevation, radius. Come low alongside
+    # the bridge at 7s and 39s. Drop level with the second salute, then
+    # rise over the passing delivery cart before framing the organ duet.
+    marks=np.array([
+      [0,84,32,5.114],[0.837,79,44,5.115],[1.47,53,60,5.16],
+      [2.03,15,56,5.141],[2.716,-3,42,4.918],[3.413,-20,33,4.86],
+      [4.117,-41,37,4.932],[5.126,-45,63,5.12],[6.351,-51,23,4.81],
+      [7.135,-54,16,4.746],[8.01,-49,20,4.85],[9.14,-20,40,4.951],
+      [10.338,-6,47,5.014],[11.16,6,49,5.053],[11.745,28,41,5.045],
+      [12.61,72,32,4.81],[13.551,121,30,4.89],[14.39,120,37,4.941],
+      [15.158,107,29,4.891],[16.295,114,15.18,4.656],[16.827,122,7.34,4.392],
+      [17.047,123.6,9.09,4.411],[17.638,124.7,33.26,4.887],[18.52,126,31.7,5.04],
+      [19.382,143,53,4.996],[20.39,201,62,4.93],[21.407,276,45,5.22],
+      [22.414,338,33,6.342],[23.612,395,40.8,6.642],[24.66,387,34.5,6.531],
+      [26.54,365,25,6.134],[28.88,345,26,5.84],[31.073,319,21.7,5.834],
+      [32.046,323,23.45,5.933],[33.67,359,31,6.26],[35.503,394.1,40.7,6.646],[36.248,389.5,37.2,6.592],
+      [37.951,309,24,4.978],[39.017,305,15,4.79],[39.713,292,23,4.875],
+      [40.26,259,38,5.004],[40.886,234,39,5.142],[41.776,232,30,5.23],
+      [42.309,222,57,5.126],[42.97,173,77.5,5.032],[43.53,127,70,4.921],
+      [44.022,108,48,4.941],[44.518,119,34,4.939],[45.799,122,24,4.91],
+      [46.786,95,25,4.938],[47.52,86,29,5.023],[48,84,32,5.114],
+    ])
+    pan,tilt,arm=CubicSpline(marks[:,0],marks[:,1:],bc_type='periodic')(t).T
+    a,b=np.deg2rad([pan,tilt])
+    f=np.column_stack((np.sin(a)*np.cos(b),-np.cos(a)*np.cos(b),np.sin(b)))
+    side=unit(np.cross([0,0,1.],f))
+    up=np.cross(f,side)
+    # Balance headroom against the projected feet, trunk and baton.
+    # Ease the correction across the stride to keep the lens steady.
+    points=np.stack([point(s*.337,y,.025) for s in [-1,1] for y in [-.432,.614]]+
+        [point(s*.382,y,z) for s in [-1,1] for y,z in [(-.98,.751),(-.14,1.448)]]+
+        [point(0,-1.282,.473),point(0,.859,.74),seat+[0,0,1.142]]+
+        [seat+[s*.467,0,1.398] for s in [-1,1]],axis=1)-centre[:,None]
+    depth=arm[:,None]-np.sum(points*f[:,None],axis=-1)
+    def balance(axis,limit):
+        slope=np.sum(points*axis[:,None],axis=-1)/depth
+        return np.clip((slope.min(1)+slope.max(1))*.5*arm,-limit,limit)[:,None]
+    centre+=smooth(up*balance(up,.395)+.76*side*balance(side,.219),14)
+    # Clear the front hoof as the lens comes level with the salute.
+    centre-=.129*up*(step(15.761,16.582)-step(17.113,17.645))
+    dolly=f*arm[:,None]
+    risk=block(centre,dolly[:,None]).ravel()
+    print('FrankenPHP line of sight',np.sum(risk>=37),'obscured,',np.sum(risk>0),'grazes',flush=True)
+    if np.any(risk>=37):raise ValueError('FrankenPHP camera obstruction at '+str(t[risk>=37][:12]))
+    q=Rotation.from_matrix(np.stack([side,up,f],axis=2)).as_quat()
+    poses=np.column_stack((centre+dolly,q,np.full(len(f),40.8),arm))
+    poses=np.round(np.vstack([poses,poses[0]]),7).tolist()
+    (OUT/'march-camera.json').write_text(json.dumps(poses,separators=(',',':')))
+
 if __name__=='__main__':
     tree,geometry=survey()
-    follow_duo()
     import sys
+    if '--march' in sys.argv:
+        follow_march()
+        sys.exit(0)
+    follow_duo()
     if '--duo' in sys.argv:sys.exit(0)
+    follow_march()
     cars,flying=arrivals()
     for i,(name,r,h) in enumerate([('ollama',3.958,1.114),('rabbitmq',4.345,.915),('elephpant',5.317,1.117)]):
         poses=shot(i,name,r,h)

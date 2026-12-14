@@ -94,11 +94,15 @@ def balloons():
 def duo():
     studio('studio/duo_print',file=MASTER['town'])
 
+def march():
+    studio('studio/march_print',file=MASTER['town'])
+
 def export():
     saddle()
     greeting()
     balloons()
     duo()
+    march()
     for path in MASTER.values():
         studio('studio/portable',file=path)
     node('pack','--trial')
@@ -112,7 +116,7 @@ def pictures():
     for kind in SCENES:
         node('cve-film',kind,'stills')
     node('gallery')
-    for flags in ((),('--balloons',),('--duo',)):
+    for flags in ((),('--balloons',),('--duo',),('--march',)):
         node('ride-studies',*flags)
 
 def films():
@@ -120,6 +124,7 @@ def films():
     node('film','drone')
     node('film','concert')
     node('film','duo')
+    node('film','march')
     for kind in SCENES:
         node('cve-film',kind,'film')
 
@@ -132,11 +137,13 @@ def verify():
     studio('verify_saddle',file='github-ollama-loop.blend')
     studio('verify_balloons',file='php-balloons.blend')
     studio('verify_duo',file='duolingo.blend')
-    for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
+    studio('verify_march',file='composer-frankenphp.blend')
+    for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','verify-march','march-check','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
                    'festival-check','concert-check','opening-check','contact-sound','propagation-check','sound-check','spatial-check','flight-check','orbit-check','riverbed-check'):
         node(script)
     node('ride-studies-check','--balloons')
     node('ride-studies-check','--duo')
+    node('ride-studies-check','--march')
 
     # Rehearse the actual saved reactions off their original marks. The
     # first scare catches the riders mid-stride, the second a full deck.
@@ -144,8 +151,8 @@ def verify():
     node('clearance',60,'incident=35.5','live','only=hoist|flukes|crane')
     # Check the grip and baton on the organ stage and during the return
     # to the saddle, with a different contact phase in each emergency.
-    node('clearance',120,'incident=42','live','only=festival gesture|festival baton')
-    node('clearance',120,'bugs=5.108','only=festival gesture|festival baton|festival hooves|festival orbit|festival rope')
+    node('clearance',120,'incident=42','live','only=festival gesture|festival baton|march boots|march arms')
+    node('clearance',120,'bugs=5.108','only=festival gesture|festival baton|festival hooves|festival orbit|festival rope|march|saddles|carrier')
     node('clearance',120,'bugs=5.108','lens','full')
 
 def test_viewer():
@@ -157,6 +164,7 @@ def contacts():
     for args in ((),('incident=42',),('kraken=3.26',)):
         node('clearance',60,*args)
     node('clearance',30,'airspace')
+    node('clearance',60,'ears','only=march')
 
 def viewer():
     node('pack','final')
@@ -175,10 +183,11 @@ def full():
 
 TASKS={
     'setup':setup,'viewer':viewer,'audio':audio,'models':sculpt,'sea':sea,
-    'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'export':export,'pictures':pictures,'films':films,
+    'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'march':march,'export':export,'pictures':pictures,'films':films,
     'verify':verify,'test-viewer':test_viewer,'contacts':contacts,'full':full,
     'relink':lambda:studio('studio/paths','relink'),
     'test-media':lambda:node('media-check'),
+    'march-archive':lambda:run(sys.executable,'source/archive.py','--march'),
     'duo-archive':lambda:run(sys.executable,'source/archive.py','--duo'),
     'balloon-archive':lambda:run(sys.executable,'source/archive.py','--balloons'),
     'pair-archive':lambda:run(sys.executable,'source/archive.py','--pair'),

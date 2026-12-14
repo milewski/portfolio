@@ -162,8 +162,8 @@ class Portable:
         print(path.name,len(g['nodes']),'nodes',len(self.channels),'channels',len(self.data),'bytes',flush=True)
 def export(s):
     edition=s['Edition'];take=s.get('Take',edition)
-    title={'town':'Lantern Post','duo':'Duolingo · Air mail','tailwind':'PHP · Tailwind','saddle':'GitHub and Ollama','greeting':'Seven strides','mite':'The Paper Mite','bugs':'Uncaught exceptions','kraken':'The Great Pull Request','cve':'CVE encounter'}[take]
-    path={'town':HOME/'lantern-post.glb','duo':HOME/'duolingo.glb','tailwind':HOME/'php-balloons.glb','saddle':HOME/'github-ollama.glb','greeting':HOME/'github-ollama-loop.glb','mite':HOME/'paper-mite.glb','bugs':HOME/'lantern-post-bugs.glb'}.get(take,CACHE/'studio'/(take+'.harbour.glb'))
+    title={'town':'Lantern Post','duo':'Duolingo · Air mail','march':'Composer and FrankenPHP','tailwind':'PHP · Tailwind','saddle':'GitHub and Ollama','greeting':'Seven strides','mite':'The Paper Mite','bugs':'Uncaught exceptions','kraken':'The Great Pull Request','cve':'CVE encounter'}[take]
+    path={'town':HOME/'lantern-post.glb','duo':HOME/'duolingo.glb','march':HOME/'composer-frankenphp.glb','tailwind':HOME/'php-balloons.glb','saddle':HOME/'github-ollama.glb','greeting':HOME/'github-ollama-loop.glb','mite':HOME/'paper-mite.glb','bugs':HOME/'lantern-post-bugs.glb'}.get(take,CACHE/'studio'/(take+'.harbour.glb'))
     pack=Portable(s,title)
     records={o['Part']:o for o in s.objects if 'Part' in o}
     keys={o.parent['Part']:o.data.shape_keys for o in s.objects if o.type=='MESH' and o.data.shape_keys and o.parent and 'Part' in o.parent}

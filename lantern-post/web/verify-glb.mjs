@@ -16,9 +16,23 @@ const mixer=new AnimationMixer(scene);
 mixer.clipAction(animations[0]).play();
 const named=new Map();
 scene.traverse(obj=>{if(obj.userData.name)named.set(obj.userData.name,obj)});
-for(const name of ['Moby Dock','ZSA Moonlander','FrankenPHP • dab','Traefik • line up','SQLite • dispatch ledger','Slonik • car badge']){
+for(const name of ['Moby Dock','ZSA Moonlander','FrankenPHP • parade','Traefik • line up','SQLite • dispatch ledger','Slonik • car badge']){
   assert(named.has(name),name+' was missing on import');
 }
+const frank=named.get('FrankenPHP • parade'),rider=named.get('Composer • travelling seat');
+assert.equal(rider.parent,frank);
+assert.equal(named.get('Composer • allegro').parent,rider);
+assert.equal(named.get('Gramophone • mouth').parent,named.get('Gramophone • horn'));
+const nose=named.get('FrankenPHP • trunk');
+assert.equal(nose.morphTargetInfluences.length,4);
+function checkMarch(t){
+  mixer.setTime(t);scene.updateMatrixWorld(true);
+  return {x:frank.getWorldPosition(new Vector3()),loud:nose.morphTargetInfluences[0],
+    separation:rider.getWorldPosition(new Vector3()).distanceTo(frank.getWorldPosition(new Vector3()))};
+}
+const breath=checkMarch(5.35),call=checkMarch(7.017),solo=checkMarch(31.5),bow=checkMarch(39);
+assert(call.x.distanceTo(breath.x)>2&&breath.loud<.1&&call.loud>.94);
+assert(solo.loud>.89&&solo.separation>2.3&&call.separation<1.5&&bow.separation<1.5);
 const owl=named.get('Duo • language courier'),wall=named.get('Post office • name stickers');
 assert(owl&&wall&&!named.has('Swift')&&!named.has('Swallow wing'));
 for(const letter of '拉斐尔')assert.equal(named.get('Sticker • '+letter).parent,wall);

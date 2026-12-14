@@ -54,6 +54,10 @@ def badges(k,kind,nodes,collections):
     for i,letter,mode,tag,hue,area,pos,basis in k.art:
         path=b.data.curves.new(letter,type='CURVE')
         path.dimensions='2D';path.fill_mode='BOTH';path.resolution_u=2
+        if letter.startswith('PHP 8 • '):
+            path.extrude={'casting':.01,'bevel':.004,'letters':.002,'figure':.002}[letter.split()[-1]]
+            path.bevel_depth=.0018 if letter.endswith('casting') else .0008
+            path.bevel_resolution=2
         if letter.startswith('Qwen • '):
             path.extrude={'casting':.026,'bevel':.008,'letters':.003}[letter.split()[-1]]
             path.bevel_depth=.0031 if letter.endswith('casting') else .0014

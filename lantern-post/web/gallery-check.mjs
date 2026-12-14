@@ -59,7 +59,7 @@ try{
       assert.equal(await active(),frame.title);
       assert.equal(await page.locator('#print').evaluate(img=>img.naturalWidth),1680);
       assert.equal(await page.locator('#save').getAttribute('href'),frame.id+'.png');
-      const film=frame.stop===29?'duo':i>=60&&i<67?'concert':i>=40&&i<50?'drone':'';
+      const film=frame.stop===8?'march':frame.stop===29?'duo':i>=60&&i<67?'concert':i>=40&&i<50?'drone':'';
       assert.equal(await page.locator('#film').getAttribute('href'),'../lantern-post'+(film?'-'+film:'')+'.mp4');
       if(url===addresses.at(-1))shots.push(await page.locator('#visit').evaluate(a=>a.href));
     }
@@ -76,7 +76,7 @@ try{
     console.log('Verified album at',new URL(url).protocol);
   }
   if(!offline){
-    for(const [n,duration,t] of [[1,48,29.1],[41,48,34.61],[61,20,10.817],[68,48,5.119]]){
+    for(const [n,duration,t] of [[1,48,29.1],[13,48,17.051],[41,48,34.61],[61,20,10.817],[68,48,5.119]]){
       await page.goto(addresses.at(-1)+'#'+album[n-1].id);
       await page.locator('#film').click();
       await page.waitForSelector('video');
@@ -120,7 +120,7 @@ try{
     console.log(f.id,'mean change',error.toFixed(2));
     assert(error<3.5,f.id+' mismatch');
     errors.push(error);
-    if(i===0||i===5){
+    if(i===0||i===5||i===12){
       await page.keyboard.press('Space');
       await page.waitForTimeout(324);
       assert.match(await page.locator('#play').getAttribute('aria-label'),/^Pause/);

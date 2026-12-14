@@ -27,14 +27,14 @@ with tempfile.TemporaryDirectory(dir=test,prefix='zip-proof-') as name:
     old=sha(q/'lantern-post.html')
     before={p.relative_to(q):sha(p) for p in (q/'studies'/'audio').rglob('*') if p.is_file()}
     takes=len(json.loads((q/'studies'/'audio'/'locations.json').read_text(encoding='utf8')))
-    assert takes==128 and len(before)==takes+3,len(before)
+    assert takes==144 and len(before)==takes+3,len(before)
     execute('uv','run','--no-project','--python','3.12','--with-requirements','source/requirements.txt','python','source/sound/record.py')
     assert all(sha(q/p)==s for p,s in before.items())
     print(f'Regenerated all {takes} individual WAVs plus master, index and embedded sound bank',flush=True)
     execute(sys.executable,'source/build.py','setup','viewer')
     assert sha(q/'lantern-post.html')==old==sha(root/'lantern-post.html')
     print('Byte-identical standalone from distributed Blender reels and sources',flush=True)
-    for book,count,options in (('rider-studies',320,[]),('balloon-studies',343,['--balloons']),('duo-studies',209,['--duo'])):
+    for book,count,options in (('rider-studies',320,[]),('balloon-studies',343,['--balloons']),('duo-studies',209,['--duo']),('march-studies',320,['--march'])):
         album=q/book
         names=json.loads((album/'files.json').read_text(encoding='utf8'))
         assert len(names)==len(set(names))==count

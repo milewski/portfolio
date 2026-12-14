@@ -247,7 +247,7 @@ def streamer():
               (x+.016*j,-.054,y+.013,.008,.008)],'6877ce',(0,1,0),n=8,finish=PERIWINKLE)
         ball((0,-.027,-.006),(.053,.042,.037),coat,PERIWINKLE,k=16)
 
-def elephant(conductor):
+def elephant():
     for side in (-1,1):
         for end in (-1,1):step(side,end)
     with joint('elePHPant • mount',(0,0,.75),anim=['jumbo','mount']):
@@ -259,8 +259,3 @@ def elephant(conductor):
             for s in (-1,1):
                 ear(s);expression(s,skin)
             nova()
-    with joint('Composer • travelling seat',(0,.245,1.272),anim=['jumbo','seat'],tag='Composer'):
-        with group(O,0,.924):
-            ball((0,0,-.016),(.244,.234,.065),'723336',CLOTH,k=21)
-            hoop((0,0,-.016),.225,.008,brass,METAL,turn=(90,0,0),k=26)
-            conductor()

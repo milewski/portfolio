@@ -31,7 +31,7 @@ try{
  };
  await open(0,5.108);
  await move(169,563,'T3 Code');await move(1204,465,'Snapmaker U1');await move(393,716,'Docker');
- await move(356,528,'Rust · Ferris  ·  Click to fly');await move(1088,470,'FrankenPHP');await move(277,557,'ZSA Moonlander');
+ await move(356,528,'Rust · Ferris  ·  Click to fly');await move(1088,470,'Raspberry Pi');await move(277,557,'ZSA Moonlander');
  await page.mouse.dblclick(277,557);await wait(1100);
  console.log('destination',await page.locator('#where').innerText());
  await shot('shortcut-keys');
@@ -45,7 +45,22 @@ try{
  await focus(753,318,'RabbitMQ',1181);
  await open(5,2.9);await move(1047,410,'PostgreSQL');
  await open(9,29.33);await move(401,318,'ZSA Moonlander');await move(1025,329,'ZSA Moonlander');
- await open(8,5.13);await move(707,361,'FrankenPHP');
+ await open(8,5.13);await move(707,361,'Composer');await move(719,428,'FrankenPHP');
+ // The conductor, mount and medallion have independent pick IDs. A tap on
+ // either performer should board the same travelling camera as shortcut 8.
+ await open(0,5.108);
+ await move(843,398,'FrankenPHP  ·  Click to follow');
+ await move(870,362,'Composer  ·  Click to follow');
+ await page.mouse.click(870,362);await wait(1154);
+ assert.equal(await page.locator('#where').textContent(),'FrankenPHP');
+ await move(719,428,'FrankenPHP');
+ await page.keyboard.press('Home');await wait(1157);
+ await page.mouse.click(843,398);await wait(1157);
+ assert.equal(await page.locator('#where').textContent(),'FrankenPHP');
+ await page.keyboard.press('Home');await wait(1157);
+ await page.keyboard.press('8');await wait(1157);
+ assert.equal(await page.locator('#where').textContent(),'FrankenPHP');
+ await move(719,428,'FrankenPHP');
  await open(0,5.108);await page.mouse.dblclick(299,415);await wait(1187);
  await move(721,428,'GitHub');
  assert.equal(await page.locator('#where').textContent(),'Lantern Post');
@@ -78,6 +93,11 @@ try{
  await move(599,156,'Laravel');await move(488,211,'Laravel Horizon');
  await move(699,209,'Filament');await move(474,323,'Laravel Telescope');await move(754,305,'Laravel Pulse');
  await move(650,521,'PHP');await move(539,658,'Laravel Nova');
+ await portrait(13);
+ assert.equal(await page.locator('#where').textContent(),'FrankenPHP');
+ await move(632,149,'Composer');await move(545,421,'FrankenPHP');await move(528,623,'PHP 8');
+ await portrait(18);await move(558,392,'FrankenPHP');
+ await portrait(76);await move(642,433,'Raspberry Pi');
  await portrait(63);await move(617,287,'Composer');
  await portrait(64);await move(785,324,'Filament');
  await page.keyboard.press('Space');await wait(1601);await page.keyboard.press('Space');
@@ -116,6 +136,15 @@ try{
  await open(24,29.076);await shot('wide-php');
  await page.setViewportSize({width:390,height:844});
  await open(24,29.076);await shot('narrow-php');
+ // Keep both performers pickable on the moving camera. Composer is on
+ // the bridge during the answer, so the correct hit moves to the left.
+ await open(8,16.947);await shot('narrow-parade');await move(195,422,'FrankenPHP');
+ await open(8,31.22);await shot('narrow-duet');await move(117,344,'Composer');await move(248,474,'FrankenPHP');
+ await page.setViewportSize({width:1280,height:720});
+ await open(8,16.947);await shot('laptop-parade');await move(640,173,'Composer');await move(640,360,'FrankenPHP');
+ await page.setViewportSize({width:5120,height:1440});
+ await open(8,16.947);await shot('wide-parade');await move(2560,346,'Composer');await move(2560,720,'FrankenPHP');
+ await open(8,31.22);await shot('wide-duet');await move(2150,507,'Composer');await move(2883,896,'FrankenPHP');
  console.log('Incorrect picks',checks.filter(([x,y,m,n])=>m!==n));
  assert.deepEqual(errors,[]);
  assert.deepEqual(checks.filter(([x,y,m,n])=>m!==n),[]);
