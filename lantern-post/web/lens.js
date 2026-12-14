@@ -102,7 +102,7 @@ export function navigation({renderer,cam,orbit,target,lensAngle,quiet,onWheel,on
   function tick(time){
     if(!slide||slide.end===slide.scale)return;
     const a=slide,dt=Math.min(.09,Math.max(.001,(time-(now||time-16))*.001));now=time;
-    const mix=quiet?1:1-Math.exp(-dt*21);
+    const mix=quiet.matches?1:1-Math.exp(-dt*21);
     a.scale+=(a.end-a.scale)*mix;
     if(Math.abs(a.end-a.scale)<.00022)a.scale=a.end;
     const r=a.z*a.scale;

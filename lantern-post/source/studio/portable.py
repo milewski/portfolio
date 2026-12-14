@@ -175,6 +175,9 @@ def export(s):
         parent=ids[obj.parent['Part']] if obj.parent else 0
         member=(edition,i) if i<count else extra[i-count].get('part')
         ids[i]=pack.actor(obj,member,i,parent,keys.get(i))
+    if take=='town':
+        from watch_export import assemble
+        assemble(pack,s,ids[s.objects['Signal station']['Part']])
     s.frame_set(1)
     for c in [s.camera]+[o for o in s.objects if o.type=='CAMERA' and o!=s.camera]:
         aspect=s.render.resolution_x/s.render.resolution_y if c==s.camera else (16/9 if c.animation_data else 1.5)

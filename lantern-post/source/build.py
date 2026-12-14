@@ -97,7 +97,17 @@ def duo():
 def march():
     studio('studio/march_print',file=MASTER['town'])
 
+def watch_export():
+    studio('studio/watch','export',file='signal-watch.blend')
+
+def watch_install():
+    watch_export()
+    studio('studio/watch','install',file=MASTER['town'])
+    studio('studio/portable',file=MASTER['town'])
+    studio('studio/paths','relink')
+
 def export():
+    watch_export()
     saddle()
     greeting()
     balloons()
@@ -138,6 +148,8 @@ def verify():
     studio('verify_balloons',file='php-balloons.blend')
     studio('verify_duo',file='duolingo.blend')
     studio('verify_march',file='composer-frankenphp.blend')
+    studio('verify_watch',file='signal-watch.blend')
+    node('watch-fit')
     for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','verify-march','march-check','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
                    'festival-check','concert-check','opening-check','contact-sound','propagation-check','sound-check','spatial-check','flight-check','orbit-check','riverbed-check'):
         node(script)
@@ -156,7 +168,7 @@ def verify():
     node('clearance',120,'bugs=5.108','lens','full')
 
 def test_viewer():
-    for script in ('check','wide','character-check','playback','incident-check','incident-transport'):
+    for script in ('check','wide','watch-check','character-check','playback','incident-check','incident-transport'):
         node(script)
     node('incident-auto','--ambience')
 
@@ -185,6 +197,7 @@ TASKS={
     'setup':setup,'viewer':viewer,'audio':audio,'models':sculpt,'sea':sea,
     'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'march':march,'export':export,'pictures':pictures,'films':films,
     'verify':verify,'test-viewer':test_viewer,'contacts':contacts,'full':full,
+    'watch':lambda:studio('studio/watch'),'watch-export':watch_export,'watch-install':watch_install,
     'relink':lambda:studio('studio/paths','relink'),
     'test-media':lambda:node('media-check'),
     'march-archive':lambda:run(sys.executable,'source/archive.py','--march'),

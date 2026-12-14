@@ -264,6 +264,27 @@ In the CVE and Kraken files, switch between the two scenes in Blender’s scene 
 - [Listener and emitters](web/ear.js) locate sources in Blender space. [Contacts](web/contacts.js) detect feet, beaks, oars, fish and wheel movement on the evaluated animation. [Cues](web/locations.js) control timing, level and range. [Spatial playback](web/spatial.js), [mixing](web/dub.js) and [sound settings](web/sound-panel.js) control the live mix.
 - [Stamp sound](web/stamp-sound.mjs) records the four 48-second camera mixes, the 20-second concert and the longer stereo canal loop. To print just the canal recording from the saved assets, run `node web/stamp-sound.mjs ambience`.
 
+<details>
+<summary>Editing the small desk props</summary>
+
+[The keeper’s watch](signal-watch.blend) has its own [animated GLB](signal-watch.glb). The closed cover shows the lighthouse. The letter carries a stamp of the red bridge. The hinges, spring and running hand have separate actions in [Blender](source/studio/watch.py). They stay muted in the full village so the 48-second film keeps the case closed.
+
+Edit the standalone Blender file to change the watch. The case stores its position relative to the station. Frame 1 is closed, frame 96 is fully open and frame 396 starts the closing swing. The [exporter](source/studio/watch_export.py) groups the geometry by moving part and packs the print. The [viewer](web/watch.js) plays those same keys on demand.
+
+Save a copy before running `watch`, which rebuilds the model from the script. It reuses the square PNG packed in the standalone file. To substitute a different print while rebuilding, pass `-- --image square.png` to the Blender script as shown in its opening comment. The print is recoverable from the Blender files, GLBs and standalone HTML. Use artwork intended for distribution.
+
+After editing the standalone file, refresh the installed copy, the interchange files and the viewer.
+
+```sh
+uv run --no-project --python 3.12 python source/build.py watch-install viewer
+node web/watch-fit.mjs
+node web/watch-check.mjs
+```
+
+The first test checks moving clearances and the view to the inside of the cover. The second opens the case by pointer, touch and keyboard and compares the screen image with the packed print. Pass `--local` to test port 4788. The menu and portrait gallery keep the discovery out of sight.
+
+</details>
+
 ### Audition individual sounds
 
 The [effects folder](studies/audio/effects/) contains a separate 48 kHz mono WAV for each sound. These are dry sources. The live mixer adds distance, direction and reflections.
@@ -315,7 +336,7 @@ uv run --no-project --python 3.12 --with-requirements source/requirements.txt py
 uv run --no-project --python 3.12 python source/build.py actions export viewer
 ```
 
-Every packed sound and print points back to its copy under `studies/`. The [path check](source/studio/paths.py) runs after export. Use the `relink` target after rebuilding an individual master to update these paths. It checks the packed bytes against the originals, writes a temporary copy and reopens it before replacing the generated file. The [metadata pass](source/studio/blend_metadata.py) removes local folder names from the published Blender files. It checks the binary layout against the Blender 5.2 format before making a change.
+Packed scores and stage prints point to their copies under `studies/`. The desk miniature is embedded in its own Blender file and checked against the image buffer in its GLB. The [path check](source/studio/paths.py) runs after export. Use the `relink` target after rebuilding an individual master to update these paths. It checks the packed bytes against the originals, writes a temporary copy and reopens it before replacing the generated file. The [metadata pass](source/studio/blend_metadata.py) removes local folder names from the published Blender files. It checks the binary layout against the Blender 5.2 format before making a change.
 
 The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all eight films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
 

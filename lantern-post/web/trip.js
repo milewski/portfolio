@@ -28,8 +28,8 @@ export function whaleCamera(time){
           12.378+.638*turn+24.88*bank+1.345*wide];
 }
 
-export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
-  const canvas=renderer.domElement,quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
+  const canvas=renderer.domElement,quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const tip=$('tip'),routes=$('routes');
   const stops=[
     ['Lantern Post','wing'],['Post office','postIcon',-9.374,-3.757,2.372,8.795,-13.4,28.49],
@@ -171,6 +171,11 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     framing.desk=selected===18||isFollowShot(selected);
     framing.parade=selected===march;
     $('where').textContent=stops[selected][0];
+    if(selected===7){
+      canvas.setAttribute('aria-description',keepsake.opened?
+        'A pocket watch holds a portrait of Milewski. Enter closes it. Escape returns to Beacon hill.':
+        'Press Enter to inspect the pocket watch on the desk.');
+    }else canvas.removeAttribute('aria-description');
     $('scene').querySelector('use').setAttribute('href','#'+stops[selected][1]);
   }
   function makePose(x,y,z,d,yaw,tilt){
@@ -207,13 +212,39 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     trip={portrait:framing.blend,aim,eye,r:v.length(),a:Math.atan2(v.x,-v.y),b:Math.atan2(v.z,Math.hypot(v.x,v.y)),to,start:performance.now()};
     mark();clearPick();routeList(false);
   }
+  // Only a visible hit on the desk or the keyboard on Beacon hill
+  // opens the case. It has no stop in the ordinary tour.
+  let examining=false,watchSize=null,lastToggle=-Infinity;
+  function watchView(){
+    watchSize={width:innerWidth,height:innerHeight};
+    return keepsake.view(keepsake.opened,cam.aspect);
+  }
+  function inspectWatch(){
+    const now=performance.now();
+    if(!orbit.enabled||keepsake.moving||now-lastToggle<370)return;
+    lastInput=lastToggle=now;
+    tracked=null;follow=false;selected=7;examining=true;
+    keepsake.set(!keepsake.opened);
+    locationLabel();
+    startTrip(watchView());
+  }
   function travel(i){
+    examining=false;watchSize=null;
+    keepsake.set(false,true);
     tracked=null;selected=(i+stops.length)%stops.length;follow=selected===4||selected===6||isFollowShot(selected);
     if(selected===6)clock.dispatch=-clock.t;
     locationLabel();startTrip();
   }
   function updateCamera(now){
     keycaps.tick(now);
+    // Retain the composed shot through a phone rotation, only until
+    // the visitor takes over with the orbit controls.
+    if(watchSize&&(watchSize.width!==innerWidth||watchSize.height!==innerHeight)){
+      const pose=watchView();
+      if(trip)trip.to=pose;
+      else{cam.position.copy(pose.eye);orbit.target.copy(pose.aim);mark()}
+      clearPick();
+    }
     // Ease out of the moving portrait to the full recorded walk. Manual
     // orbit and zoom release the camera immediately, just as in the village.
     if(!clock.paused&&framing.blend&&isFollowShot(tracked?.stop)&&!trip&&!follow){
@@ -222,7 +253,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     shiftView();
     if(trip){
       const dest=trip.to||destination();
-      const t=quiet?1:cut((now-trip.start)/989),s=ease(t),v=dest.eye.clone().sub(dest.aim);
+      const t=quiet.matches?1:cut((now-trip.start)/989),s=ease(t),v=dest.eye.clone().sub(dest.aim);
       framing.blend=trip.portrait*(1-s);
       const da=Math.atan2(v.x,-v.y)-trip.a;
       const a=trip.a+Math.atan2(Math.sin(da),Math.cos(da))*s;
@@ -236,7 +267,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
       const {aim,eye}=destination();cam.position.copy(eye);orbit.target.copy(aim);
     }
     if(night){
-      const v=quiet?1:cut((now-night.start)/1276);
+      const v=quiet.matches?1:cut((now-night.start)/1276);
       u.dusk.value=mix(night.from,night.to,ease(v));
       dev.syncDusk(u.dusk.value);mark();
       if(v===1)night=null;
@@ -266,12 +297,21 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
   };
   addEventListener('keydown',e=>{
     if(clock.flight?.active||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
-    if(e.key==='Escape'&&!routes.hidden){routeList(false);$('scene').focus()}
+    if(e.key==='Escape'&&!routes.hidden){routeList(false);$('scene').focus();return}
     if(e.code==='Space'&&!e.target.closest('input,#routes button,#startEvent button')){e.preventDefault();$('play').click()}
     if(e.key.toLowerCase()==='l')$('clock').click();
     if(e.target.closest('input'))return;
+    if(e.key==='Enter'&&selected===7&&!e.target.closest('button,select,textarea,[contenteditable]')&&!dev.open&&routes.hidden&&orbit.enabled){
+      e.preventDefault();inspectWatch();return;
+    }
+    if(e.key==='Escape'&&examining&&!dev.open&&routes.hidden&&orbit.enabled){
+      travel(7);return;
+    }
     if(e.key==='Home'||e.key.toLowerCase()==='h')travel(0);
-    if(/^[0-9]$/.test(e.key))travel(+e.key);
+    if(/^[0-9]$/.test(e.key)){
+      travel(+e.key);
+      if(selected===7)canvas.focus({preventScroll:true});
+    }
     if(e.key.toLowerCase()==='m')travel(6);
     if(e.key.toLowerCase()==='w')travel(cargo);
     if(e.key.toLowerCase()==='y')travel(duo);
@@ -292,7 +332,11 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     if(u.selected.value){u.selected.value=0;mark()}
   }
   function position(){
-    if(!tip.hidden&&mouse)tip.style.transform='translate('+Math.max(7,Math.min(innerWidth-tipWidth-7,mouse.x+13))+'px,'+(mouse.y<58?mouse.y+19:mouse.y-46)+'px)';
+    if(tip.hidden||!mouse)return;
+    const pin=examining&&u.selected.value===keepsake.id;
+    const x=pin?(innerWidth-tipWidth)*.5:mouse.x+13;
+    const y=pin?Math.min(14,innerHeight*.024):mouse.y<58?mouse.y+19:mouse.y-46;
+    tip.style.transform='translate('+Math.max(7,Math.min(innerWidth-tipWidth-7,x))+'px,'+y+'px)';
   }
   function point(x,y){if(!orbit.enabled)return;mouse={x,y};dirty=true;position()}
   function pick(now){
@@ -308,13 +352,18 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
       u.selected.value=id;mark();tip.hidden=!id;canvas.classList.toggle('aim',id!==0);
       if(id){
         const tech=names[id],ready=tech==='Drone'||tech==='ESP32'||tech==='Ferris';
-        tip.textContent=(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':followTarget.has(tech)&&selected!==followTarget.get(tech)?'  ·  Click to follow':'');
+        tip.textContent=id===keepsake.id?keepsake.label:(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':followTarget.has(tech)&&selected!==followTarget.get(tech)?'  ·  Click to follow':'');
         tipWidth=tip.offsetWidth;position();
       }
     }).catch(clearPick).finally(()=>{inFlight=false});
     dev.picked(performance.now()-start);
   }
-  canvas.addEventListener('pointermove',e=>{if(!down&&e.pointerType!=='touch')point(e.clientX,e.clientY)});
+  canvas.addEventListener('pointermove',e=>{
+    if(down&&watchSize&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>=6){
+      watchSize=null;trip=null;
+    }
+    if(!down&&e.pointerType!=='touch')point(e.clientX,e.clientY);
+  });
   canvas.addEventListener('pointerdown',e=>{if(!orbit.enabled)return;down=[e.clientX,e.clientY];clearPick()});
   canvas.addEventListener('pointerup',e=>{
     if(down&&Math.hypot(down[0]-e.clientX,down[1]-e.clientY)<6){
@@ -324,6 +373,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
         nav.anchor(e.clientX,e.clientY).then(hit=>{
           if(!hit.seen||!orbit.enabled||!clock.flight)return;
           const name=names[hit.tech];
+          if(hit.tech===keepsake.id||(!hit.tech&&e.pointerType==='touch'&&keepsake.near(hit.point))){inspectWatch();return}
           if(followTarget.has(name)){travel(followTarget.get(name));return}
           if(name==='Ferris'||name==='Drone'||name==='ESP32')clock.flight.launch();
         }).catch(clearPick);
@@ -333,11 +383,18 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
   });
   canvas.addEventListener('pointercancel',()=>{down=null;clearPick()});
   canvas.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')clearPick()});
-  orbit.addEventListener('start',()=>{tracked=null;trip=null;follow=false;clearPick()});
+  orbit.addEventListener('start',()=>{
+    tracked=null;follow=false;clearPick();
+    // OrbitControls starts on pointer-down, even on a second short tap.
+    // Wait for movement before abandoning the approach to the desk.
+    if(!watchSize)trip=null;
+  });
   const nav=navigation({renderer,cam,orbit,target,lensAngle,quiet,mark,
-    onWheel(){trip=null;follow=false;clearPick()},
+    onWheel(){trip=null;watchSize=null;follow=false;clearPick()},
     onAnchor:startTracking,
     onPoint(pose,hit){
+      if(hit.tech===keepsake.id||keepsake.moving)return;
+      watchSize=null;
       const name=names[hit.tech];
       if(salvage.has(name)){
         tracked=null;follow=false;selected=cargo;locationLabel();
@@ -350,7 +407,12 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
       follow=false;startTrip(pose);startTracking(hit);
     }
   });
-  const viewId=new URLSearchParams(location.search).get('view');
+  const params=new URLSearchParams(location.search);
+  const viewId=params.get('view');
+  if(params.has('keepsake')&&viewId===null&&!params.has('photo')){
+    selected=7;examining=true;locationLabel();
+    startTrip(watchView());trip.start-=1030;updateCamera(performance.now());
+  }
   if(viewId!==null&&/^\d{1,2}$/.test(viewId)&&Number(viewId)<stops.length){
     travel(Number(viewId));trip.start-=1030;updateCamera(performance.now());
   }
@@ -364,7 +426,7 @@ export function guide({renderer,cam,world,dolly,orbit,target,u,paint,names,home,
     if(!locked&&document.activeElement.closest('#startEvent,#skip,#timeline'))canvas.focus({preventScroll:true});
   }
   function canStart(){
-    return !trip&&!down&&!night&&routes.hidden&&!dev.open&&performance.now()-lastInput>1630;
+    return !trip&&!keepsake.moving&&!down&&!night&&routes.hidden&&!dev.open&&performance.now()-lastInput>1630;
   }
   return {dev,pick,verts,updateCamera,attachPortrait,setPlay,canStart,hold,travel};
 }

@@ -53,14 +53,18 @@ try{
     assert.equal(await page.locator('#where').innerText(),'Lost cargo');
     await test('lost cargo');
     await page.keyboard.press('d');
-    for(const [query,title] of [['?view=22&t=1.35','GitHub & Ollama'],['?view=24&t=26.7','PHP balloon concert'],['?view=29&t=3.3','Duolingo'],['?view=8&t=5.64','FrankenPHP']]){
+    for(const [query,title,label] of [
+      ['?view=22&t=1.35','GitHub & Ollama'],['?view=24&t=26.7','PHP balloon concert'],
+      ['?view=29&t=3.3','Duolingo'],['?view=8&t=5.64','FrankenPHP'],
+      ['?view=7&t=2.6','Beacon hill'],['?keepsake=open','Beacon hill','Beacon hill · close-up']
+    ]){
       await page.goto((process.env.LOCAL_URL??new URL('../lantern-post.html',import.meta.url).href)+query);
       await page.waitForSelector('html[data-ready=true]');
       await page.keyboard.press('d');
       await page.waitForFunction(()=>window.soundStatus()?.ready&&window.soundStatus().active);
       await page.waitForTimeout(611);
       assert.equal(await page.locator('#where').innerText(),title);
-      await test(title);
+      await test(label??title);
       await page.keyboard.press('d');
     }
   }

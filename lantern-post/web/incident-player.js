@@ -146,6 +146,7 @@ export function player({ui,clock,speed,mark,resetDelta,world}){
     return cve();
   }
   clock.onChange=onChange;clock.type=score.type;
+  clock.latch=cue=>{if(!clock.paused&&!active())score.latch(cue)};
   $('enable').onclick=()=>startWith(true);
   $('silent').onclick=()=>startWith(false);
   for(const [id,s] of Object.entries(stories))$(s.button).onclick=()=>begin(0,false,id);

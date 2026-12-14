@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from verify_saddle import check as verify_ride
+from verify_watch import check as verify_timepiece
 
 s=b.context.scene
 assert b.app.background and s.name=='Lantern Post'
@@ -13,6 +14,7 @@ assert s.render.fps==60 and s.frame_end==2880 and s.frame_start==1
 assert (s.render.resolution_x,s.render.resolution_y)==(2164,727)
 assert s.camera.name=='Quay postcard'
 verify_ride(s)
+verify_timepiece(s, installed=True)
 obs=b.data.objects
 for camera in ['Lost cargo','Moby and Traefik','The Moonlander','The Raspberry Pi gramophone','The red bridge',
                'Walk with Ollama','Walk with RabbitMQ','Walk with elePHPant','Fly with Duo','Composer and FrankenPHP','First flight','Six boxes before dark','A little lift','Ferris at work','Hardware test bench']:

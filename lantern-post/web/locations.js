@@ -16,7 +16,23 @@ export function locations({sources:src,head,listen},bus){
   const marks=new Map(),tracks=new Map();
   const sync=contacts(src,one,head.measure);
   const wing=src.sky.obj.getObjectByName('Duo • wing 1');
-  let trigger=false,now=0;
+  let trigger=false,now=0,latch='';
+  function watch(){
+    // The mechanical cues are on the work bus. Fire them after listen()
+    // updates the microphone for the moving close-up.
+    switch(latch){
+      case 'lift':one('shackle','watch',.217,1.57,2.64);break;
+      case 'wind':one('escapement','watch',.141,1.53,2.32);break;
+      case 'chime':
+        one('handbell','watch',.118,1.262,2.76);
+        one('glass','watch',.069,1.413,2.38);
+        break;
+      case 'shut':
+        one('key3','watch',.193,.774,2.65);
+        one('shackle','watch',.162,1.072,2.51);
+    }
+    latch='';
+  }
   function bed(id,obj,gain,pace=1,radius=7.1,key='work',offset=0,name=id){
     const s=src[obj];
     bus.loop(id,key,levelAt(s,gain,radius),s.pan+offset,pace,s.cut,name,obj);
@@ -278,6 +294,7 @@ export function locations({sources:src,head,listen},bus){
     now=seconds;trigger=!discontinuity;
     listen(camera,range,dt,discontinuity);
     bus.listen?.(head,src);
+    if(latch)watch();
     wildlife(now,dusk);
     const prevDay=marks.get('day');
     const continuing=trigger&&prevDay!=null&&abs(day-prevDay)<.41;
@@ -302,5 +319,8 @@ export function locations({sources:src,head,listen},bus){
     }
     bus.close();prev=seconds;stamp=context;
   }
-  return {update,pause(){prev=-1;stamp='';bus.quiet()}};
+  return {update,
+    latch(cue){if(src.watch)latch=cue},
+    pause(){prev=-1;stamp='';latch='';bus.quiet()}
+  };
 }

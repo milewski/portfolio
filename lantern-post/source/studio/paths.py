@@ -58,10 +58,16 @@ def inspect(dest,edit=False):
             stored=data.filepath.replace('\\','/')
             name=stored.rsplit('/',1)[-1]
             parent=STUDIES/'studio' if isinstance(data,b.types.Image) else STUDIES
-            if not name.endswith(('-score.wav','-print.png')):raise ValueError(name)
-            expected=parent/name
-            if data.packed_file.data!=expected.read_bytes():raise ValueError(f'Stale media {name} in {dest.name}')
-            target=portable(expected,dest)
+            if name=='miniature.png' and dest.name in ('signal-watch.blend','lantern-post.blend'):
+                # The portrait is embedded. Do not require (or publish) a loose photo.
+                if data.packed_file.data not in (HOME/'signal-watch.glb').read_bytes():
+                    raise ValueError(f'Stale miniature in {dest.name}')
+                target='//miniature.png'
+            else:
+                if not name.endswith(('-score.wav','-print.png')):raise ValueError(name)
+                expected=parent/name
+                if data.packed_file.data!=expected.read_bytes():raise ValueError(f'Stale media {name} in {dest.name}')
+                target=portable(expected,dest)
             if stored!=target and not edit:raise ValueError(f'Non-portable path to {data.name} in {dest.name}')
             media[name]=target
             references+=1

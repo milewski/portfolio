@@ -9,6 +9,7 @@ import {terminal} from './editor.js';
 import {atmosphere} from './air.js';
 import {angleFor,VillageOrbit} from './lens.js';
 import {guide} from './trip.js';
+import {readWatch,watch} from './watch.js';
 import {flight,cinema} from './flight.js';
 import {player} from './incident-player.js';
 import {theatre} from './incident.js';
@@ -41,7 +42,9 @@ async function start(){
   const {paint,river,u,submerged}=pigments();
   const typeCode=terminal(u);
   seedFreight(num('seed',has('frame')||has('portrait')?0:crypto.getRandomValues(new Uint32Array(1))[0]||1));
-  const [town,motions,rush,swarm]=await Promise.all([loadWorld(paint),motionLibrary(),loadWorld(paint,'towpath'),loadWorld(paint,'bugs')]);
+  const [town,motions,rush,swarm,timepiece]=await Promise.all([
+    loadWorld(paint),motionLibrary(),loadWorld(paint,'towpath'),loadWorld(paint,'bugs'),readWatch()
+  ]);
   const {world,rigs,names,objects}=town;
   const desk=performanceDesk(town,motions,{rush,swarm},paint,u);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,innerWidth/innerHeight,u.nearZ.value,u.farZ.value);
@@ -143,7 +146,8 @@ async function start(){
   view(num);resize();addEventListener('resize',resize);
   const clock={t:num('t',has('kraken')?3.26:has('frame')?5.108:0),dispatch:.18,phase:0,paused:has('frame')||has('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches};
   let last=performance.now(),frame=0;
-  const ui=has('frame')?null:guide({renderer,cam,world,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
+  const keepsake=watch(timepiece,{world,names,u,paint,params,clock,mark:()=>changed=true});
+  const ui=has('frame')?null:guide({renderer,cam,world,keepsake,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
   orbit.addEventListener('change',()=>{changed=true});
   const show=ui&&player({clock,world,ui,speed:u.speed,mark:()=>changed=true,resetDelta:()=>last=performance.now()});
   if(show){eventTime=show.time;bugTime=show.bugs??-1;inkTime=show.ink??-1;window.incidentStatus=show.inspect}
@@ -189,6 +193,7 @@ async function start(){
     groundContact();
     if(pilot?.active)({eye,range}=pilot.direct(stepDelta));
     else if(!ui&&has('build')&&!act&&bugTime<0&&!squall)({eye,range}=tour.tour((sceneTime+phase)%48));
+    keepsake.sync();
     typeCode(whale,bugTime);
     react(eventTime);
     u.rush.value=story?.bridge??0;
@@ -248,6 +253,7 @@ async function start(){
     const dt=Math.max(0,Math.min(.1,(now-last)*.001));last=now;
     eventTime=show.tick(dt);bugTime=show.bugs??-1;inkTime=show.ink??-1;
     stepDelta=dt;pilot.tick(dt);
+    keepsake.tick(dt,!show.locked&&!pilot.active);
     if(!pilot.active)ui.updateCamera(now);
     if((!clock.paused&&!show.invited)||changed||ui.dev.open){
       const began=performance.now();ui.dev.start();

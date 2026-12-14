@@ -124,6 +124,9 @@ export function soundtrack(world){
       field.update(ctx.currentTime,eye,range,dusk,day,boat,letter,express,incident,pilot);
     },
     silence(){field?.pause()},
+    latch(cue){
+      if(!disabled()&&!document.hidden&&!options.solo)field?.latch(cue);
+    },
     type(big){
       if(disabled()||document.hidden||options.solo)return;
       if(endpoint.dataset.field==='ready'){bus.key(big);return}

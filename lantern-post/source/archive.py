@@ -15,7 +15,7 @@ CACHE=BASE/'studies'
 MANIFEST=BASE/'SHA256SUMS'
 MODELS=('town','mite','swarm','rush')
 TAKES=('cve','bugs','kraken')
-BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp',*('lantern-post-'+n for n in TAKES))
+BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch',*('lantern-post-'+n for n in TAKES))
 MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march',*('lantern-post-'+n for n in TAKES))
 # Ship the complete code directories, including the early motion studies.
 # Keep local dependencies, backups and personal reference material out.

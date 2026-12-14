@@ -66,6 +66,9 @@ export function ear(world){
     llamaHead:'Ollama • head',phpHead:'elePHPant • trunk',organ:'Festival • orchestra box',
     rigging:'Balloon • keeper',tassel:'PHP • grip',balloon:'Balloon • Laravel',nova:'Nova • held sphere',winch:'Winch',clamp:'Clamp',tool:'Ferris • soldering pincer'
   }))mark(name,named(ref));
+  // The offline ambience print has no interactive props.
+  const anchor=byName.get('Watch • acoustic anchor')?.[0];
+  if(anchor)mark('watch',anchor,V(0,0,.064));
   for(const [name,xyz] of Object.entries({
     printer:[10.9,-3.6,2.3],falls:[.91,9.13,3.02],spray:[.81,8.21,.42],reed:[-3.3,-11,.4],brook:[-.18,2.15,.07],
     trees:[-14,4,7],pines:[14,4,6],dock:[-6.8,-5.72,2.3],belt:[-10.14,-5.49,1.47],

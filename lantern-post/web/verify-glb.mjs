@@ -1,6 +1,7 @@
 // Check both the structure and an actual three.js import of the interchange file.
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {AnimationMixer,Vector3} from 'three';
+import {AnimationMixer,Vector3,DataTexture,SRGBColorSpace} from 'three';
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {validateBytes} from 'gltf-validator';
@@ -8,7 +9,27 @@ import {validateBytes} from 'gltf-validator';
 const bytes=fs.readFileSync(new URL('../lantern-post.glb',import.meta.url));
 const {issues}=await validateBytes(new Uint8Array(bytes),{maxIssues:2000});
 assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues.messages.slice(0,5)));
-const asset=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
+// Node has no browser image decoder. Decode the in-buffer print on stdin
+// and give three the same RGBA channels that the browser receives.
+const loader=new GLTFLoader();
+loader.register(parser=>({
+  name:'PackedMiniature',
+  async loadTexture(index){
+    const {textures,images}=parser.json;
+    const image=images[textures[index].source];
+    assert.equal(image.mimeType,'image/png');
+    assert.equal(image.uri,undefined);
+    const png=Buffer.from(await parser.getDependency('bufferView',image.bufferView));
+    const w=png.readUInt32BE(16),h=png.readUInt32BE(20);
+    assert(w===h&&w>=128);
+    assert(fs.readFileSync(new URL('../signal-watch.glb',import.meta.url)).includes(png));
+    const pixels=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-pix_fmt','rgba','-f','rawvideo','pipe:1'],
+      {input:png,maxBuffer:w*h*4+1024,windowsHide:true});
+    assert.equal(pixels.length,w*h*4);
+    return new DataTexture(new Uint8Array(pixels.buffer,pixels.byteOffset,pixels.byteLength),w,h);
+  }
+}));
+const asset=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
 const {scene,animations}=asset;
 assert.equal(animations.length,1);
 assert.equal(animations[0].duration,48);
@@ -19,6 +40,13 @@ scene.traverse(obj=>{if(obj.userData.name)named.set(obj.userData.name,obj)});
 for(const name of ['Moby Dock','ZSA Moonlander','FrankenPHP • parade','Traefik • line up','SQLite • dispatch ledger','Slonik • car badge']){
   assert(named.has(name),name+' was missing on import');
 }
+const watch=named.get('Watch • Case'),cover=named.get('Watch • Lid');
+assert.equal(watch.parent,named.get('Signal station'));
+assert.equal(cover.parent,watch);
+const photo=cover.children.find(m=>m.material?.map);
+assert.equal(photo.material.map.colorSpace,SRGBColorSpace);
+assert.equal(photo.geometry.attributes.uv.count,photo.geometry.attributes.position.count);
+assert(!animations[0].tracks.some(track=>track.name.includes('Watch')),'The main take opens the lid');
 const frank=named.get('FrankenPHP • parade'),rider=named.get('Composer • travelling seat');
 assert.equal(rider.parent,frank);
 assert.equal(named.get('Composer • allegro').parent,rider);

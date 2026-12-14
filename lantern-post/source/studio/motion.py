@@ -213,6 +213,8 @@ def establish():
         if 'final' in sys.argv:
             from cards import insert
             insert(s,'town')
+            from watch import bind as install_watch
+            install_watch(s)
         stem='lantern-post'
     else:
         bind(CACHE/'mite','Tear through',s,pivots,keys)

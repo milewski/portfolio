@@ -29,6 +29,7 @@ export function pigments(){
     time:{value:0},mirror:{value:1},selected:{value:0},dusk:{value:.17},
     courierInverse:{value:new T.Matrix4()},roving:{value:new T.Vector4()},
     marchInverse:{value:new T.Matrix4()},procession:{value:new T.Vector4()},paradeInk:{value:new T.Vector2(-1,-1)},
+    watchBase:{value:new T.Vector4()},
     soles:{value:Array.from({length:8},()=>new T.Vector3())},
     sunDir:{value:new T.Vector3()},lightView:{value:new T.Matrix4()},sunMap:{value:null},
     shadowStep:{value:1/2048},reflection:{value:null},bedMap:{value:null},echo:{value:new T.Vector4()},rings:{value:Array.from({length:4},()=>new T.Vector4())},phosphor:{value:new T.Vector3()},size:{value:new T.Vector2()},
@@ -93,7 +94,7 @@ export function pigments(){
     uniform float time,mirror,dusk,sunlight,fill,windowLight,fog,shadowStep,wire,swarm,outbreak;
     uniform vec3 sunDir,direction;
     uniform mat4 courierInverse,marchInverse;
-    uniform vec4 roving,procession;
+    uniform vec4 roving,procession,watchBase;
     uniform vec2 paradeInk;
     uniform vec3 soles[8];
     uniform float focus;
@@ -162,6 +163,15 @@ export function pigments(){
         float station=exp(-.185*dot(bank,bank));
         float beacon=exp(-.132*pow(abs(pos.x+3.06),2.)-.597*pow(abs(pos.y+22.),2.)-.617*pow(abs(pos.z-4.93),2.));
         c+=windowLight*(station*.483+beacon*.761)*vec3(.926,.486,.163)*(.267+base);
+        // The signal desk sits almost edge-on to the outdoor shadow map.
+        // Keep the small case grounded under the light of the beacon too.
+        vec3 delta=pos-watchBase.xyz;
+        if(abs(delta.z)<.021&&watchBase.w>0.){
+          float r=length(delta.xy)/watchBase.w;
+          float penumbra=1.-smoothstep(.84,1.44,r);
+          float rim=1.-smoothstep(.958,1.095,r);
+          c*=1.-penumbra*.331-rim*.263;
+        }
       }
       c+=vec3(.032,.021,.014)*broad*(1.-dusk);
       float gl=windowLight*lamp*(.306+.69*dusk);
