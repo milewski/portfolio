@@ -79,7 +79,12 @@ const exposures=[
   ["75-curtain-call",36.372,3.743,2.686,3.824,5.167,-12.057,13.947,.291,8,"Curtain call","Concert organ","Composer leaps from the organ bench back into the saddle."],
   ["76-raspberry-pi",27.64,8.115,-3.332,3.057,4.143,-8,13,.213,30,"Raspberry Pi","Fish market","A gramophone plays the concert under the awning. A Raspberry Pi drives the turntable."],
   ["77-the-brass-parade",40.403,-2.0714,1.9383,3.608,4.7,-46,12,0.655,8,"The Brass Parade","Red bridge","FrankenPHP and Composer set off across the lamplit canal after the concert."],
-  ["78-reprise",31.12,3.5,2.61,3.12,5.43,-41,23,0.193,8,"Reprise","East bank","A trumpet call from the bridge answers Composer’s organ."]
+  ["78-reprise",31.12,3.5,2.61,3.12,5.43,-41,23,0.193,8,"Reprise","East bank","A trumpet call from the bridge answers Composer’s organ."],
+  ["79-digital-haven",22.955,16.45,-7.979,1.914,8.015,-87.862,5.882,.449,32,"Digital Haven","East lock","A copper arch opens onto a second harbor where neon gardens frame the exchange and an apricot sun."],
+  ["80-glass-stream",21.19,16.45,-7.979,1.778,2.572,-89,5.1,.355,32,"Glass stream","Lantern gardens","Two enamel koi cross above a reflection of the exchange. Their fins light the water in cyan and amber."],
+  ["81-night-ferry",38.051,16.45,-7.979,1.879,8.687,-87.726,5.681,.624,32,"Night Ferry","East lock","Traefik guides Moby through the bright arch while the code crates are still aboard."],
+  ["82-six-receipts",39.754,16.45,-7.979,1.873,2.945,-90.391,4.117,.608,32,"Six receipts","The exchange","Six language crates leave the deck in pairs. Their tail lights trace the route to the revolving cube."],
+  ["83-return-gate",42.315,-16.984,-7.979,1.791,8.606,87.563,6.614,.523,33,"Return gate","West lock","Moby swims home through the west portal with an empty deck and a wide grin."]
 ];
 export const album=exposures.map(([id,t,x,y,z,distance,yaw,tilt,dusk,stop,title,place,alt],i)=>{
   if(!id.startsWith(String(i+1).padStart(2,'0')+'-'))throw Error('Missing photograph '+(i+1));

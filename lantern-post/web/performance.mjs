@@ -56,7 +56,9 @@ try{
     for(const [query,title,label] of [
       ['?view=22&t=1.35','GitHub & Ollama'],['?view=24&t=26.7','PHP balloon concert'],
       ['?view=29&t=3.3','Duolingo'],['?view=8&t=5.64','FrankenPHP'],
-      ['?view=7&t=2.6','Beacon hill'],['?keepsake=open','Beacon hill','Beacon hill · close-up']
+      ['?view=7&t=2.6','Beacon hill'],['?keepsake=open','Beacon hill','Beacon hill · close-up'],
+      ['?view=32&t=37.68','Digital Haven'],['?view=32&inside&t=19.6','Digital Haven','Digital Haven · inside'],
+      ['?view=33&t=41.104','Return gate']
     ]){
       await page.goto((process.env.LOCAL_URL??new URL('../lantern-post.html',import.meta.url).href)+query);
       await page.waitForSelector('html[data-ready=true]');

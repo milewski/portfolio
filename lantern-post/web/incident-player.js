@@ -182,7 +182,7 @@ export function player({ui,clock,speed,mark,resetDelta,world}){
     if(key==='s'){consume();score.toggle();return}
     if(!active())return;
     if(key==='escape'&&!ui.dev.open){consume();end();return}
-    if(/^[0-9]$/.test(key)||['arrowleft','arrowright','home','m','h','l','r','x','g','e','k','a','t','u','i','j','z','q','y'].includes(key))consume();
+    if(/^[0-9]$/.test(key)||['arrowleft','arrowright','home','m','h','l','r','x','g','e','k','a','t','u','i','j','z','q','y','w','[',']'].includes(key))consume();
   },true);
   if(welcome)ui.hold(true);
   if(direct&&Number.isFinite(+direct)){

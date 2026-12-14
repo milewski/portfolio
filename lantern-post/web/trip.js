@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {delivery,airmail} from './route.js';
+import {airmail} from './route.js';
+import {whaleCamera,gateCamera,swingAcross} from './lock-camera.js';
 import {languages} from './freight.js';
 import {navigation} from './lens.js';
 import {switches} from './switches.js';
@@ -11,24 +12,7 @@ const ease=t=>t<.5?4*t*t*t:1-4*(1-t)**3;
 const cut=t=>Math.max(0,Math.min(1,t));
 const mix=(a,b,x)=>a+(b-a)*x;
 
-// Stay level as the swimmer heaves. Pull into an establishing shot when
-// the lock swallows the whale, carrying the eye back to the west entrance.
-export function whaleCamera(time){
-  const {x,y,u,speed}=delivery(time);
-  const ramp=(a,b)=>T.MathUtils.smootherstep(u,a,b);
-  const bank=ramp(11.341,14.474)-ramp(20.69,23.573);
-  const wide=ramp(13.61,17.531)-ramp(17.8,21.637);
-  const bend=ramp(10.681,14.217)-ramp(14.275,17.55);
-  const turn=ramp(5.633,10.18)-ramp(10.92,14.77);
-  const lead=Math.sign(x)*Math.max(0,Math.abs(x)-9.48);
-  const track=x-lead+3.36*Math.tanh(lead/3.36);
-  return [mix(track-.22+.199*speed,.012,wide),mix(y,-6.319,wide),1.367+.129*wide,
-          6.896+.363*speed+5.636*bank+19.157*wide,
-          (15.32+3.376*turn-39.46*bend)*(1-wide),
-          12.378+.638*turn+24.88*bank+1.345*wide];
-}
-
-export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
+export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
   const canvas=renderer.domElement,quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const tip=$('tip'),routes=$('routes');
   const stops=[
@@ -57,8 +41,13 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     ['Waterwheel','wheelIcon',4.857,-3.57,1.281,5.492,-39.42,22.3],
     ['Lost cargo','cargoIcon',1.62,-6.199,0,4.31,3,63],['Duolingo','duoIcon'],
     ['Raspberry Pi','recordIcon',8.115,-3.332,3.057,4.143,-8,13],
-    ['Concert organ','organIcon',2.966,3.218,3.717,4.623,15,17.9]
+    ['Concert organ','organIcon',2.966,3.218,3.717,4.623,15,17.9],
+    ...locks.gates.map(g=>[names[g.id],'portalIcon'])
   ];
+  const haven=stops.length-locks.gates.length;
+  const gateIndex=id=>locks.gates.findIndex(g=>g.id===id);
+  const gateKeys=['[',']'];
+  let inside=false,gateSize=null;
   const cargo=28,duo=29,march=8,walk=22;
   const recordings=new Map([[walk,0],[walk+1,1],[walk+2,2],[duo,3],[march,4]]);
   const isFollowShot=i=>recordings.has(i);
@@ -157,7 +146,8 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
   const stopEls=stops.map(([name,icon],i)=>{
     const button=document.createElement('button');
     button.innerHTML='<svg><use href="#'+icon+'"/></svg>'+name+(i===duo?'<kbd>Y</kbd>':i===cargo?'<kbd>W</kbd>':i<walk+3?'<kbd>'+(i>=walk?'↝':extraKeys[i-10]??i)+'</kbd>':'');
-    button.onclick=()=>travel(i);$('stops').append(button);return button;
+    if(i>=haven)button.innerHTML+='<kbd>'+gateKeys[i-haven]+'</kbd>';
+    button.onclick=()=>{travel(i);if(i>=haven)canvas.focus({preventScroll:true})};$('stops').append(button);return button;
   });
   function routeList(open){
     routes.hidden=!open;$('scene').setAttribute('aria-expanded',open);
@@ -175,25 +165,30 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
       canvas.setAttribute('aria-description',keepsake.opened?
         'A pocket watch holds a portrait of Milewski. Enter closes it. Escape returns to Beacon hill.':
         'Press Enter to inspect the pocket watch on the desk.');
+    }else if(selected>=haven){
+      canvas.setAttribute('aria-description',inside?
+        'Looking into Digital Haven. Click the city or press Escape to step back to the arch.':
+        'Click the portal or press Enter to look through the arch into Digital Haven.');
     }else canvas.removeAttribute('aria-description');
     $('scene').querySelector('use').setAttribute('href','#'+stops[selected][1]);
   }
   function makePose(x,y,z,d,yaw,tilt){
     const aim=vec(x,y,z),a=rad(yaw),b=rad(tilt);
-    if(selected===4){
-      const portrait=Math.max(1,1.092/cam.aspect);
-      d=Math.min(51,d*portrait);
-      tilt+=Math.min(6,(portrait-1)*5);
-    }else if(selected===9)d*=Math.max(1,1.16/cam.aspect);
+    if(selected===9)d*=Math.max(1,1.16/cam.aspect);
     else if([10,11,12,14,15,16,19,cargo].includes(selected))d*=Math.max(1,1.346/cam.aspect);
-    else if(selected!==18&&cam.aspect<1)d*=Math.min(1.43,Math.pow(1/cam.aspect,.4));
+    else if(selected<haven&&selected!==18&&selected!==4&&cam.aspect<1)d*=Math.min(1.43,Math.pow(1/cam.aspect,.4));
     return {aim,eye:aim.clone().addScaledVector(vec(Math.sin(a)*Math.cos(b),-Math.cos(a)*Math.cos(b),Math.sin(b)),d)};
   }
   function destination(){
     if(selected===0)return home;
+    if(selected>=haven){
+      const gate=locks.gates[selected-haven];
+      return makePose(...gateCamera(clock.display??clock.t,cam.aspect,gate.side,inside,
+        lensAngle(2,0),gate.x,gate.root.position.y));
+    }
     if(isFollowShot(selected))return alongLane(recordings.get(selected));
     if(selected===4){
-      return makePose(...whaleCamera(clock.display??clock.t));
+      return makePose(...whaleCamera(clock.display??clock.t,cam.aspect));
     }
     if(selected===6){
       const {x,y,z,r,flight}=airmail((clock.display??clock.t)+clock.dispatch);
@@ -209,7 +204,7 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     const aim=orbit.target.clone(),eye=cam.position.clone();
     // Spherical interpolation keeps long moves from cutting through the water.
     const v=eye.clone().sub(aim);
-    trip={portrait:framing.blend,aim,eye,r:v.length(),a:Math.atan2(v.x,-v.y),b:Math.atan2(v.z,Math.hypot(v.x,v.y)),to,start:performance.now()};
+    trip={portrait:framing.blend,lock:framing.lock,aim,eye,r:v.length(),a:Math.atan2(v.x,-v.y),b:Math.atan2(v.z,Math.hypot(v.x,v.y)),to,start:performance.now()};
     mark();clearPick();routeList(false);
   }
   // Only a visible hit on the desk or the keyboard on Beacon hill
@@ -228,10 +223,20 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     locationLabel();
     startTrip(watchView());
   }
-  function travel(i){
+  function inspectGate(index){
+    const now=performance.now();
+    if(!orbit.enabled||now-lastToggle<370)return;
+    lastInput=lastToggle=now;
+    const stop=haven+index;
+    travel(stop,selected!==stop||!inside);
+    canvas.focus({preventScroll:true});
+  }
+  function travel(i,lean=false){
     examining=false;watchSize=null;
     keepsake.set(false,true);
     tracked=null;selected=(i+stops.length)%stops.length;follow=selected===4||selected===6||isFollowShot(selected);
+    inside=selected>=haven&&lean;
+    gateSize=selected>=haven?[innerWidth,innerHeight]:null;
     if(selected===6)clock.dispatch=-clock.t;
     locationLabel();startTrip();
   }
@@ -239,6 +244,14 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     keycaps.tick(now);
     // Retain the composed shot through a phone rotation, only until
     // the visitor takes over with the orbit controls.
+    if(gateSize&&(gateSize[0]!==innerWidth||gateSize[1]!==innerHeight)){
+      gateSize=[innerWidth,innerHeight];
+      if(!trip){
+        const pose=destination();
+        cam.position.copy(pose.eye);orbit.target.copy(pose.aim);mark();
+      }
+      clearPick();
+    }
     if(watchSize&&(watchSize.width!==innerWidth||watchSize.height!==innerHeight)){
       const pose=watchView();
       if(trip)trip.to=pose;
@@ -255,15 +268,27 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
       const dest=trip.to||destination();
       const t=quiet.matches?1:cut((now-trip.start)/989),s=ease(t),v=dest.eye.clone().sub(dest.aim);
       framing.blend=trip.portrait*(1-s);
+      framing.lock=mix(trip.lock,selected>=haven&&!inside&&!trip.to?1:0,s);
       const da=Math.atan2(v.x,-v.y)-trip.a;
-      const a=trip.a+Math.atan2(Math.sin(da),Math.cos(da))*s;
+      const canal=gateSize&&swingAcross(trip,dest);
+      const a=trip.a+(canal?da:Math.atan2(Math.sin(da),Math.cos(da)))*s;
       const topView=(selected===9||selected===14)&&!trip.to;
       const b=mix(trip.b,Math.atan2(v.z,Math.hypot(v.x,v.y)),topView?1-(1-s)**2:s);
-      const r=mix(trip.r,v.length(),s)+Math.sin(Math.PI*s)*trip.aim.distanceTo(dest.aim)*.173;
-      orbit.target.lerpVectors(trip.aim,dest.aim,s);
-      cam.position.copy(orbit.target).addScaledVector(vec(Math.sin(a)*Math.cos(b),-Math.cos(a)*Math.cos(b),Math.sin(b)),r);
+      const arc=Math.sin(Math.PI*s),r=mix(trip.r,v.length(),s);
+      const radial=vec(Math.sin(a)*Math.cos(b),-Math.cos(a)*Math.cos(b),Math.sin(b));
+      if(canal){
+        // Facing the opposite arch, pan across the bridge while the eye
+        // stays above the canal. A half orbit would cross the signal hut.
+        cam.position.lerpVectors(trip.eye,dest.eye,s);
+        cam.position.y-=1.56*arc*arc;
+        cam.position.z+=1.82*arc;
+        orbit.target.copy(cam.position).addScaledVector(radial,-r);
+      }else{
+        orbit.target.lerpVectors(trip.aim,dest.aim,s);
+        cam.position.copy(orbit.target).addScaledVector(radial,r+arc*trip.aim.distanceTo(dest.aim)*.173);
+      }
       if(t===1){if(follow)tracked=null;trip=null;dirty=true;}
-    }else if(follow){
+    }else if(follow||gateSize){
       const {aim,eye}=destination();cam.position.copy(eye);orbit.target.copy(aim);
     }
     if(night){
@@ -301,8 +326,14 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     if(e.code==='Space'&&!e.target.closest('input,#routes button,#startEvent button')){e.preventDefault();$('play').click()}
     if(e.key.toLowerCase()==='l')$('clock').click();
     if(e.target.closest('input'))return;
-    if(e.key==='Enter'&&selected===7&&!e.target.closest('button,select,textarea,[contenteditable]')&&!dev.open&&routes.hidden&&orbit.enabled){
-      e.preventDefault();inspectWatch();return;
+    if(e.key==='Enter'&&(selected===7||selected>=haven)&&!e.target.closest('button,select,textarea,[contenteditable]')&&!dev.open&&routes.hidden&&orbit.enabled){
+      e.preventDefault();
+      if(selected===7)inspectWatch();else inspectGate(selected-haven);
+      return;
+    }
+    if(e.key==='Escape'&&inside&&!dev.open&&routes.hidden&&orbit.enabled){travel(selected);return}
+    if(gateKeys.includes(e.key)&&orbit.enabled){
+      travel(haven+gateKeys.indexOf(e.key));canvas.focus({preventScroll:true});return;
     }
     if(e.key==='Escape'&&examining&&!dev.open&&routes.hidden&&orbit.enabled){
       travel(7);return;
@@ -333,7 +364,7 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
   }
   function position(){
     if(tip.hidden||!mouse)return;
-    const pin=examining&&u.selected.value===keepsake.id;
+    const pin=examining&&u.selected.value===keepsake.id||inside&&gateIndex(u.selected.value)>=0;
     const x=pin?(innerWidth-tipWidth)*.5:mouse.x+13;
     const y=pin?Math.min(14,innerHeight*.024):mouse.y<58?mouse.y+19:mouse.y-46;
     tip.style.transform='translate('+Math.max(7,Math.min(innerWidth-tipWidth-7,x))+'px,'+y+'px)';
@@ -352,15 +383,17 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
       u.selected.value=id;mark();tip.hidden=!id;canvas.classList.toggle('aim',id!==0);
       if(id){
         const tech=names[id],ready=tech==='Drone'||tech==='ESP32'||tech==='Ferris';
-        tip.textContent=id===keepsake.id?keepsake.label:(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':followTarget.has(tech)&&selected!==followTarget.get(tech)?'  ·  Click to follow':'');
+        const gate=gateIndex(id);
+        tip.textContent=gate>=0?tech+(inside&&selected===haven+gate?'  ·  Step back':'  ·  Look inside'):
+          id===keepsake.id?keepsake.label:(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':followTarget.has(tech)&&selected!==followTarget.get(tech)?'  ·  Click to follow':'');
         tipWidth=tip.offsetWidth;position();
       }
     }).catch(clearPick).finally(()=>{inFlight=false});
     dev.picked(performance.now()-start);
   }
   canvas.addEventListener('pointermove',e=>{
-    if(down&&watchSize&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>=6){
-      watchSize=null;trip=null;
+    if(down&&(watchSize||gateSize)&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>=6){
+      gateSize=watchSize=null;trip=null;
     }
     if(!down&&e.pointerType!=='touch')point(e.clientX,e.clientY);
   });
@@ -372,7 +405,8 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
         keycaps.tap(e.clientX,e.clientY);
         nav.anchor(e.clientX,e.clientY).then(hit=>{
           if(!hit.seen||!orbit.enabled||!clock.flight)return;
-          const name=names[hit.tech];
+          const name=names[hit.tech],gate=gateIndex(hit.tech);
+          if(gate>=0){inspectGate(gate);return}
           if(hit.tech===keepsake.id||(!hit.tech&&e.pointerType==='touch'&&keepsake.near(hit.point))){inspectWatch();return}
           if(followTarget.has(name)){travel(followTarget.get(name));return}
           if(name==='Ferris'||name==='Drone'||name==='ESP32')clock.flight.launch();
@@ -387,14 +421,14 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     tracked=null;follow=false;clearPick();
     // OrbitControls starts on pointer-down, even on a second short tap.
     // Wait for movement before abandoning the approach to the desk.
-    if(!watchSize)trip=null;
+    if(!watchSize&&!gateSize)trip=null;
   });
   const nav=navigation({renderer,cam,orbit,target,lensAngle,quiet,mark,
-    onWheel(){trip=null;watchSize=null;follow=false;clearPick()},
+    onWheel(){trip=null;gateSize=watchSize=null;follow=false;clearPick()},
     onAnchor:startTracking,
     onPoint(pose,hit){
-      if(hit.tech===keepsake.id||keepsake.moving)return;
-      watchSize=null;
+      if(hit.tech===keepsake.id||keepsake.moving||gateIndex(hit.tech)>=0)return;
+      gateSize=watchSize=null;
       const name=names[hit.tech];
       if(salvage.has(name)){
         tracked=null;follow=false;selected=cargo;locationLabel();
@@ -414,7 +448,7 @@ export function guide({renderer,cam,world,keepsake,dolly,orbit,target,u,paint,na
     startTrip(watchView());trip.start-=1030;updateCamera(performance.now());
   }
   if(viewId!==null&&/^\d{1,2}$/.test(viewId)&&Number(viewId)<stops.length){
-    travel(Number(viewId));trip.start-=1030;updateCamera(performance.now());
+    travel(Number(viewId),params.has('inside'));trip.start-=1030;updateCamera(performance.now());
   }
   let lastInput=-Infinity;
   const interacted=()=>{lastInput=performance.now()};

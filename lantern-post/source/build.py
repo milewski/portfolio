@@ -72,7 +72,7 @@ def actions():
     run(*UV,'source/dolly.py')
     studio('studio/motion','review','blocking',file=model('town'))
     studio('studio/reel','audit',file='studies/studio/town.motion.blend')
-    node('stamp-sound')
+    node('stamp-sound','town','drone','concert','duo','march','ambience')
     for kind in ('town','mite'):
         studio('studio/motion','final',file=model(kind))
         studio('studio/reel','audit',file=MASTER[kind])
@@ -106,8 +106,23 @@ def watch_install():
     studio('studio/portable',file=MASTER['town'])
     studio('studio/paths','relink')
 
+def haven():
+    studio('studio/haven')
+    studio('studio/paths','relink')
+
+def haven_still():
+    studio('studio/haven','still',file='digital-haven.blend')
+
+def haven_export():
+    studio('studio/haven','export',file='digital-haven.blend')
+
+def haven_film():
+    node('stamp-sound','haven')
+    node('film','haven')
+
 def export():
     watch_export()
+    haven_export()
     saddle()
     greeting()
     balloons()
@@ -122,6 +137,7 @@ def export():
     studio('studio/paths','relink')
 
 def pictures():
+    haven_still()
     node('artwork')
     for kind in SCENES:
         node('cve-film',kind,'stills')
@@ -135,6 +151,7 @@ def films():
     node('film','concert')
     node('film','duo')
     node('film','march')
+    haven_film()
     for kind in SCENES:
         node('cve-film',kind,'film')
 
@@ -150,6 +167,9 @@ def verify():
     studio('verify_march',file='composer-frankenphp.blend')
     studio('verify_watch',file='signal-watch.blend')
     node('watch-fit')
+    studio('verify_haven',file='digital-haven.blend')
+    for script in ('haven-check','haven-sound','lock-camera-check'):
+        node(script)
     for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','verify-march','march-check','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
                    'festival-check','concert-check','opening-check','contact-sound','propagation-check','sound-check','spatial-check','flight-check','orbit-check','riverbed-check'):
         node(script)
@@ -168,7 +188,7 @@ def verify():
     node('clearance',120,'bugs=5.108','lens','full')
 
 def test_viewer():
-    for script in ('check','wide','watch-check','character-check','playback','incident-check','incident-transport'):
+    for script in ('check','wide','watch-check','portal-check','character-check','playback','incident-check','incident-transport'):
         node(script)
     node('incident-auto','--ambience')
 
@@ -197,6 +217,7 @@ TASKS={
     'setup':setup,'viewer':viewer,'audio':audio,'models':sculpt,'sea':sea,
     'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'march':march,'export':export,'pictures':pictures,'films':films,
     'verify':verify,'test-viewer':test_viewer,'contacts':contacts,'full':full,
+    'haven':haven,'haven-export':haven_export,'haven-film':haven_film,'haven-still':haven_still,
     'watch':lambda:studio('studio/watch'),'watch-export':watch_export,'watch-install':watch_install,
     'relink':lambda:studio('studio/paths','relink'),
     'test-media':lambda:node('media-check'),

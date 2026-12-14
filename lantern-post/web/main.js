@@ -9,6 +9,7 @@ import {terminal} from './editor.js';
 import {atmosphere} from './air.js';
 import {angleFor,VillageOrbit} from './lens.js';
 import {guide} from './trip.js';
+import {haven,readHaven} from './haven.js';
 import {readWatch,watch} from './watch.js';
 import {flight,cinema} from './flight.js';
 import {player} from './incident-player.js';
@@ -42,8 +43,8 @@ async function start(){
   const {paint,river,u,submerged}=pigments();
   const typeCode=terminal(u);
   seedFreight(num('seed',has('frame')||has('portrait')?0:crypto.getRandomValues(new Uint32Array(1))[0]||1));
-  const [town,motions,rush,swarm,timepiece]=await Promise.all([
-    loadWorld(paint),motionLibrary(),loadWorld(paint,'towpath'),loadWorld(paint,'bugs'),readWatch()
+  const [town,motions,rush,swarm,timepiece,harbor]=await Promise.all([
+    loadWorld(paint),motionLibrary(),loadWorld(paint,'towpath'),loadWorld(paint,'bugs'),readWatch(),readHaven()
   ]);
   const {world,rigs,names,objects}=town;
   const desk=performanceDesk(town,motions,{rush,swarm},paint,u);
@@ -102,14 +103,18 @@ async function start(){
   const home={aim:orbit.target.clone(),eye:cam.position.clone()};
   // A portrait link preserves the original 3:2 composition on other displays.
   // Widen the field on phones without pulling the eye through roofs or signs.
-  const framing={blend:has('portrait')?1:0,stop:num('portrait',0)};
-  function lensAngle(distance){
+  const framing={blend:has('portrait')?1:0,stop:num('portrait',0),lock:0};
+  function lensAngle(distance,lock=framing.lock){
     const base=u.verticalFov.value;
     let normal=angleFor(distance,cam.aspect,base);
     // On narrow screens stay in the clear pocket between Ferris and the
     // hoist. Retreating through the crane would cover the keyboard.
     if(framing.desk&&cam.aspect<1.108)
       normal=Math.min(101,Math.atan(Math.tan(rad(normal)*.5)*1.108/cam.aspect)*360/Math.PI);
+    if(lock&&cam.aspect<.913){
+      const arch=Math.atan(Math.tan(rad(normal)*.5)*.913/cam.aspect)*360/Math.PI;
+      normal=T.MathUtils.lerp(normal,Math.min(104,arch),lock);
+    }
     // Leave room for the feet above the toolbar on a short screen.
     // Widen the live shot in place, preserving prints and the film lens.
     if(framing.parade&&cam.aspect>1&&innerHeight<1010){
@@ -146,8 +151,9 @@ async function start(){
   view(num);resize();addEventListener('resize',resize);
   const clock={t:num('t',has('kraken')?3.26:has('frame')?5.108:0),dispatch:.18,phase:0,paused:has('frame')||has('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches};
   let last=performance.now(),frame=0;
+  const locks=haven(harbor,{world,names,u,paint,handheld,software});
   const keepsake=watch(timepiece,{world,names,u,paint,params,clock,mark:()=>changed=true});
-  const ui=has('frame')?null:guide({renderer,cam,world,keepsake,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
+  const ui=has('frame')?null:guide({renderer,cam,world,keepsake,locks,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
   orbit.addEventListener('change',()=>{changed=true});
   const show=ui&&player({clock,world,ui,speed:u.speed,mark:()=>changed=true,resetDelta:()=>last=performance.now()});
   if(show){eventTime=show.time;bugTime=show.bugs??-1;inkTime=show.ink??-1;window.incidentStatus=show.inspect}
@@ -205,6 +211,7 @@ async function start(){
     u.up.value.setFromMatrixColumn(eye.matrixWorld,1);
     skies(u.time.value);
     renderer.info.reset();
+    locks.render(renderer,eye,whale);
     if(force||frame%(handheld?5:3)===0){
       const angle=rad(u.azimuth.value);
       u.sunDir.value.set(Math.sin(angle),-.642,Math.cos(angle)).normalize();

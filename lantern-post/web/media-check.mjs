@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import {duration} from './incident-score.js';
 import {swarmDuration} from './swarm-score.js';
 import {inkDuration} from './ink-score.js';
+import {boarding,berth} from './night-ferry.js';
 import {first,last} from './concert.mjs';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const run=(tool,...args)=>execFileSync(tool,['-v','error',...args],{windowsHide:true,maxBuffer:40*1024*1024});
 const w=64,h=36,stride=w*h*3;
-for(const [suffix,seconds] of [['',48],['-concert',last-first],['-drone',48],['-duo',48],['-march',48],['-cve',duration],['-bugs',swarmDuration],['-kraken',inkDuration]]){
+for(const [suffix,seconds] of [['',48],['-concert',last-first],['-drone',48],['-duo',48],['-march',48],['-haven',berth-boarding],['-cve',duration],['-bugs',swarmDuration],['-kraken',inkDuration]]){
   const path='lantern-post'+suffix+'.mp4',count=Math.round(seconds*60);
   const {streams,format}=JSON.parse(run('ffprobe','-show_streams','-show_format','-of','json',path));
   const video=streams.find(s=>s.codec_type==='video'),audio=streams.find(s=>s.codec_type==='audio');
@@ -20,6 +21,7 @@ for(const [suffix,seconds] of [['',48],['-concert',last-first],['-drone',48],['-
   const decode=(...args)=>run('ffmpeg','-xerror','-threads','4','-i',path,...args,'pipe:1');
   const data=decode('-an','-vf','scale='+w+':'+h+':flags=area','-pix_fmt','rgb24','-f','rawvideo');
   assert.equal(data.length,count*stride,path);
+  if(suffix==='-haven')assert.equal(format.tags.title,'Lantern Post · Night Ferry');
   if(suffix==='-duo'||suffix==='-march'){
     assert.equal(format.tags.title,'Lantern Post · '+(suffix==='-duo'?'Air Mail':'The Brass Parade'));
     // Compare the loop join to nearby motion, allowing for the different

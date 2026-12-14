@@ -13,6 +13,7 @@ function distanceAt(x,length){
   const k=x/length;
   return x*k*k*(1-.5*k);
 }
+export const canalLength=44.72;
 export function delivery(t){
   const lap=posmod(t,48),beat=tau*t/48;
   // The pilot has six signals to give before the canal passage begins.
@@ -20,11 +21,11 @@ export function delivery(t){
   const u=lap<24?0:lap<28.8?(lap-24)*(7.52/4.8):7.52+(lap-28.8)*(16.48/19.2);
   const v=lap<28.8?lap%4.8:100;
 
-  const off=7.52,on=23.87,push=2.96,brake=3.26,circuit=44.72;
+  const off=7.52,on=23.87,push=2.96,brake=3.26,circuit=canalLength;
   const rate=circuit/(on-off-(push+brake)*.5);
   const s=rate*(distanceAt(u-off,push)-distanceAt(u-on+brake,brake));
   const speed=gate(u,off,off+push,on-brake,on);
-  // The reset is entirely inside the rock tunnel at each end of the reach.
+  // The swimmer dissolves beyond the outbound gate and resolves at the return gate.
   const hidden=gate(s,27.17,28.971,29.26,30.741);
   const x=-6.718+s-(s>29.099?circuit:0);
   const y=-7.691-.397*gate(u,7.85,12.88,15.247,18.562)-.269*gate(u,15.247,18.562,20,23.58);

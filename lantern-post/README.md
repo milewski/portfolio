@@ -1,6 +1,6 @@
 # Lantern Post
 
-[Open the village](lantern-post.html) · [Join the parade](lantern-post.html?view=8&t=15.4) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
+[Open the village](lantern-post.html) · [Visit Digital Haven](lantern-post.html?view=32&t=36.5) · [Join the parade](lantern-post.html?view=8&t=15.4) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
 
 ![Lantern Post at dusk](lantern-post-banner.png)
 
@@ -16,6 +16,7 @@ To preview over HTTP, run `node web/local.mjs 4788` from the folder containing t
 
 | Visit on localhost | What to try |
 | --- | --- |
+| [Digital Haven](http://localhost:4788/?view=32&t=36.5) · [Inside the arch](http://localhost:4788/?view=32&inside&t=20) · [Homeward bound](http://localhost:4788/?view=33&t=41.1) | Click the city to look inside. Press **S** to hear the gates and **Escape** to return to the arch. |
 | [Composer & FrankenPHP](http://localhost:4788/?view=8&t=15.4) · [Bridge portrait](http://localhost:4788/?photo=13) | Click either performer or press **8**. Listen for the trumpet answering the organ. |
 | [Fly with Duo](http://localhost:4788/?view=29&t=4.7) · [Post office stickers](http://localhost:4788/?photo=69) | Click the green owl or press **Y**. Press **S** to hear Duo whistle. **Home** brings you back. |
 | [PHP balloon concert](http://localhost:4788/?view=24&t=20.6) · [Five balloons](http://localhost:4788/?photo=64) | Hover over the individual marks, then press **Space** in the still view to rejoin the flight. |
@@ -26,6 +27,27 @@ To preview over HTTP, run `node web/local.mjs 4788` from the folder containing t
 | [RabbitMQ](http://localhost:4788/?view=23&t=5.6) · [GitHub & Ollama](http://localhost:4788/?view=22&t=2.6) · [The elePHPant](http://localhost:4788/?view=24&t=21) | Follow the couriers along the clockmaker’s lane, past the mill and over both crossings. |
 | [Drone build](http://localhost:4788/?build) · [Handoff](http://localhost:4788/?build=22.61) · [Flight](http://localhost:4788/?fly) | Follow the frame through the workshop, then take over in midair. |
 | [The Paper Mite](http://localhost:4788/?cve) · [Uncaught Exceptions](http://localhost:4788/?bugs) · [The Great Pull Request](http://localhost:4788/?kraken) | Play an encounter immediately. Choose sound or silent playback at the opening prompt. |
+
+## Digital Haven
+
+[Watch Night Ferry](lantern-post-haven.mp4) · [The east arch](portraits/79-digital-haven.png) · [Glass stream](portraits/80-glass-stream.png) · [Six receipts](portraits/82-six-receipts.png) · [The west arch](portraits/83-return-gate.png)
+
+![Traefik guides Moby and six crates through a copper arch into Digital Haven](portraits/81-night-ferry.png)
+
+Follow the canal past the printer to the arch under the red railings. From the quay you can see the elevated trams and the revolving exchange across a second stretch of water. Drag slowly to see the nearby lantern gardens slide across the distant skyline. Click the city or tap the arch to lean in. Press **Escape** or click the city again to step back.
+
+[Catch the ferry](http://localhost:4788/?view=32&t=36.5) for a full crossing. Moby carries the actual order from Unsloth’s desk through the arch. The crates leave in pairs, bank around Traefik and head towards the rotating cube. Hover to read each language in flight. Listen for a separate note as each parcel arrives. [Watch the west lock](http://localhost:4788/?view=33&t=41.1) for the empty return. **4** follows Moby between the two quays. Use the two bracket keys to stay at a particular lock.
+
+[Look inside](http://localhost:4788/?view=32&inside&t=20) to catch the two koi as they clear the water. The camera stays on the canal side of the threshold. The space beyond the gate changes perspective as you orbit or move closer. Sound follows the listener and the local lock. Press **S** to listen.
+
+### Editing the harbour
+
+The [Blender stage](digital-haven.blend) contains the brass and glasswork, gardens, rail lines, exchange, sky, koi and six timed cargo paths. Its local waterline is Z = 0 and the city extends along +Y from the threshold at Y = 0. The 48-second take runs at 30 fps. The [Cycles print](digital-haven.png) shows the harbour from its own camera. The village and its ferry stay in [the town master](lantern-post.blend). The interactive viewer brings the two stages together.
+
+- [Stage construction](source/studio/haven.py) calls the [lock](source/studio/haven_gate.py), [city](source/studio/haven_city.py), [koi](source/studio/haven_koi.py) and [parcel animation](source/studio/haven_delivery.py). The [exporter](source/studio/haven_export.py) batches the static scenery, preserving animated objects and delivery marks in [digital-haven.glb](digital-haven.glb).
+- [The two windows](web/haven.js) reuse this stage. [Camera projection](web/haven-window.js) crops each render to the visible part of the arch. [The shaders](web/haven-light.js) handle the sky, light, reflection and threshold. The [visitor camera](web/lock-camera.js) and the [film edit](web/night-ferry.js) have independent framing.
+- To export hand edits, save the harbour in Blender and run `uv run --no-project --python 3.12 python source/build.py haven-export viewer`. The `haven` target rebuilds the stage from Python and replaces the saved model. Back up hand edits first. Use `haven-still` for the Cycles print and `haven-film` for the 28-second film and stereo mix.
+- Run `node web/artwork.mjs portraits/79- portraits/80- portraits/81- portraits/82- portraits/83-` followed by `node web/gallery.mjs portraits` to update the five photographs. Run `node web/haven-check.mjs`, `node web/lock-camera-check.mjs`, `node web/haven-sound.mjs` and `node web/portal-check.mjs` for geometry, camera, sound and browser checks.
 
 ## The Brass Parade
 
@@ -158,7 +180,9 @@ Scroll over a detail to move towards its visible surface. Hover or tap a marked 
 | **Z** · **Q** | Clockmaker’s lane · Snapmaker U1 |
 | **W** | Look down through the canal at the lost cargo |
 | **Y** | Join Duo’s 48-second flight |
-| **Left** · **Right** | Cycle through 32 views, including four walking routes, the flight and four water close-ups |
+| `[` · `]` | Digital Haven · Return gate |
+| **Enter** · **Escape** | At either arch, look inside · Step back |
+| **Left** · **Right** | Cycle through 34 views, including the two portals, four walking routes, the flight and four water close-ups |
 | **Space** · **L** | Pause or resume · Cycle dusk, night and day |
 | **S** · **N** | Toggle sound · Sound settings |
 | **C** · **B** · **O** | CVE · Coding bugs · Compose Kraken |
@@ -212,11 +236,12 @@ Use `?seed=0` to match the film and Blender manifest. Other nonzero integer seed
 
 [Profile banner, 2164 × 727](lantern-post-banner.png) · [Double size, 4328 × 1454](lantern-post-banner@2x.png) · [Closer crop](lantern-post-banner-close.png) · [Full village](lantern-post.png) · [Ultrawide, 5120 × 1440](lantern-post-ultrawide.png) · [Transparent Kraken](compose-kraken.png)
 
-All eight films are 1920 × 1080 at 60 frames per second with stereo sound. The 78 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The drone build, the balloon flight and Duo have their own films.
+All nine films are 1920 × 1080 at 60 frames per second with stereo sound. The 83 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The five harbour photographs open *Night Ferry*. The drone build, the balloon flight and Duo have their own films.
 
 | Film | Duration | Audio | Stills |
 | --- | --- | --- | --- |
 | [The Brass Parade](lantern-post-march.mp4) | 48 s | [Stereo](lantern-post-march.mp3) · [PCM](studies/march-score.wav) | [Bridge salute](portraits/index.html#13-composer-and-php) |
+| [Night Ferry](lantern-post-haven.mp4) | 28 s | [Stereo](lantern-post-haven.mp3) · [PCM](studies/haven-score.wav) | [Digital Haven](portraits/index.html#79-digital-haven) |
 | [Six Boxes Before Dark](lantern-post.mp4) | 48 s | [Stereo](lantern-post.mp3) · [PCM](studies/town-score.wav) | [Village gallery](portraits/index.html) |
 | [A Little Lift](lantern-post-concert.mp4) | 20 s | [Stereo](lantern-post-concert.mp3) · [PCM](studies/concert-score.wav) | [Tailwind](portraits/index.html#61-tailwind) |
 | [Air Mail](lantern-post-duo.mp4) | 48 s | [Stereo](lantern-post-duo.mp3) · [PCM](studies/duo-score.wav) | [Duo](portraits/index.html#68-duolingo) |
@@ -231,6 +256,7 @@ Start with [lantern-post.blend](lantern-post.blend). The camera opens on the pro
 
 | Editable Blender file | Interchange copy | Contents |
 | --- | --- | --- |
+| [Digital Haven](digital-haven.blend) | [GLB](digital-haven.glb) | Canal gateway, twilight city, gardens, koi, transit and keyed cargo transfer |
 | [Village](lantern-post.blend) | [GLB](lantern-post.glb) | Both quays, characters, electronics, freight run, sunken cargo, printer delivery and first flight |
 | [The Brass Parade](composer-frankenphp.blend) | [GLB](composer-frankenphp.glb) | FrankenPHP and Composer, moving trunk, ears, saddle, chain, feet, bow and baton |
 | [Air Mail](duolingo.blend) | [GLB](duolingo.glb) | One owl, deforming wings, blinking eyes, beak, feet and schoolbag with moving zip pulls |
@@ -338,7 +364,7 @@ uv run --no-project --python 3.12 python source/build.py actions export viewer
 
 Packed scores and stage prints point to their copies under `studies/`. The desk miniature is embedded in its own Blender file and checked against the image buffer in its GLB. The [path check](source/studio/paths.py) runs after export. Use the `relink` target after rebuilding an individual master to update these paths. It checks the packed bytes against the originals, writes a temporary copy and reopens it before replacing the generated file. The [metadata pass](source/studio/blend_metadata.py) removes local folder names from the published Blender files. It checks the binary layout against the Blender 5.2 format before making a change.
 
-The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all eight films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
+The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all nine films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
 
 Run `node web/verify-march.mjs` to compare the GLB and the transparent renders. `node web/march-check.mjs` checks foot motion, trumpet cues, saddle contact and the jumps to and from the organ. `node web/clearance.mjs 60 ears` tests every recorded ear reaction at every point of the walk. `node web/ride-studies-check.mjs --local --march` compares the 320 album files with their served copies.
 

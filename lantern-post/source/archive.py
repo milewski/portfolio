@@ -15,8 +15,8 @@ CACHE=BASE/'studies'
 MANIFEST=BASE/'SHA256SUMS'
 MODELS=('town','mite','swarm','rush')
 TAKES=('cve','bugs','kraken')
-BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch',*('lantern-post-'+n for n in TAKES))
-MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march',*('lantern-post-'+n for n in TAKES))
+BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven',*('lantern-post-'+n for n in TAKES))
+MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march','lantern-post-haven',*('lantern-post-'+n for n in TAKES))
 # Ship the complete code directories, including the early motion studies.
 # Keep local dependencies, backups and personal reference material out.
 def source_files():
@@ -35,7 +35,7 @@ def contents():
         for width in (9,16,32):yield CACHE/'balloon-proofs'/f'escape-{draft}-{width}.jpg'
     for doc in ('README.md','lantern-post.html','lantern-post.png','lantern-post-banner.png',
                 'lantern-post-banner@2x.png','lantern-post-banner-close.png','lantern-post-ultrawide.png',
-                'compose-kraken.png','github-ollama.png','github-ollama.webp','github-ollama-loop.webp',
+                'compose-kraken.png','digital-haven.png','github-ollama.png','github-ollama.webp','github-ollama-loop.webp',
                 'php-balloons.png','php-balloons.webp','php-balloons-loop.webp',
                 'php-balloons-canal.png','php-balloons-canal@2x.png',
                 'duolingo.png','duolingo.webp','duolingo-loop.webp','duolingo-flight.png','duolingo-flight@2x.png',
@@ -46,7 +46,7 @@ def contents():
     for names,extensions in [(BLENDS,('.blend','.glb')),(MEDIA,('.mp4','.mp3'))]:
         for stem in names:
             for ext in extensions:yield BASE/(stem+ext)
-    for album,number in [('portraits',78),('incident-stills',12),('bugs-stills',12),('kraken-stills',12)]:
+    for album,number in [('portraits',83),('incident-stills',12),('bugs-stills',12),('kraken-stills',12)]:
         yield BASE/album/'index.html'
         images=sorted((BASE/album).glob('[0-9][0-9]-*.png'))
         if [int(p.name[:2]) for p in images]!=list(range(1,number+1)):
@@ -69,8 +69,8 @@ def contents():
         if not name.isascii() or not name.isalnum():raise ValueError(name)
         yield CACHE/'audio'/'effects'/(name+'.wav')
     yield BASE/'lantern-post-ambience.mp3'
-    for take in ('town','drone','concert','duo','march','ambience',*TAKES):yield CACHE/(take+'-score.wav')
-    for lens in ('town','drone','concert','ollama','rabbitmq','elephpant','duo','march'):yield CACHE/(lens+'-camera.json')
+    for take in ('town','drone','concert','duo','march','haven','ambience',*TAKES):yield CACHE/(take+'-score.wav')
+    for lens in ('town','drone','concert','ollama','rabbitmq','elephpant','duo','march','haven'):yield CACHE/(lens+'-camera.json')
     for item in ('tail','chin','gasp','mona'):
         yield CACHE/'control'/(item+'.npy')
         yield CACHE/(item+'.npy')

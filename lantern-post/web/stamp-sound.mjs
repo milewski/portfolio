@@ -14,6 +14,8 @@ import {ear} from './ear.js';
 import {director} from './opening.js';
 import {concert,first,last} from './concert.mjs';
 import {flyalong} from './flyalong.mjs';
+import {lockScore} from './haven.js';
+import {nightFerry,boarding,berth} from './night-ferry.js';
 import {angleFor} from './lens.js';
 import {composition,shotCoordinates} from './making.js';
 
@@ -22,7 +24,8 @@ const read=(file,encoding)=>fs.readFileSync(path('studies/'+file),encoding);
 const fps=60,rate=48000;
 function block(name,duration,overlap){
   const nature=name==='ambience',follow=name==='duo'||name==='march';
-  const shoot=follow?flyalong(name):name==='concert'?concert():director;
+  const ferry=name==='haven';
+  const shoot=ferry?nightFerry:follow?flyalong(name):name==='concert'?concert():director;
   const frames=(duration+overlap)*fps;
   const {nodes}=JSON.parse(read('mesh.json','utf8')),world=new T.Group(),objects=[];
   for(const item of nodes){
@@ -31,6 +34,13 @@ function block(name,duration,overlap){
     if(item.targets)node.weights=item.targets.map(()=>0);
     (objects[item.parent]||world).add(node);
     objects.push(node);
+  }
+  if(ferry){
+    // Use the exact marks carried by the portable harbor. Both the web
+    // mixer and the stereo short therefore follow retimed Blender keys.
+    const bytes=fs.readFileSync(path('digital-haven.glb'));
+    const {nodes}=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+    world.userData.haven=lockScore(nodes.map(o=>o.extras??{}));
   }
   const buf=read('studio/town.reel');
   const reel=parseReel(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));
@@ -74,9 +84,9 @@ function block(name,duration,overlap){
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']});
 try{
   const code=await build({entryPoints:[path('web/dub.js')],bundle:true,format:'iife',globalName:'Mixer',write:false});
-  for(const name of ['town','drone','concert','duo','march','ambience']){
+  for(const name of ['town','drone','concert','duo','march','haven','ambience']){
     if(process.argv.length>2&&!process.argv.includes(name))continue;
-    const nature=name==='ambience',cut=name==='concert',duo=name==='duo',march=name==='march';
+    const ferry=name==='haven',nature=name==='ambience',cut=name==='concert',duo=name==='duo',march=name==='march';
     const duration=nature?192:48,overlap=nature?8:duo||march?1.5:0;
     const calls=block(name,duration,overlap);
     const p=await browser.newPage();
@@ -118,6 +128,9 @@ try{
       if(!['canalL','canalR','reeds','bird0','duo0','duo1','pinion0','pinion1','wheel','pond','brook','spray','plunge1','leap0','scull1','pearl0','pearl1','pearl2','pearl3'].every(k=>takes.includes(k))
         ||takes.some(k=>!/^(canal[LR]|reeds|wheel|bird[0-3]|duo[01]|pinion[01]|leaves|pond|glass|quack[01]|falls|brook|spray|dockwash[01]|paddling|dip|scull[01]|creak[0-2]|wake|splash|(?:drops|flick|leap|plunge|pearl)[0-3])$/.test(k)))
         throw Error('Unexpected ambience cues '+takes);
+    }else if(ferry){
+      const required=['glass','dockwash1','dockwash0','paddling','flick2','drops3','wake'];
+      if(!required.every(n=>takes.includes(n)))throw Error('Night Ferry sound missing '+takes);
     }else if(duo){
       if(!['duo0','duo1','pinion0','pinion1','wheel','leaves','spray','tower'].every(n=>takes.includes(n)))
         throw Error('Air Mail cue missing '+takes);
@@ -142,8 +155,9 @@ try{
     const gain=Math.min(.825/peak,(nature?.052:.073)/rms);
     // Start the short film after the village ambience and the echo buses
     // have had time to settle. Preserve the exact sample of each downbeat.
-    const excerpt=cut?roll.subarray(rate*8*first,rate*8*last):roll;
-    const filter='volume='+gain+(cut?',afade=in:st=0:d=0.21,afade=out:st='+(last-first-.52)+':d=0.52':'');
+    const start=ferry?boarding:first,end=ferry?berth:last;
+    const excerpt=cut||ferry?roll.subarray(rate*8*start,rate*8*end):roll;
+    const filter='volume='+gain+(cut||ferry?',afade=in:st=0:d=0.21,afade=out:st='+(end-start-.52)+':d=0.52':'');
     execFileSync('ffmpeg',[...mix,'-af',filter,'-c:a','pcm_s16le',wave],{input:excerpt,windowsHide:true});
     execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',wave,'-c:a','libmp3lame','-b:a','256k',mp3],{windowsHide:true});
     console.log(name,'60fps · 48k stereo',takes.length,'cues · peak',peak.toFixed(4),'rms',rms.toFixed(4),'gain',gain.toFixed(3));

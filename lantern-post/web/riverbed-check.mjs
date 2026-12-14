@@ -41,7 +41,9 @@ try{
   await open();
   await menu.click();
   const stops=p.locator('#stops button'),cargo=stops.nth(28);
-  assert.equal(await stops.count(),32);
+  assert.equal(await stops.count(),34);
+  assert.match(await stops.nth(32).textContent(),/^Digital Haven/);
+  assert.match(await stops.nth(33).textContent(),/^Return gate/);
   assert.equal(await cargo.getAttribute('aria-current'),'true');
   assert(await p.locator('#routes').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight+1));
   await cargo.click();await settle();
@@ -66,8 +68,10 @@ try{
   assert.equal(await p.locator('#where').innerText(),'Raspberry Pi');
   await p.keyboard.press('ArrowRight');await settle();
   assert.equal(await p.locator('#where').innerText(),'Concert organ');
-  await p.keyboard.press('ArrowRight');await settle();
-  assert.equal(await p.locator('#where').innerText(),'Lantern Post');
+  for(const name of ['Digital Haven','Return gate','Lantern Post']){
+    await p.keyboard.press('ArrowRight');await settle();
+    assert.equal(await p.locator('#where').innerText(),name);
+  }
   await jump();
   await p.keyboard.press('ArrowLeft');await settle();
   assert.equal(await p.locator('#where').innerText(),'Waterwheel');

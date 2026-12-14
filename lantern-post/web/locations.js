@@ -10,8 +10,15 @@ import {whistles} from './duo.js';
 const {abs,sin,cos,min,max,sqrt,PI}=Math;
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=(v,d)=>v-d*Math.floor(v/d);
 const tapTimes=[.875,1.461,2.057,7.513,8.105,8.741,9.32,14.721,15.314,15.937,27.18,27.489];
+// Distances from each threshold in metres. The glass take is E6.
+// A D major call at the east mouth resolves an octave higher on return.
+const portals=[
+  ['eastGate','dockwash1',.682,[[-1.16,74,.093],[-.534,78,.078],[0,81,.087]]],
+  ['westGate','dockwash0',.813,[[-1.57,76,.066],[-1.12,78,.071],[-.67,81,.079],[0,86,.077]]]
+];
 
-export function locations({sources:src,head,listen},bus){
+const receiptNotes=[81,85,86,90,93,98];
+export function locations({sources:src,head,listen,havenMarks},bus){
   let prev=-1,stamp='',flight='',roll=0;
   const marks=new Map(),tracks=new Map();
   const sync=contacts(src,one,head.measure);
@@ -47,7 +54,10 @@ export function locations({sources:src,head,listen},bus){
     const distance=last==null?0:wrap(value-last,length);
     const play=trigger&&distance>1e-7&&distance<min(length*.5,.527);
     return (at,...args)=>{
-      if(play&&wrap(value-at,length)<distance-1e-8)one(...args);
+      // Treat a key within floating-point noise of the current time
+      // as reached. Use the same tolerance at the previous frame so a
+      // quantized position at the loop join cannot fire twice or skip.
+      if(play&&wrap(value-at+1e-8,length)<distance)one(...args);
     };
   }
   function wildlife(t,light){
@@ -109,6 +119,45 @@ export function locations({sources:src,head,listen},bus){
     sky.raised=false;
     const n=sky.count++,effort=clamp(.19*sky.speed+.097*sky.velocity.z);
     one('pinion'+((n+(n>>2))%2),'sky',.048+.038*effort,.926+.128*effort+.052*sin(2.28*n),3.56,'nature');
+  }
+  function haven(t,incident,lap){
+    // Sparse reflections in the stone mouths belong to the background
+    // mix, even while Moby is loading or the village clock is interrupted.
+    const air=strip('havenAir',t,24);
+    air(2.51,'glass','eastGate',.038,.44545,4.71,'nature');
+    air(3.19,'glass','eastGate',.023,.66742,4.28,'nature');
+    air(8.66,'glass','westGate',.033,.5,4.62,'nature');
+    air(9.49,'glass','westGate',.022,.74915,4.31,'nature');
+    air(13.32,'glass','eastGate',.028,.56123,4.53,'nature');
+    air(21.73,'glass','westGate',.032,.44545,4.41,'nature');
+
+    if(havenMarks&&!incident){
+      const beat=strip('glassStream',lap);
+      const nearest=src.eastGate.distance<src.westGate.distance?'eastGate':'westGate';
+      for(const at of havenMarks.splashes){
+        beat(at,'flick2',nearest,.114,1.239,4.64,'water');
+        beat(at+.108,'drops3',nearest,.081,1.311,3.76,'water');
+      }
+      // Each receipt at the exchange lights one ring and plays one note.
+      for(let i=0;i<havenMarks.receipts.length;i++){
+        beat(havenMarks.receipts[i],'glass','eastGate',.049,2**((receiptNotes[i]-88)/12),6.18);
+      }
+    }
+
+    // Read the performed position so the sound follows the swimming
+    // clock. At about 3 m/s the cue strip rejects the hidden jump between
+    // mouths as a seek. Each note decays at its own fixed gate.
+    const {whale}=src,x=whale.point.x;
+    const crossing=strip('havenPass',x/3);
+    for(const [where,water,pace,chord] of portals){
+      const centre=src[where].point.x;
+      const swell=incident||!whale.visible?0:gate(x-centre,-2.85,-.37,.26,2.76);
+      bed(water,where,.062+.151*swell,pace+.244*swell,5.26,'water',0,where);
+      if(!swell)continue;
+      crossing((centre-.67)/3,'wake',where,.157,pace,7.46,'water');
+      for(const [offset,note,level] of chord)
+        crossing((centre+offset)/3,'glass',where,level,2**((note-88)/12),8.93);
+    }
   }
   function village(t,post,dusk){
     const own=strip('village',t),round=strip('twelve',t,12);
@@ -296,6 +345,7 @@ export function locations({sources:src,head,listen},bus){
     bus.listen?.(head,src);
     if(latch)watch();
     wildlife(now,dusk);
+    haven(now,incident,boat?.lap);
     const prevDay=marks.get('day');
     const continuing=trigger&&prevDay!=null&&abs(day-prevDay)<.41;
     marks.set('day',day);

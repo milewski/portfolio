@@ -77,6 +77,7 @@ export function ear(world){
     registry:[12.651,-4.27,2.51],roof:[-8.834,-2.488,5.13],sign:[10.837,-2.362,4.809],
     crates:[-8.648,-5.505,1.714],berth:[-6.08,-7.035,1.694],
     westJetty:[-8.697,-6.404,.06],eastJetty:[7.427,-6.038,.06],sluice:[4.866,-3.543,.047],
+    eastGate:[16.45,-7.979,1.75],westGate:[-16.984,-7.979,1.75],
     redBridge:[-.08,1.37,1.934],highBridge:[.136,4.887,1.457],cedar:[-9.826,-10.97,3.183]
   }))mark(name,null,V(...xyz));
   for(let i=0;i<4;i++){
@@ -135,5 +136,5 @@ export function ear(world){
       measure(s);
     }
   }
-  return {sources,head,listen};
+  return {sources,head,listen,havenMarks:world.userData?.haven};
 }

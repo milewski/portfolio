@@ -29,7 +29,7 @@ export function pigments(){
     time:{value:0},mirror:{value:1},selected:{value:0},dusk:{value:.17},
     courierInverse:{value:new T.Matrix4()},roving:{value:new T.Vector4()},
     marchInverse:{value:new T.Matrix4()},procession:{value:new T.Vector4()},paradeInk:{value:new T.Vector2(-1,-1)},
-    watchBase:{value:new T.Vector4()},
+    watchBase:{value:new T.Vector4()},locks:{value:new T.Vector3(16.45,-16.984,-7.979)},
     soles:{value:Array.from({length:8},()=>new T.Vector3())},
     sunDir:{value:new T.Vector3()},lightView:{value:new T.Matrix4()},sunMap:{value:null},
     shadowStep:{value:1/2048},reflection:{value:null},bedMap:{value:null},echo:{value:new T.Vector4()},rings:{value:Array.from({length:4},()=>new T.Vector4())},phosphor:{value:new T.Vector3()},size:{value:new T.Vector2()},
@@ -92,9 +92,9 @@ export function pigments(){
     }`,
     fragmentShader:`
     uniform float time,mirror,dusk,sunlight,fill,windowLight,fog,shadowStep,wire,swarm,outbreak;
-    uniform vec3 sunDir,direction;
+    uniform vec3 sunDir,direction,locks;
     uniform mat4 courierInverse,marchInverse;
-    uniform vec4 roving,procession,watchBase;
+    uniform vec4 roving,procession,watchBase,swimmer;
     uniform vec2 paradeInk;
     uniform vec3 soles[8];
     uniform float focus;
@@ -317,6 +317,19 @@ export function pigments(){
           c*=1.-(.411*small+.167*soft)*(1.-smoothstep(.047,.153,abs(deck.z)));
         }
       }
+      // Local light leaks only onto the stone, the deck edge and the
+      // passing swimmer. The height follows the seventeen keystones.
+      float lockX=pos.x>0.?locks.x:locks.y;
+      vec2 setback=vec2(abs(pos.x-lockX),pos.y-locks.z);
+      if(setback.x<3.65&&abs(setback.y)<3.57&&pos.z<5.08){
+        float edge=length(vec2(setback.y,max(.0,pos.z-2.76)*1.46))-1.96;
+        float pass=1.-smoothstep(1.845,5.361,abs(swimmer.x-lockX));
+        float cone=exp(-1.14*setback.x*setback.x-2.91*max(edge,.0));
+        float reach=exp(-1.6*abs(edge)-1.5*setback.x);
+        float lit=max(0.,N.x*sign(lockX));
+        c+=vec3(.049,.238,.36)*(reach*1.33+cone*(.15+.683*lit))*(.69+.37*dusk+.23*pass);
+        c+=vec3(.273,.054,.164)*cone*(.21+.46*lit)*(1.-smoothstep(0.,4.52,pos.z));
+      }
       vec3 farCol=mix(vec3(1.,.834,.661),vec3(.466,.719,.829),smoothstep(-.075,.144,-V.z));
       farCol=mix(farCol,vec3(.078,.143,.293),pow(dusk,1.46));
       float depth=dot(pos-eye,vec3(direction.xy,direction.z*mirror));
@@ -380,7 +393,7 @@ export function pigments(){
     fragmentShader:`
     varying vec3 pos;
     uniform float time,dusk,windowLight,dip,fog,focus,clarity;
-    uniform vec3 direction;
+    uniform vec3 direction,locks;
     uniform vec4 swimmer,undertow,echo,rings[4];
     uniform vec2 size;
     uniform sampler2D reflection,sunMap,bedMap;
@@ -494,6 +507,23 @@ export function pigments(){
       float bridge=exp(-.24*pow(abs(pos.y+.343),2.))*exp(-.135*pos.x*pos.x);
       float chop=smoothstep(.551,.801,ripple+.104*sin(q.x*16.66+base*6.2));
       color+=vec3(.961,.427,.083)*(wick*.512+bridge*.498)*windowLight*(.18+.73*dusk)*chop;
+      // The canal carries the portal glow back to the village. Bright
+      // interference runs away from the crossing, then settles to glass.
+      float lockX=q.x>0.?locks.x:locks.y;
+      vec2 deck=abs(q-vec2(lockX,locks.z));
+      if(deck.x<5.6&&deck.y<3.552){
+        float shore=1.-smoothstep(1.745,2.922,deck.y);
+        float spray=1.-smoothstep(1.2,4.61,abs(swimmer.x-lockX));
+        float reach=exp(-.376*deck.x*deck.x)*shore;
+        float r=deck.x+.27*slope;
+        float wave=.5+.5*cos(17.*r-13.08997*time+4.*slope);
+        vec3 seam=mix(vec3(.151,.084,.471),vec3(.067,.557,.689),ripple);
+        float rim=exp(-6.*abs(deck.y-1.916)-.582*deck.x);
+        color=mix(color,mix(seam*.71,refl,.593),.818*reach);
+        color+=vec3(.011,.571,.716)*(rim*(.39+.43*wave)+reach*(.026+.119*wave));
+        color+=vec3(.248,.684,.873)*spray*(.611+.317*contact)*pow(wave,5.)*shore*exp(-.432*deck.x);
+        color+=vec3(.117,.588,.603)*exp(-abs(r)*16.84)*shore;
+      }
       // Match haze at the two banks. The long-lens view from the drone
       // otherwise sees a hard seam between a misty hillside and the river.
       float depth=dot(pos-cameraPosition,direction);

@@ -6,6 +6,12 @@
 
 Follow Composer and FrankenPHP across the bridge. The conductor leaps onto the organ bench, plays a duet with the green elephant and jumps back into the saddle. Above the canal, Duo circles the clock tower while Ferris fits an ESP32 to a freshly printed drone. The Three.js village runs offline.
 
+At the far end of the canal, the red bridge opens onto Digital Haven. Look through the arch to see a tram weaving between the towers. Follow Moby across the threshold as six code crates rise from the deck and race towards the exchange.
+
+![Moby and Traefik approach the glowing arch beneath the bridge](lantern-post/portraits/81-night-ferry.png)
+
+[Digital Haven](lantern-post/README.md#digital-haven) · [Edit the harbour in Blender](lantern-post/digital-haven.blend) · [Animated GLB](lantern-post/digital-haven.glb) · [Night Ferry, 28 seconds](lantern-post/lantern-post-haven.mp4)
+
 ![Composer conducts a parade on FrankenPHP above the harbour](lantern-post/composer-frankenphp-parade.png)
 
 [The Brass Parade](lantern-post/README.md#the-brass-parade) · [Blender project](lantern-post/composer-frankenphp.blend) · [Animated GLB](lantern-post/composer-frankenphp.glb) · [48-second film](lantern-post/lantern-post-march.mp4) · [Study album](lantern-post/march-studies/)
@@ -19,6 +25,8 @@ git lfs install --local
 git lfs pull --include="lantern-post/lantern-post.html"
 node lantern-post/web/local.mjs 4788
 ```
+
+[Catch the ferry](http://localhost:4788/?view=32&t=36.5), [look inside Digital Haven](http://localhost:4788/?view=32&inside&t=20) or [watch the return](http://localhost:4788/?view=33&t=41.1). Use the bracket keys to switch arches. Click the city to lean in and press **Escape** to step back.
 
 Open [the village](http://localhost:4788/), [ride with Composer](http://localhost:4788/?view=8&t=15.4), [fly with Duo](http://localhost:4788/?view=29&t=4.7), [find the post office stickers](http://localhost:4788/?photo=69) or [watch the PHP balloon concert](http://localhost:4788/?view=24&t=20.6). Click Composer or FrankenPHP or press **8** to follow the parade. Press **Y** to fly with Duo and **Home** to return. Press **S** for sound and **D** for the inspector. `npm run lantern-post` starts the same loopback server. The viewer needs no npm packages.
 
