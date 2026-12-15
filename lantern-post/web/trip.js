@@ -12,7 +12,7 @@ const ease=t=>t<.5?4*t*t*t:1-4*(1-t)**3;
 const cut=t=>Math.max(0,Math.min(1,t));
 const mix=(a,b,x)=>a+(b-a)*x;
 
-export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
+export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
   const canvas=renderer.domElement,quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const tip=$('tip'),routes=$('routes');
   const stops=[
@@ -31,7 +31,7 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
     ['Android','marketIcon',6.553,-5.914,1.612,4.823,-15,14],
     ['Exchange','coinIcon',-9.401,-2.701,4.528,7.863,11,5],
     ['PyTorch','workshopIcon',11.047,-2.936,4.626,2.284,-16,7],
-    ['Unsloth','monitorIcon',-10.77,-4.183,2.386,4.161,79.8,19.65],
+    ['Unsloth','monitorIcon',-10.394,-4.107,2.397,2.64,32.6,19],
     ['Loading bay','cratesIcon',-8.99,-6.029,1.487,11.699,5.38,22.7],
     ['Clockmaker’s lane','bridgeIcon',-3.213,3.498,1.68,17.739,10.336,56.83],
     ['Snapmaker U1','workshopIcon',10.892,-3.764,2.385,4.963,-41.41,21.118],
@@ -64,6 +64,20 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
     dollyAim.set(0,0,-radius).applyQuaternion(dollyQ).add(dollyEye);
     return walkPose;
   }
+  const mode=$('deskMode');
+  const byDesk=()=>selected===9||selected===18;
+  let writing=false;
+  function captureKeys(on){
+    writing=on;
+    mode.hidden=!on&&!byDesk();
+    mode.setAttribute('aria-pressed',String(on));
+    mode.setAttribute('aria-keyshortcuts',on?'Escape':'Enter');
+    mode.querySelector('span').textContent=on?'Esc':'Type';
+    mode.dataset.hint=on?'Release keyboard · Esc':'Type with Unsloth · Enter';
+    if(on)canvas.focus({preventScroll:true});
+  }
+  window.typingStatus=()=>({...keyboard.inspect(),focused:writing});
+  mode.onclick=()=>{captureKeys(!writing);canvas.focus({preventScroll:true})};
   const keycaps=switches({world,cam,u,mark,renderer,target,clock,names});
   const extraKeys=['R','X','G','E','K','A','T','U','I','J','Z','Q'];
   const jumpByLabel=new Map([...followTarget,['Raspberry Pi',30],['Snapmaker U1',21],['ZSA Moonlander',9],['Ferris',10],
@@ -147,7 +161,7 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
     const button=document.createElement('button');
     button.innerHTML='<svg><use href="#'+icon+'"/></svg>'+name+(i===duo?'<kbd>Y</kbd>':i===cargo?'<kbd>W</kbd>':i<walk+3?'<kbd>'+(i>=walk?'↝':extraKeys[i-10]??i)+'</kbd>':'');
     if(i>=haven)button.innerHTML+='<kbd>'+gateKeys[i-haven]+'</kbd>';
-    button.onclick=()=>{travel(i);if(i>=haven)canvas.focus({preventScroll:true})};$('stops').append(button);return button;
+    button.onclick=()=>{travel(i);if(i>=haven||byDesk())canvas.focus({preventScroll:true})};$('stops').append(button);return button;
   });
   function routeList(open){
     routes.hidden=!open;$('scene').setAttribute('aria-expanded',open);
@@ -158,7 +172,8 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
   }
   function locationLabel(){
     stopEls.forEach((el,i)=>el.setAttribute('aria-current',i===selected));
-    framing.desk=selected===18||isFollowShot(selected);
+    framing.desk=isFollowShot(selected);
+    captureKeys(false);
     framing.parade=selected===march;
     $('where').textContent=stops[selected][0];
     if(selected===7){
@@ -169,6 +184,8 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
       canvas.setAttribute('aria-description',inside?
         'Looking into Digital Haven. Click the city or press Escape to step back to the arch.':
         'Click the portal or press Enter to look through the arch into Digital Haven.');
+    }else if(byDesk()){
+      canvas.setAttribute('aria-description','Tap the Moonlander or press Enter to type with Unsloth. Escape releases the keyboard.');
     }else canvas.removeAttribute('aria-description');
     $('scene').querySelector('use').setAttribute('href','#'+stops[selected][1]);
   }
@@ -204,7 +221,7 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
     const aim=orbit.target.clone(),eye=cam.position.clone();
     // Spherical interpolation keeps long moves from cutting through the water.
     const v=eye.clone().sub(aim);
-    trip={portrait:framing.blend,lock:framing.lock,aim,eye,r:v.length(),a:Math.atan2(v.x,-v.y),b:Math.atan2(v.z,Math.hypot(v.x,v.y)),to,start:performance.now()};
+    trip={portrait:framing.blend,lock:framing.lock,keys:framing.keys,aim,eye,r:v.length(),a:Math.atan2(v.x,-v.y),b:Math.atan2(v.z,Math.hypot(v.x,v.y)),to,start:performance.now()};
     mark();clearPick();routeList(false);
   }
   // Only a visible hit on the desk or the keyboard on Beacon hill
@@ -268,6 +285,7 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
       const dest=trip.to||destination();
       const t=quiet.matches?1:cut((now-trip.start)/989),s=ease(t),v=dest.eye.clone().sub(dest.aim);
       framing.blend=trip.portrait*(1-s);
+      framing.keys=mix(trip.keys,selected===18?1:0,s);
       framing.lock=mix(trip.lock,selected>=haven&&!inside&&!trip.to?1:0,s);
       const da=Math.atan2(v.x,-v.y)-trip.a;
       const canal=gateSize&&swingAcross(trip,dest);
@@ -320,6 +338,26 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
   $('expand').onclick=async()=>{
     if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();
   };
+  // This listener precedes view, encounter and sound shortcuts. Capture
+  // only after a deliberate desk gesture and never trap browser shortcuts,
+  // IME composition, Tab navigation or input fields.
+  addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
+       clock.flight?.active||!orbit.enabled||!routes.hidden||dev.open||
+       e.target.closest('button,input,select,textarea,[contenteditable]'))return;
+    if(!writing&&(!byDesk()||e.key!=='Enter'||e.repeat))return;
+    if(writing&&e.key==='Tab'){captureKeys(false);return}
+    if(e.key!=='Escape'&&e.key!=='Enter'&&e.key!=='Backspace'&&e.key!=='Delete'&&
+       !/^[ -~]$/.test(e.key))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.key==='Escape'){captureKeys(false);return}
+    if(!writing){captureKeys(true);return}
+    if(keyboard.key(e.key)){interacted();mark()}
+  },true);
+  addEventListener('blur',()=>{if(writing)captureKeys(false)});
+  addEventListener('pointerdown',e=>{
+    if(writing&&e.target!==canvas&&!mode.contains(e.target))captureKeys(false);
+  },true);
   addEventListener('keydown',e=>{
     if(clock.flight?.active||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
     if(e.key==='Escape'&&!routes.hidden){routeList(false);$('scene').focus();return}
@@ -392,6 +430,7 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
     dev.picked(performance.now()-start);
   }
   canvas.addEventListener('pointermove',e=>{
+    if(writing&&down&&Math.hypot(down[0]-e.clientX,down[1]-e.clientY)>=6)captureKeys(false);
     if(down&&(watchSize||gateSize)&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>=6){
       gateSize=watchSize=null;trip=null;
     }
@@ -406,6 +445,12 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
         nav.anchor(e.clientX,e.clientY).then(hit=>{
           if(!hit.seen||!orbit.enabled||!clock.flight)return;
           const name=names[hit.tech],gate=gateIndex(hit.tech);
+          if(!dev.open&&routes.hidden&&
+             ((name==='ZSA Moonlander'&&hit.z<7&&keyboard.tap(hit.point))||
+              (name==='Unsloth'&&hit.z<7&&keyboard.key('u')))){
+            captureKeys(true);mark();return;
+          }
+          if(writing)captureKeys(false);
           if(gate>=0){inspectGate(gate);return}
           if(hit.tech===keepsake.id||(!hit.tech&&e.pointerType==='touch'&&keepsake.near(hit.point))){inspectWatch();return}
           if(followTarget.has(name)){travel(followTarget.get(name));return}
@@ -424,9 +469,10 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
     if(!watchSize&&!gateSize)trip=null;
   });
   const nav=navigation({renderer,cam,orbit,target,lensAngle,quiet,mark,
-    onWheel(){trip=null;gateSize=watchSize=null;follow=false;clearPick()},
+    onWheel(){if(writing)captureKeys(false);trip=null;gateSize=watchSize=null;follow=false;clearPick()},
     onAnchor:startTracking,
     onPoint(pose,hit){
+      if(hit.z<7&&['ZSA Moonlander','Unsloth'].includes(names[hit.tech]))return;
       if(hit.tech===keepsake.id||keepsake.moving||gateIndex(hit.tech)>=0)return;
       gateSize=watchSize=null;
       const name=names[hit.tech];
@@ -450,17 +496,19 @@ export function guide({renderer,cam,world,keepsake,locks,dolly,orbit,target,u,pa
   if(viewId!==null&&/^\d{1,2}$/.test(viewId)&&Number(viewId)<stops.length){
     travel(Number(viewId),params.has('inside'));trip.start-=1030;updateCamera(performance.now());
   }
+  if(params.has('type')&&byDesk())captureKeys(true);
   let lastInput=-Infinity;
   const interacted=()=>{lastInput=performance.now()};
   for(const event of ['pointerdown','wheel','pointerup'])canvas.addEventListener(event,interacted,{passive:true});
   function hold(locked){
+    if(locked)captureKeys(false);
     clearPick();down=null;
     routeList(false);nav.cancel();orbit.enabled=!locked;
     if(locked&&document.activeElement.closest('#routes,#dock'))canvas.focus({preventScroll:true});
     if(!locked&&document.activeElement.closest('#startEvent,#skip,#timeline'))canvas.focus({preventScroll:true});
   }
   function canStart(){
-    return !trip&&!keepsake.moving&&!down&&!night&&routes.hidden&&!dev.open&&performance.now()-lastInput>1630;
+    return !keyboard.active&&!trip&&!keepsake.moving&&!down&&!night&&routes.hidden&&!dev.open&&performance.now()-lastInput>1630;
   }
   return {dev,pick,verts,updateCamera,attachPortrait,setPlay,canStart,hold,travel};
 }

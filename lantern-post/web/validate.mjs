@@ -1,10 +1,10 @@
-// Validate the thirteen portable scenes and both internal animation libraries.
+// Validate the fourteen portable scenes and both internal animation libraries.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {validateBytes} from 'gltf-validator';
 const root=new URL('../',import.meta.url);
 const assets=['lantern-post','lantern-post-bugs','lantern-post-kraken','lantern-post-cve',
-  'compose-kraken','paper-mite','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven','studies/theatre/actor','studies/theatre/sheets'];
+  'compose-kraken','paper-mite','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven','unsloth','studies/theatre/actor','studies/theatre/sheets'];
 for(const name of assets){
   const bytes=fs.readFileSync(new URL(name+'.glb',root));
   const {issues}=await validateBytes(new Uint8Array(bytes),{maxIssues:2000});

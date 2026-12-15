@@ -12,6 +12,8 @@ import {delivery} from './route.js';
 import {locations} from './locations.js';
 import {ear} from './ear.js';
 import {director} from './opening.js';
+import {handsOff,taps,seconds} from './typing-film.js';
+import {session} from './typing-session.js';
 import {concert,first,last} from './concert.mjs';
 import {flyalong} from './flyalong.mjs';
 import {lockScore} from './haven.js';
@@ -25,7 +27,8 @@ const fps=60,rate=48000;
 function block(name,duration,overlap){
   const nature=name==='ambience',follow=name==='duo'||name==='march';
   const ferry=name==='haven';
-  const shoot=ferry?nightFerry:follow?flyalong(name):name==='concert'?concert():director;
+  const visitor=name==='typing'?session():null;
+  const shoot=visitor?handsOff:ferry?nightFerry:follow?flyalong(name):name==='concert'?concert():director;
   const frames=(duration+overlap)*fps;
   const {nodes}=JSON.parse(read('mesh.json','utf8')),world=new T.Group(),objects=[];
   for(const item of nodes){
@@ -76,7 +79,13 @@ function block(name,duration,overlap){
     // Both follow films have Blender cameras. Keep the full-precision
     // source keys intact when recording their listener paths.
     if(!follow)shots.push([...cam.position.toArray(),...cam.quaternion.toArray(),cam.fov,range]);
-    if(i<frames)field.update(t,cam,range,light,t,delivery(t),t+.18,t,'',air?{mode:'build'}:null);
+    const boat=delivery(t);
+    if(visitor){
+      const cap=taps.get(i);
+      if(cap)visitor.press(boat,/[st!]/.test(cap)?-1:1,cap);
+      boat.typing=visitor.step(1/fps)?.state;
+    }
+    if(i<frames)field.update(t,cam,range,light,t,boat,t+.18,t,'',air?{mode:'build'}:null);
   }
   if(shots.length)fs.writeFileSync(path('studies/'+name+'-camera.json'),JSON.stringify(shots));
   return calls;
@@ -84,10 +93,10 @@ function block(name,duration,overlap){
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']});
 try{
   const code=await build({entryPoints:[path('web/dub.js')],bundle:true,format:'iife',globalName:'Mixer',write:false});
-  for(const name of ['town','drone','concert','duo','march','haven','ambience']){
+  for(const name of ['town','drone','concert','duo','march','haven','ambience','typing']){
     if(process.argv.length>2&&!process.argv.includes(name))continue;
     const ferry=name==='haven',nature=name==='ambience',cut=name==='concert',duo=name==='duo',march=name==='march';
-    const duration=nature?192:48,overlap=nature?8:duo||march?1.5:0;
+    const duration=name==='typing'?seconds:nature?192:48,overlap=nature?8:duo||march?1.5:0;
     const calls=block(name,duration,overlap);
     const p=await browser.newPage();
     await p.setContent('<script id="tapeIndex" type="application/json">'+read('audio/locations.json','utf8')+'</script>'+
@@ -128,6 +137,9 @@ try{
       if(!['canalL','canalR','reeds','bird0','duo0','duo1','pinion0','pinion1','wheel','pond','brook','spray','plunge1','leap0','scull1','pearl0','pearl1','pearl2','pearl3'].every(k=>takes.includes(k))
         ||takes.some(k=>!/^(canal[LR]|reeds|wheel|bird[0-3]|duo[01]|pinion[01]|leaves|pond|glass|quack[01]|falls|brook|spray|dockwash[01]|paddling|dip|scull[01]|creak[0-2]|wake|splash|(?:drops|flick|leap|plunge|pearl)[0-3])$/.test(k)))
         throw Error('Unexpected ambience cues '+takes);
+    }else if(name==='typing'){
+      const required=['key0','key1','key2','key3','key4','peep','marchBreath1','stop'];
+      if(!required.every(n=>takes.includes(n)))throw Error('Missing desk sound '+takes);
     }else if(ferry){
       const required=['glass','dockwash1','dockwash0','paddling','flick2','drops3','wake'];
       if(!required.every(n=>takes.includes(n)))throw Error('Night Ferry sound missing '+takes);

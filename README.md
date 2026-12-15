@@ -6,6 +6,12 @@
 
 Follow Composer and FrankenPHP across the bridge. The conductor leaps onto the organ bench, plays a duet with the green elephant and jumps back into the saddle. Above the canal, Duo circles the clock tower while Ferris fits an ESP32 to a freshly printed drone. The Three.js village runs offline.
 
+At the west quay, Unsloth types the code that becomes Moby’s cargo. Slip an extra letter into the editor and watch the right paw reach for Backspace. Keep typing to see how long Unsloth stays patient.
+
+[![Unsloth types, throws both paws up, then fixes the code](lantern-post/unsloth.webp)](lantern-post/README.md#hands-off)
+
+[Hands Off!](lantern-post/README.md#hands-off) · [Edit the desk in Blender](lantern-post/unsloth.blend) · [Animated GLB](lantern-post/unsloth.glb) · [12-second film with sound](lantern-post/lantern-post-typing.mp4)
+
 At the far end of the canal, the red bridge opens onto Digital Haven. Look through the arch to see a tram weaving between the towers. Follow Moby across the threshold as six code crates rise from the deck and race towards the exchange.
 
 ![Moby and Traefik approach the glowing arch beneath the bridge](lantern-post/portraits/81-night-ferry.png)
@@ -25,6 +31,8 @@ git lfs install --local
 git lfs pull --include="lantern-post/lantern-post.html"
 node lantern-post/web/local.mjs 4788
 ```
+
+[Type with Unsloth](http://localhost:4788/?view=18&type) or [inspect the split keyboard](http://localhost:4788/?view=9). At either desk view, press **Enter** to type and **Esc** to release the keyboard. **I** brings you back to the desk from the village.
 
 [Catch the ferry](http://localhost:4788/?view=32&t=36.5), [look inside Digital Haven](http://localhost:4788/?view=32&inside&t=20) or [watch the return](http://localhost:4788/?view=33&t=41.1). Use the bracket keys to switch arches. Click the city to lean in and press **Escape** to step back.
 

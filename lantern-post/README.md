@@ -1,6 +1,6 @@
 # Lantern Post
 
-[Open the village](lantern-post.html) · [Visit Digital Haven](lantern-post.html?view=32&t=36.5) · [Join the parade](lantern-post.html?view=8&t=15.4) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
+[Open the village](lantern-post.html) · [Type with Unsloth](lantern-post.html?view=18&type) · [Visit Digital Haven](lantern-post.html?view=32&t=36.5) · [Join the parade](lantern-post.html?view=8&t=15.4) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
 
 ![Lantern Post at dusk](lantern-post-banner.png)
 
@@ -16,6 +16,7 @@ To preview over HTTP, run `node web/local.mjs 4788` from the folder containing t
 
 | Visit on localhost | What to try |
 | --- | --- |
+| [Hands Off!](http://localhost:4788/?view=18&type) · [Portrait](http://localhost:4788/?photo=7) | Tap a key, then hold one down. Watch the monitor while Unsloth undoes your changes. Press **Esc** to release the keyboard. |
 | [Digital Haven](http://localhost:4788/?view=32&t=36.5) · [Inside the arch](http://localhost:4788/?view=32&inside&t=20) · [Homeward bound](http://localhost:4788/?view=33&t=41.1) | Click the city to look inside. Press **S** to hear the gates and **Escape** to return to the arch. |
 | [Composer & FrankenPHP](http://localhost:4788/?view=8&t=15.4) · [Bridge portrait](http://localhost:4788/?photo=13) | Click either performer or press **8**. Listen for the trumpet answering the organ. |
 | [Fly with Duo](http://localhost:4788/?view=29&t=4.7) · [Post office stickers](http://localhost:4788/?photo=69) | Click the green owl or press **Y**. Press **S** to hear Duo whistle. **Home** brings you back. |
@@ -27,6 +28,28 @@ To preview over HTTP, run `node web/local.mjs 4788` from the folder containing t
 | [RabbitMQ](http://localhost:4788/?view=23&t=5.6) · [GitHub & Ollama](http://localhost:4788/?view=22&t=2.6) · [The elePHPant](http://localhost:4788/?view=24&t=21) | Follow the couriers along the clockmaker’s lane, past the mill and over both crossings. |
 | [Drone build](http://localhost:4788/?build) · [Handoff](http://localhost:4788/?build=22.61) · [Flight](http://localhost:4788/?fly) | Follow the frame through the workshop, then take over in midair. |
 | [The Paper Mite](http://localhost:4788/?cve) · [Uncaught Exceptions](http://localhost:4788/?bugs) · [The Great Pull Request](http://localhost:4788/?kraken) | Play an encounter immediately. Choose sound or silent playback at the opening prompt. |
+
+## Hands Off!
+
+[Type with Unsloth](http://localhost:4788/?view=18&type) · [Watch the 12-second film](lantern-post-typing.mp4) · [Look down at the keys](http://localhost:4788/?view=9) · [Inspect the stool](http://localhost:4788/?x=-10.176&y=-3.342&z=1.646&distance=2.552&yaw=95&tilt=27&t=1.03&dusk=.236&seed=0&calm)
+
+![Unsloth glances at the screen while the two paws type on the Moonlander](portraits/07-unsloth.png)
+
+Watch the cursor on the LG display. The code keeps coming as the next crate rolls onto the belt. Tap a switch, or press **I** to visit the desk and **Enter** to type. One stray letter earns a puzzled glance. A second one brings out a warning claw. Five in quick succession send both paws into the air. Hold a key to give Unsloth more mistakes to fix. You can interrupt a correction, too.
+
+**Esc** releases the keyboard. Turn on sound with **S** outside typing mode to hear the switches on each half of the board, the heavier Backspace and Unsloth’s grumbles. Guest input appears briefly on the monitor. Only the last 12 mistaken characters are kept in memory for the edit. The page never saves or transmits what you type. For a quiet stretch without encounters, use the [uninterrupted desk view](http://localhost:4788/?view=18&type&calm).
+
+[Transparent loop, 480 × 400](unsloth.webp) · [960 × 800](unsloth-loop.webp) · [At work](unsloth.png) · [Puzzled](unsloth-puzzled.png) · [A warning](unsloth-warning.png) · [The outburst](unsloth-angry.png) · [3D portrait](http://localhost:4788/?photo=7)
+
+### Editing the desk
+
+Open [unsloth.blend](unsloth.blend) and jump between timeline markers. The first strip previews the regular shift. The three reactions each have a look, a six-strike Backspace loop and a rewrite. The [GLB](unsloth.glb) carries the same actions. The complete 48-second shift lives in [lantern-post.blend](lantern-post.blend).
+
+- The [face](source/unsloth.py) includes the honey hood, cream cheeks, cocoa patches, green irises and moving lashes. The [seated pose](source/typist.py) shares an origin with the stool. The front of the cushion ends behind the knees. The boots sit on a brass-bound footboard.
+- The [split board](source/keyboard.py) has 72 independent switches. [Finger targets](web/typing-score.js) drive [the arm poses](web/typing-pose.js) used to key the Blender actions. Each fingertip meets a moving key at the bottom of a stroke.
+- The [visitor controller](web/typing-session.js) picks a reaction from the [saved takes](source/studio/typing.py). The [player](web/typing-live.js) blends back to the shift. The [editor](web/editor.js) and [positional sound](web/locations.js) follow the same contacts.
+- After editing reaction keyframes in Blender, save the desk file and run `uv run --no-project --python 3.12 python source/build.py typing-export viewer`. Use `typing-stills typing-loop typing-film` to reprint the four transparent poses, the 6.4-second loop and the film. The [loop recorder](web/typing-loop.mjs) sends five keypresses to the same controller used in the village. Blender renders the resulting performance. The `typing` target recreates the desk file from the village model and will replace hand edits.
+- For a change to the underlying character or furniture, edit the sources above and use the full rebuild described below. Run `node web/typing-check.mjs` for contacts and timing and `node web/typing-player.mjs` for touch and keyboard input. The `verify` target also checks the chair, legs and worktop in both the regular and reaction takes.
 
 ## Digital Haven
 
@@ -183,6 +206,7 @@ Scroll over a detail to move towards its visible surface. Hover or tap a marked 
 | `[` · `]` | Digital Haven · Return gate |
 | **Enter** · **Escape** | At either arch, look inside · Step back |
 | **Left** · **Right** | Cycle through 34 views, including the two portals, four walking routes, the flight and four water close-ups |
+| **Enter** · **Esc** | Type at the Unsloth or Moonlander stop · Release the keyboard |
 | **Space** · **L** | Pause or resume · Cycle dusk, night and day |
 | **S** · **N** | Toggle sound · Sound settings |
 | **C** · **B** · **O** | CVE · Coding bugs · Compose Kraken |
@@ -236,10 +260,11 @@ Use `?seed=0` to match the film and Blender manifest. Other nonzero integer seed
 
 [Profile banner, 2164 × 727](lantern-post-banner.png) · [Double size, 4328 × 1454](lantern-post-banner@2x.png) · [Closer crop](lantern-post-banner-close.png) · [Full village](lantern-post.png) · [Ultrawide, 5120 × 1440](lantern-post-ultrawide.png) · [Transparent Kraken](compose-kraken.png)
 
-All nine films are 1920 × 1080 at 60 frames per second with stereo sound. The 83 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The five harbour photographs open *Night Ferry*. The drone build, the balloon flight and Duo have their own films.
+All ten films are 1920 × 1080 at 60 frames per second with stereo sound. The 83 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The five harbour photographs open *Night Ferry*. The Unsloth and Moonlander portraits open *Hands Off!*. The drone build, the balloon flight and Duo have their own films.
 
 | Film | Duration | Audio | Stills |
 | --- | --- | --- | --- |
+| [Hands Off!](lantern-post-typing.mp4) | 12 s | [Stereo](lantern-post-typing.mp3) · [PCM](studies/typing-score.wav) | [Unsloth](portraits/index.html#07-unsloth) |
 | [The Brass Parade](lantern-post-march.mp4) | 48 s | [Stereo](lantern-post-march.mp3) · [PCM](studies/march-score.wav) | [Bridge salute](portraits/index.html#13-composer-and-php) |
 | [Night Ferry](lantern-post-haven.mp4) | 28 s | [Stereo](lantern-post-haven.mp3) · [PCM](studies/haven-score.wav) | [Digital Haven](portraits/index.html#79-digital-haven) |
 | [Six Boxes Before Dark](lantern-post.mp4) | 48 s | [Stereo](lantern-post.mp3) · [PCM](studies/town-score.wav) | [Village gallery](portraits/index.html) |
@@ -256,6 +281,7 @@ Start with [lantern-post.blend](lantern-post.blend). The camera opens on the pro
 
 | Editable Blender file | Interchange copy | Contents |
 | --- | --- | --- |
+| [Hands Off!](unsloth.blend) | [GLB](unsloth.glb) | Unsloth, articulated paws and eyes, seated legs, stool, Moonlander, display and three reactions |
 | [Digital Haven](digital-haven.blend) | [GLB](digital-haven.glb) | Canal gateway, twilight city, gardens, koi, transit and keyed cargo transfer |
 | [Village](lantern-post.blend) | [GLB](lantern-post.glb) | Both quays, characters, electronics, freight run, sunken cargo, printer delivery and first flight |
 | [The Brass Parade](composer-frankenphp.blend) | [GLB](composer-frankenphp.glb) | FrankenPHP and Composer, moving trunk, ears, saddle, chain, feet, bow and baton |
@@ -288,7 +314,7 @@ In the CVE and Kraken files, switch between the two scenes in Blender’s scene 
 - [Three.js playback](web/main.js) handles input, selection, camera control, playback, the shuffled cargo and manual flight. The browser draws water, atmospheric effects, depth of field and interactive highlights in real time. The controls, live mix and browser effects are specific to the web edition. The films use this same renderer.
 - The [sound generator](source/sound/record.py) builds a bank of 144 dry sounds, including [the trumpet and saddle](source/sound/march.py), the [owl whistles and wing strokes](source/sound/feathers.py) and the [water and footstep effects](source/sound/quay.py). [CVE](source/foley.py), [exceptions](source/buzz.py) and [Kraken](source/ink_music.py) generate the encounter scores.
 - [Listener and emitters](web/ear.js) locate sources in Blender space. [Contacts](web/contacts.js) detect feet, beaks, oars, fish and wheel movement on the evaluated animation. [Cues](web/locations.js) control timing, level and range. [Spatial playback](web/spatial.js), [mixing](web/dub.js) and [sound settings](web/sound-panel.js) control the live mix.
-- [Stamp sound](web/stamp-sound.mjs) records the four 48-second camera mixes, the 20-second concert and the longer stereo canal loop. To print just the canal recording from the saved assets, run `node web/stamp-sound.mjs ambience`.
+- [Stamp sound](web/stamp-sound.mjs) records the four 48-second camera mixes, the concert, the ferry crossing, the typing sequence and the longer stereo canal loop. To print just the canal recording from the saved assets, run `node web/stamp-sound.mjs ambience`.
 
 <details>
 <summary>Editing the small desk props</summary>
@@ -364,7 +390,7 @@ uv run --no-project --python 3.12 python source/build.py actions export viewer
 
 Packed scores and stage prints point to their copies under `studies/`. The desk miniature is embedded in its own Blender file and checked against the image buffer in its GLB. The [path check](source/studio/paths.py) runs after export. Use the `relink` target after rebuilding an individual master to update these paths. It checks the packed bytes against the originals, writes a temporary copy and reopens it before replacing the generated file. The [metadata pass](source/studio/blend_metadata.py) removes local folder names from the published Blender files. It checks the binary layout against the Blender 5.2 format before making a change.
 
-The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all nine films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
+The `verify` target checks Blender masters, GLBs, cargo, camera paths, flight and sound. `test-viewer` includes a real-time run of the automatic encounters with ambience selected. `contacts` checks moving geometry, handoffs and drone clearance. `pictures films` regenerates the galleries and movies after changing a take. `test-media` decodes all ten films to check for frozen or obstructed frames, stereo audio and duration. `archive` bundles the finished work, sources and intermediate masters and writes per-file SHA-256 checksums and a hash for the ZIP. `verify-archive` compares every archived file with the working copy and checks the hash.
 
 Run `node web/verify-march.mjs` to compare the GLB and the transparent renders. `node web/march-check.mjs` checks foot motion, trumpet cues, saddle contact and the jumps to and from the organ. `node web/clearance.mjs 60 ears` tests every recorded ear reaction at every point of the walk. `node web/ride-studies-check.mjs --local --march` compares the 320 album files with their served copies.
 
@@ -394,7 +420,7 @@ The sculptures and animation interpret the supplied artwork and the projects' vi
 
 - Moby and the loading crane draw on [Docker's Moby Dock](https://www.docker.com/blog/call-me-moby-dock/) and [container illustration](https://www.docker.com/app/uploads/2022/08/build-container-scaled.jpg).
 - The pilot is a 3D adaptation of the [Traefik gopher](https://github.com/traefik/traefik#credits) by Peka, inspired by Takuya Ueda, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The [original Go gopher](https://go.dev/blog/gopher) is by Renée French. The cargo uses the [Go wordmark](https://go.dev/blog/go-brand).
-- The split keyboard follows [ZSA's Moonlander](https://www.zsa.io/moonlander) and its [printable drawing](https://www.zsa.io/1-1.pdf). The operator draws on the [Unsloth mark](https://github.com/unslothai/unsloth/blob/main/images/unsloth%20logo%20black%20text.png).
+- The split keyboard follows [ZSA's Moonlander](https://www.zsa.io/moonlander) and its [printable drawing](https://www.zsa.io/1-1.pdf). The tan fur, eye markings and happy expression follow the supplied character drawings for [Unsloth](https://github.com/unslothai/unsloth/blob/main/images/unsloth%20logo%20black%20text.png).
 - Composer rides FrankenPHP in the supplied illustration of the pair. The green elephant is based on the [FrankenPHP mascot](https://frankenphp.dev/img/dab.svg) by Laury Sorriaux. The parade and the pipe organ sequence were made for Lantern Post.
 - The mechanical courier is built around the [RabbitMQ mark](https://www.rabbitmq.com/trademark-guidelines). The ledger carries the [SQLite feather](https://sqlite.org/talks/howitworks-20240624.pdf#page=1). The cable car carries [Slonik](https://wiki.postgresql.org/wiki/Logo).
 - Other references include [Ferris](https://rustacean.net/) by Karen Rustad Tölva, [the Node.js rocket turtle](https://nodejs.org/en/about/branding) by Angela Angelini, [Tux](https://isc.tamu.edu/~lewing/linux/) by Larry Ewing using GIMP, [Mona](https://brand.github.com/graphic-elements/mascots) and [Composer](https://getcomposer.org/).

@@ -25,6 +25,8 @@ SHA256SUMS text eol=lf
 # These images also work in a checkout with smudging disabled.
 /lantern-post-banner.png -filter -diff -merge -text
 /portraits/81-night-ferry.png -filter -diff -merge -text
+/portraits/07-unsloth.png -filter -diff -merge -text
+/unsloth.webp -filter -diff -merge -text
 /php-balloons-canal.png -filter -diff -merge -text
 /github-ollama.webp -filter -diff -merge -text
 /php-balloons.webp -filter -diff -merge -text

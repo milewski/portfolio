@@ -12,10 +12,10 @@ function pack(folder){
 function actions(){
   const buffers=[];
   const count=JSON.parse(fs.readFileSync('../studies/mesh.json','utf8')).nodes.length;
-  for(const id of ['town','mite','kraken','cve','bugs','air','alarm','post','confetti','dolly']){
+  for(const id of ['town','mite','kraken','cve','bugs','air','alarm','post','confetti','dolly','typing']){
     const f=fs.readFileSync('../studies/studio/'+id+'.reel');
     const reel=JSON.parse(f.toString('utf8',4,4+f.readUInt32LE(0)));
-    if((id==='town'&&reel.tracks.length!==count)||(reel.stage?.extra&&reel.stage.count!==count))
+    if((id==='town'&&reel.tracks.length!==count)||((reel.stage?.extra||id==='typing')&&reel.stage.count!==count))
       throw Error(id+' is out of sync with the village. Rebuild Blender actions before packing.');
     const h=Buffer.alloc(4);h.writeUInt32LE(f.length);
     buffers.push(h,f,Buffer.alloc(-f.length&3));

@@ -147,12 +147,13 @@ def critter(kind,p,yaw,scale,coat,hat='',job='walk',tag='',cap=slate,phase=None)
     walking=job=='walk' or job=='mail'
     seated=job in ['fish','row','read','type','pilot']
     with group(p,yaw,scale,tag or None):
+        if job=='type':
+            from typist import lap
+            with joint('Unsloth • seated legs'):
+                lap()
         for s in [-1,1]:
-            if job=='type':
-                ball((s*.171,-.077,.097),(.118,.186,.112),coat,k=14)
-                rod((s*.171,-.217,.101),(s*.171,-.235,-.216),.089,ink,k=12)
-                ball((s*.171,-.269,-.214),(.119,.139,.093),umber,k=12)
-            elif seated:
+            if job=='type':continue
+            if seated:
                 ball((s*.168,-.102,.192),(.149,.248,.138),coat,k=12)
                 ball((s*.171,-.272,.144),(.119,.134,.119),umber,k=12)
             else:
@@ -174,7 +175,11 @@ def critter(kind,p,yaw,scale,coat,hat='',job='walk',tag='',cap=slate,phase=None)
             profile(O,[(.012,.204,.194),(.047,.358,.282),(.184,.374,.319),(.429,.311,.26),(.642,.253,.215),(.677,.068)],coat,CLOTH,k=18)
             hoop((0,0,.091),.358,.026,tint(coat,.66),turn=(90,0,0),ratio=.821)
             embroidery(job)
-            hoop((0,0,.591),.323,.064,red if coat!=red else gold,CLOTH,(90,0,0),.849)
+            if job=='type':
+                from typist import collar
+                collar()
+            else:
+                hoop((0,0,.591),.323,.064,red if coat!=red else gold,CLOTH,(90,0,0),.849)
             if walking:
                 path([(-.311,0,.609),(-.204,-.239,.509),(.064,-.31,.316),(.283,-.184,.175),(.378,-.019,.091)],.039,umber)
                 box((.337,.04,.159),(.168,.414,.331),oak,.036,r=(0,9,3),mode=WOOD)
@@ -206,25 +211,7 @@ def crate_stack(x,y,z,brands,yaw=-12,size=.736):
         for j,(k,c) in enumerate(brands):parcel(layout[j],1,k,c,rng(-6,6))
 
 def sloth_face(phase):
-    # The white mask, asymmetrical fringe and mint field of the Unsloth mark.
-    base='201e29';milk='fff7db';mint='14bda1'
-    ball(O,(.493,.396,.465),base,k=28)
-    ball((0,-.209,.014),(.391,.235,.299),milk,k=28)
-    for j in range(12):
-        a=tau*j/12
-        d=.121+.073*(j%3==2)
-        path([(.334*cos(a),.117+.278*sin(a),.017),(.398*cos(a),.047+.308*sin(a),-.148),(.409*cos(a),.011+.318*sin(a),-.275),(.327*cos(a-.104),.021+.239*sin(a),-.22-d,.119)],.102,base,k=10,smooth=3)
-    for s in [-1,1]:
-        path([(.443*s,-.163,.01),(.316*s,-.342,.001),(.174*s,-.411,.026)],.091,base,k=14,smooth=4)
-        ball((.184*s,-.388,.024),(.113,.114,.104),base,k=20)
-        with joint('Unsloth • blink',(s*.183,-.497,.037),anim=['blink',phase]):
-            ball(O,(.047,.017,.048),milk,k=14)
-            ball((-.013,-.013,-.019),(.027,.014,.027),base,k=10)
-        path([(.004,-.448,-.113),(.032*s,-.439,-.15),(.082*s,-.432,-.149),(.107*s,-.419,-.123)],.015,base,smooth=4)
-    ball((0,-.446,-.021),(.047,.036,.039),base,k=14)
-    path([(0,-.453,-.097),(0,-.451,-.119)],.019,base,k=9)
-    for k in range(3):
-        a=.083*k-.077
-        path([(.054,-.12,.394),(a,-.252,.287),(a-.022,-.34,.246),(a-.069+k*.019,-.397,.199-.034*(k%2),.231)],.061,base,k=12,smooth=4)
-    path([(-.174,-.021,.36),(-.024,-.095,.438),(.126,-.114,.501),(.194,-.086,.491,.141)],.071,base,smooth=4,k=10)
+    from unsloth import face_rig
+    face_rig(phase)
+    mint='14bda1'
     hoop((0,0,-.342),.338,.057,mint,CLOTH,turn=(90,0,0),ratio=.91,k=26)

@@ -54,6 +54,7 @@ try{
     await test('lost cargo');
     await page.keyboard.press('d');
     for(const [query,title,label] of [
+      ['?view=18&t=1.35','Unsloth'],['?view=9&t=3.02','Moonlander'],
       ['?view=22&t=1.35','GitHub & Ollama'],['?view=24&t=26.7','PHP balloon concert'],
       ['?view=29&t=3.3','Duolingo'],['?view=8&t=5.64','FrankenPHP'],
       ['?view=7&t=2.6','Beacon hill'],['?keepsake=open','Beacon hill','Beacon hill · close-up'],

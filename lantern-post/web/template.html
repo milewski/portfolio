@@ -26,6 +26,13 @@ svg{height:19px;width:19px;flex:none;fill:none;stroke:currentColor;stroke-width:
 #scene[aria-expanded=true] #up{transform:rotate(180deg)}
 .split{height:19px;width:1px;background:#fce7cd36;margin:0 4px}
 #clock{color:#ffd185}
+#deskMode{gap:5px;color:#ffda99;background:#ffc16d14;font-size:12px;font-weight:650;padding:0 9px}
+#deskMode[aria-pressed=true]{background:#69ecd520;color:#9ef2db}
+#deskMode:hover{background:#fff1cc26}
+#deskMode svg{width:20px}
+@media(max-width:540px){#deskMode span{display:none}#deskMode{padding:0 4px;min-width:29px}}
+@media(max-width:417px){#dock:has(#deskMode:not([hidden])) #expand{display:none}}
+.incident #deskMode{display:none}
 #clock svg{width:22px;height:22px}
 #dock button{position:relative}
 #dock button[data-hint]::after{content:attr(data-hint);position:absolute;left:50%;bottom:calc(100% + 14px);transform:translate(-50%,3px);border-radius:7px;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;white-space:nowrap;background:#142530f5;color:#ffeed7;padding:6px 10px;font:500 12px system-ui}
@@ -158,6 +165,7 @@ __MIX_CONTROLS__
 <i class="split"></i>
 <button id="prev" aria-label="Previous view" data-hint="Previous view"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
 <button id="scene" aria-expanded="false" aria-label="Choose a view" aria-controls="routes"><svg class="wing"><use href="#wing"/></svg><span id="where">Lantern Post</span><svg id="up" viewBox="0 0 16 16"><path d="m3 10 5-5 5 5"/></svg></button>
+<button id="deskMode" hidden aria-pressed="false" aria-label="Type with Unsloth" aria-keyshortcuts="Enter"><svg viewBox="0 0 24 24"><use href="#keyboardIcon"/></svg><span>Type</span></button>
 <button id="next" aria-label="Next view" data-hint="Next view"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <i class="split"></i>
 <button id="sound" aria-label="Enable sound"><svg><use href="#quietIcon"/></svg><span>Enable sound</span></button>

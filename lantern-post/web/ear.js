@@ -66,13 +66,17 @@ export function ear(world){
     llamaHead:'Ollama • head',phpHead:'elePHPant • trunk',organ:'Festival • orchestra box',
     rigging:'Balloon • keeper',tassel:'PHP • grip',balloon:'Balloon • Laravel',nova:'Nova • held sphere',winch:'Winch',clamp:'Clamp',tool:'Ferris • soldering pincer'
   }))mark(name,named(ref));
+  // These are the typist's left and right. The split board faces the
+  // sloth, so the order on screen reverses when seen from the canal.
+  mark('keysLeft',sources.keys.obj,V(-.392,.174,.068));
+  mark('keysRight',sources.keys.obj,V(.392,.174,.068));
+  mark('unsloth',named('Sloth / head'),V(0,-.469,-.117));
   // The offline ambience print has no interactive props.
   const anchor=byName.get('Watch • acoustic anchor')?.[0];
   if(anchor)mark('watch',anchor,V(0,0,.064));
   for(const [name,xyz] of Object.entries({
     printer:[10.9,-3.6,2.3],falls:[.91,9.13,3.02],spray:[.81,8.21,.42],reed:[-3.3,-11,.4],brook:[-.18,2.15,.07],
     trees:[-14,4,7],pines:[14,4,6],dock:[-6.8,-5.72,2.3],belt:[-10.14,-5.49,1.47],
-    keysLeft:[-10.526,-4.168,1.876],keysRight:[-9.763,-4.168,1.876],
     bench:[-7.81,-4.069,2.19],depot:[-14.209,-3.534,3.85],fan:[-13.83,-5.11,2.663],
     registry:[12.651,-4.27,2.51],roof:[-8.834,-2.488,5.13],sign:[10.837,-2.362,4.809],
     crates:[-8.648,-5.505,1.714],berth:[-6.08,-7.035,1.694],

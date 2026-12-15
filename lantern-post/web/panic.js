@@ -1,6 +1,7 @@
 import {isExpress} from './express.js';
 import * as T from 'three';
 import {fitWhiskers} from './saddle.js';
+import {typist,closeArm} from './typing-pose.js';
 import {advance,delivery} from './action.js';
 import {pilotRoom,canoeBend,step,gate,bell,ease,mix,clamp,fastForward,PI,tau,sin,cos,max,min,abs,spring} from './incident-score.js';
 const v=()=>new T.Vector3();
@@ -34,7 +35,7 @@ export function reactions({objects,rigs,world}){
   const byTask=name=>rigs.filter(({o})=>o.anim[0]===name);
   const ducks=byTask('duck'),cars=byTask('tram'),hands=byTask('arm');
   const shipments=byTask('freight');
-  const toes=byTask('pawKeys'),sleeves=byTask('reach');
+  const sloth=typist(rigs);
   const wands=byTask('baton');
   const fins=byTask('swimFin'),pupils=byTask('watch'),eyes=byTask('whaleBlink');
   const bulbs=byTask('sway');
@@ -144,19 +145,19 @@ export function reactions({objects,rigs,world}){
       node.rotateY(-s*(.694+.233*cos(t*15.191+s))*watched);
       if(role==='read'&&s>0)node.rotateZ(-.332*watched);
     }
-    // Unsloth's sleeves are two articulated stretches. Lift the contacts off
-    // the keyboard, then recompute the wrists so the arms do not detach.
-    for(const hand of toes){
-      const s=hand.o.anim[1],paw=hand.node;
-      const sleeve=sleeves.find(r=>r.o.anim[1]===s).node;
+    // Lift the contacts, release the switches and bring both elbows
+    // along with the shoulders when the desk jumps.
+    for(const arm of sloth.hands){
+      const {s,pawKeys:{node:paw}}=arm;
       const arms=gate(t,3.337+s*.084,3.852+s*.084,13.096,13.571)
         +gate(t,14.557,14.805,16.269,17.202);
-      paw.position.x=mix(paw.position.x,.261+s*(.804+.176*cos(13.271*t+s*.72)),arms);
-      paw.position.y=mix(paw.position.y,.232+.104*sin(10.682*t+s),arms);
-      paw.position.z=mix(paw.position.z,1.636+.241*sin(t*14.35+1.64*s)+hop(.01)*.163-.316*dive,arms);
-      leg.copy(paw.position);leg.y+=.066;leg.z+=.107;leg.sub(sleeve.position);
-      sleeve.scale.z=leg.length();
-      sleeve.quaternion.setFromUnitVectors(Z,leg.normalize());
+      paw.position.x=mix(paw.position.x,.401-s*(.76+.076*cos(13.271*t+s*.72)),arms);
+      paw.position.y=mix(paw.position.y,.202+.072*sin(10.682*t+s),arms);
+      paw.position.z=mix(paw.position.z,1.66+.176*sin(t*14.35+1.64*s)+hop(.01)*.163-.316*dive,arms);
+      paw.rotateX(-1.2*arms);
+      paw.rotateY(.29*s*arms);
+      arm.keys.forEach(({node,p})=>node.position.lerp(p,arms));
+      closeArm(arm,sloth.body.node);
     }
     for(const {o,node} of counter)if(o.anim[1]==='head'){
       // Lean back from the rear propeller guard as the courier arrives.

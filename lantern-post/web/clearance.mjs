@@ -61,8 +61,10 @@ const moby=family('Moby Dock').filter(a=>!a.o.name.includes('spray'));
 const cargo=all.filter(a=>a.o.anim?.[0]==='freight'),pilot=family('Traefik • line up');
 cargo.forEach(shape);
 const terminals=family('UltraGear • 38GN950');
-const typist=all.filter(a=>['Sloth / head','Unsloth • typing sleeve','Unsloth • fingertips'].includes(a.o.name));
-typist.forEach(shape);
+const legs=family('Unsloth • seated legs'),stool=family('Drafting stool');
+const typist=all.filter(a=>a.o.name==='Sloth / head'||a.o.name.startsWith('Unsloth • '));
+const sweater=all.filter(a=>a.o.anim?.[0]==='body'&&a.o.anim[2]==='type');
+[...typist,...sweater].forEach(shape);
 const raft=family('Packet canoe'),ducks=all.filter(a=>a.o.name==='Duckling'||a.o.name==='Mallard'||a.o.name==='Look for crumbs');
 ducks.forEach(shape);
 const rabbit=family('Express • RabbitMQ'),ollama=family('Express • Ollama'),php=family('Express • elePHPant'),
@@ -125,6 +127,9 @@ const pairs=[
  ['roof',[...family('The courier house',false),...family('The tea room',false)],[...bridge,...pilot]],
  ['parcel',cargo,[...family('Parcel desk'),...family('Machine room')]],
  ['headroom',cargo,[...family('Moby • breath',false)]],
+ ['stool clearance',legs,[...stool,...family('Machine room',false)]],
+ ['stool frame',stool,[...family('Machine room',false),...family('The courier house',false),...family('Machine room • marigolds')]],
+ ['stool movement',stool,typist.filter(a=>!legs.includes(a)).concat(sweater)],
  ['ultragear',terminals,[...typist,...family('ZSA Moonlander'),...family('The courier house',false),...family('Build press')]],
  ['planter',family('Machine room • marigolds'),[...terminals,...family('Machine room',false),...family('West bank • test bench')]],
  ['panel',family('UltraGear • curved display'),family('Machine room',false)],
@@ -205,7 +210,10 @@ const hz=Number(process.argv[2]||16);
 const incident=process.argv.find(a=>a.startsWith('incident='));
 const bugs=process.argv.find(a=>a.startsWith('bugs='));
 const origin=incident?Number(incident.slice(9)):kraken?Number(kraken.slice(7)):bugs?Number(bugs.slice(5)):0;
-const length=incident?duration:kraken?inkDuration:bugs?swarmDuration:48;
+// The independent desk actions use town part IDs. Their parent and the
+// stool stay at rest. Include the last pose of the final correction.
+const keys=process.argv.includes('typing')?take('typing'):null;
+const length=keys?keys.length/keys.fps:incident?duration:kraken?inkDuration:bugs?swarmDuration:48;
 const from=Number(process.argv.find(arg=>arg.startsWith('from='))?.slice(5)??0);
 const to=Number(process.argv.find(arg=>arg.startsWith('to='))?.slice(3)??length);
 if(!(from>=0&&from<to&&to<=length))throw Error('Invalid sweep interval');
@@ -226,7 +234,7 @@ function playback(){
   }
   return performanceDesk({objects,layout:doc.nodes,world:objects[0]},motions,{},null,{outbreak:{},swarm:{}});
 }
-const play=!kraken&&!incident&&!bugs&&!process.argv.includes('guide')?acting(take('town'),objects):null;
+const play=!kraken&&!incident&&!bugs&&!process.argv.includes('guide')?acting(keys||take('town'),objects):null;
 const live=bugs||(incident&&process.argv.includes('live'))?playback():null;
 const cast=incident&&!live?reactions({objects,rigs}):null;
 if(bugs&&process.argv.includes('lens')){

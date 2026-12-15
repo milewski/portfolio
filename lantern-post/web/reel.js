@@ -79,7 +79,7 @@ const handoffRoles=new Set(['tug','whale','freight','stroke','watch','slew','win
 function timing(anim){
   if(!anim)return 0;
   const [role,a,b,c]=anim;
-  if(handoffRoles.has(role)||role==='head'&&b==='type')return 1;
+  if(handoffRoles.has(role)||role==='forearm'||role.startsWith('type')||b==='type')return 1;
   if(role==='airmail'||role==='accept'||role==='arm'&&c==='read'||role==='head'&&b==='read')return 2;
   return 0;
 }
@@ -102,7 +102,9 @@ export function performanceDesk(town,motions,assets,paint,u){
   const {objects,world,layout}=town;
   const cargo=[];
   for(const [i,part] of layout.entries())if(part.anim?.[0]==='freight')cargo[part.anim[1]]=objects[i];
-  const used=new Set();
+  // Include the static rest channels of the frown, cheeks and all switches
+  // so the first ordinary frame after a visitor always releases them.
+  const used=new Set(motions.typing?.stage.selected);
   for(const scene of [motions.cve,motions.bugs,motions.kraken])for(const id of scene.stage.selected)used.add(id);
   const attach=(tr,node)=>{
     const part=layout[tr.id],a=part?.anim;

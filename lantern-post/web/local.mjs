@@ -21,7 +21,7 @@ for(const {folder:edition,book} of studies){
 }
 for(const key of Object.keys(photos))publish('portraits/'+key+'.png','image/png');
 for(const key of ['','-banner','-banner@2x','-banner-close','-ultrawide'])publish('lantern-post'+key+'.png','image/png');
-for(const stem of ['lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march','lantern-post-haven','lantern-post-kraken','lantern-post-cve','lantern-post-bugs']){
+for(const stem of ['lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march','lantern-post-haven','lantern-post-typing','lantern-post-kraken','lantern-post-cve','lantern-post-bugs']){
   publish(stem+'.mp4','video/mp4');
   publish(stem+'.mp3','audio/mpeg');
 }
@@ -38,6 +38,9 @@ for(const stem of ['duolingo','duolingo-flight','duolingo-flight@2x'])publish(st
 for(const stem of ['duolingo','duolingo-loop'])publish(stem+'.webp','image/webp');
 publish('digital-haven.png','image/png');
 publish('digital-haven.glb','model/gltf-binary');
+publish('unsloth.glb','model/gltf-binary');
+for(const stem of ['unsloth','unsloth-loop'])publish(stem+'.webp','image/webp');
+for(const pose of ['','-puzzled','-warning','-angry'])publish('unsloth'+pose+'.png','image/png');
 publish('duolingo.glb','model/gltf-binary');
 for(const suffix of ['','-parade','-parade@2x'])publish('composer-frankenphp'+suffix+'.png','image/png');
 for(const suffix of ['','-loop'])publish('composer-frankenphp'+suffix+'.webp','image/webp');

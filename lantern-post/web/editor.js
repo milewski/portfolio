@@ -1,29 +1,74 @@
 import * as T from 'three';
-import {languages} from './freight.js';
+import {languages,readyAt,period} from './freight.js';
+import {strike,strokes} from './typing-score.js';
 
-// No HTML overlay. A tiny editor drawn directly on the curved LCD and
-// updated only at changes in the line, caret, or launch indicator.
+// Six source buffers on the curved LCD. Leave enough of each line in
+// place to see the surrounding code and to backspace into a real word.
 const files=[
-  ['parcel.js',['async function sail(packages) {','  for (const box of packages) {','    await pier.load(box);','  }','}','await sail(queue);']],
-  ['manifest.ts',['type Box = { port: string };','const ready: Box[] = [];','function collect(box: Box) {','  ready.push(box);','}',"collect({ port: 'west' });"]],
-  ['cargo.rs',['fn main() {','    let pier = "Lantern";','    for slot in 1..=6 {','        println!("{pier} #{slot}");','    }','}']],
-  ['dock.php',['<?php','function packCrate($item) {','    return [\'cargo\' => $item];','}','$crate = packCrate(\'mail\');','dispatch($crate);']],
-  ['harbor.dart',["import 'package:flutter/material.dart';",'void main() => runApp(','  const MaterialApp(','    home: Text("Lantern Post"),','  ),',');']],
-  ['quay.dart',['Future<void> load() async {','  final boxes = await build();','  for (final box in boxes) {','    await dispatch(box);','  }','}']]
+  ['parcel.js','const pier = harbor.west;','const box = queue.shift();','box.tag = "JavaScript";',
+   'await pier.seal(box);','await pier.load(box);','log("Crate shipped");'],
+  ['manifest.ts','type Box = { id: number };','const deck: Box[] = [];','const box: Box = { id: 6 };',
+   'deck.push(box);','const size = deck.length;','log("Manifest", size);'],
+  ['cargo.rs','const SIZE: usize = 6;','fn main() {','    let port = "West";',
+   '    let deck = [port; SIZE];','    println!("{deck:?}");','} // leave the quay'],
+  ['dock.php','<?php // West quay','$item = "lantern";','$box = compact("item");',
+   '$box["port"] = "West";','$tag = json_encode($box);','echo $tag, PHP_EOL;'],
+  ['harbor.dart','const pier = "West Quay";','const title = Text(pier);','const icon = Icon(Icons.map);',
+   'const tile = ListTile(','  leading: icon,','  title: title);'],
+  ['quay.dart','final pier = "West";','final boxes = <String>[];','boxes.add("Lamps");',
+   'boxes.add("Maps");','final tag = boxes.join();','print("$pier: $tag");']
+];
+// The compiler works through the crossing. Unsloth uses the same
+// editor to exercise the quay's sensors, manifests, locks and lights.
+const checks=[
+  ['Sensors','wake("starboard");','readDepth(3.5);','sample("tide", 8);','expectRange(2, 4);','checkWind("SW");','verify("sensors");'],
+  ['Manifest','scan("hold");','readSeal("A6");','checkLabels(6);','weigh("deck");','matchCargo("west");','verify("manifest");'],
+  ['Canal lock','openGate("west");','watch("sluice");','checkLevel(2.8);','testLatch(4);','readGauge("canal");','verify("lock");'],
+  ['Lanterns','wake("lamps");','setBeam("amber");','flash("pier", 3);','pollLight(12);','checkSignal("OK");','verify("lanterns");']
 ];
 const colours=['#ffc064','#85bcff','#ff8f6e','#ceb4ff','#68d3ff','#69e4cc'];
-const ink='#f4efdf',mint='#85ead1',sky='#8bd5ff',slate='#8197ac',gold='#ffcb7b';
-const keywords='async function const return type await let fn main for of in final Future void import'.split(' ');
-const parse=line=>line.match(/"[^"]*"|'[^']*'|[A-Za-z_$][\w$]*|\d+|./g).map((word,i,all)=>{
-  const c=keywords.includes(word)?'#e9a6f6':word[0]==='"'||word[0]==="'"?gold:
-     all[i+1]==='('||/^[A-Z]/.test(word)?sky:/^[0-9]/.test(word)?'#ffa886':/^[.\[\];(){}<>]/.test(word)?mint:ink;
-  return {word,c};
-});
-const code=files.map(([file,lines])=>({file,lines:lines.map(parse),n:lines.join('').length}));
-const tests=[
-  'wake sensors     ok','check lock       ok','lanterns         ok',
-  'verify manifest  ok','test hoist       ok','read tide        ok'
-];
+const ink='#f5f3e9',mint='#72edc6',sky='#82cffb',slate='#95acc6',gold='#ffd184',red='#ff8086';
+const keywords=new Set(['const','type','await','let','fn','echo','final','php']);
+function parse(line){
+  let from=0;
+  const words=line.match(/\/\/.*|"[^"]*"|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|./g).map((word,i,all)=>{
+    const c=keywords.has(word)?'#efadff':word.startsWith('//')?slate:word[0]==='"'?gold:
+      all[i+1]==='('||all[i+1]==='!'?mint:/^[A-Z$]/.test(word)?sky:/^\d/.test(word)?'#ffa181':
+      /^[^a-z]/.test(word)?'#b5c9e6':ink;
+    const token={word,c,from};
+    from+=word.length;
+    return token;
+  });
+  const ends=[];
+  for(let i=0;i<line.length;i++)if(line[i]!==' ')ends.push(i+1);
+  return {words,ends};
+}
+const buffers=[...files,...checks].map(([, ...lines])=>lines.map(parse));
+const start=readyAt[0]-period;
+const checkSpan=(48+start-readyAt[5])/checks.length;
+// Count the actual key contacts in a passage, including those crossing
+// the loop boundary. Seeking to a frame reproduces the same partial line.
+function contactsBefore(t){
+  const before=t-1e-6;
+  return Math.floor(before/48)*strokes+strike(before).serial+1;
+}
+function cursor(lap,program,check,lines){
+  const span=check<0?(readyAt[program.index]-(readyAt[program.index-1]??start)):checkSpan;
+  const age=check<0?program.age:checkSpan*(program.progress*checks.length-check);
+  const first=contactsBefore(lap-age);
+  const count=contactsBefore(lap-age+span)-first;
+  // At a release exactly on a keyframe the press can round down to
+  // the outgoing crate while the keyboard rounds up to the new stroke.
+  const hit=Math.min(count,Math.max(0,strike(lap).serial-first+1));
+  const row=Math.max(0,Math.ceil(hit*lines.length/count)-1);
+  const begin=Math.floor(row*count/lines.length);
+  const size=Math.floor((row+1)*count/lines.length)-begin;
+  const ends=lines[row].ends;
+  // Seed the row with four non-space characters and reveal the rest in
+  // small groups. A tap never goes to whitespace alone.
+  const column=ends[3+Math.round((ends.length-4)*(hit-begin)/size)];
+  return {row,column};
+}
 export function terminal(u){
   const cv=document.createElement('canvas');
   cv.width=1152;cv.height=480;
@@ -60,73 +105,123 @@ export function terminal(u){
     if(pause>.861)type(65,452,clear?'3 passed   /   0 failed':'Uncaught exception',light,31,true);
     tex.needsUpdate=true;
   }
+  const fontSize=37,margin=84,rail=842;
+  g.font='bold '+fontSize+'px '+mono;
+  const cell=g.measureText('M').width,capacity=Math.floor((rail-margin-18)/cell);
+  function disk(x,y,r,c){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill();
+  }
+  function header(index,accent){
+    rect(0,0,1152,480,'#111b2e');
+    rect(0,0,1152,64,'#202d44');
+    [red,gold,mint].forEach((c,i)=>disk(31+31*i,32,9,c));
+    rect(135,0,401,64,'#111b2e');
+    rect(135,0,401,6,accent);
+    type(161,45,'<>',accent,33,true);
+    type(224,44,files[index][0],ink,33,true);
+    // Branch glyph next to the working tree.
+    g.beginPath();g.moveTo(666,47);g.lineTo(666,19);
+    g.moveTo(666,40);g.quadraticCurveTo(685,40,685,24);
+    g.lineWidth=4;g.strokeStyle=mint;g.stroke();
+    for(const [x,y] of [[666,19],[666,47],[685,24]])disk(x,y,5,mint);
+    type(705,43,'main',mint,30,true);
+    rect(rail,0,1152-rail,480,'#0d1729');
+    rect(rail,0,2,480,'#2b3c52');
+    type(876,46,'WEST QUAY',slate,30,true);
+  }
+  function line(words,y,limit,missing,bad,repair,active,colour){
+    const from=active?Math.max(0,limit+Math.max(bad.length,missing)-capacity):0;
+    const x=i=>margin+(i-from)*cell;
+    if(active){
+      rect(0,y-41,rail,54,bad?'#442338':'#21334e');
+      rect(0,y-41,7,54,colour);
+    }
+    for(const token of words){
+      const lo=Math.max(from,token.from),hi=Math.min(limit,token.from+token.word.length);
+      if(hi<=lo||token.word===' ')continue;
+      const text=token.word.slice(lo-token.from,hi-token.from);
+      type(x(lo),y,text,token.c,fontSize,true);
+      if(repair&&hi>limit-repair){
+        const a=Math.max(lo,limit-repair);
+        type(x(a),y,text.slice(a-lo),mint,fontSize,true);
+      }
+    }
+    if(!active)return;
+    if(bad){
+      const width=cell*bad.length;
+      rect(x(limit),y-37,width,42,'#972f4b');
+      type(x(limit),y,bad,'#fff1db',fontSize,true);
+      g.beginPath();g.moveTo(x(limit),y+8);
+      for(let k=0;k<width;k+=12){
+        g.lineTo(x(limit)+k+6,y+4);g.lineTo(x(limit)+k+12,y+8);
+      }
+      g.strokeStyle=red;g.lineWidth=3;g.stroke();
+    }
+    for(let j=0;j<missing;j++)rect(x(limit+j)+3,y+5,cell-6,4,gold);
+    rect(x(limit+bad.length)+1,y-35,5,42,colour);
+  }
+  function report(f,program,status,colour,accent){
+    type(875,110,languages[program.lang],accent,40,true);
+    type(875,164,status,colour,28,true);
+    rect(876,188,244,12,'#2d4159');
+    rect(876,188,244*program.progress,12,accent);
+    // Six cargo slots mirror the crane, even while the cursor is held.
+    for(let j=0;j<6;j++){
+      const x=874+j*43,loaded=j<f.loaded;
+      rect(x,261,35,34,loaded?mint:'#425875');
+      if(!loaded)rect(x+4,265,27,26,'#0d1729');
+      else rect(x+14,261,7,13,'#269d94');
+    }
+    type(875,349,'Loaded  '+f.loaded+' / 6',ink,30,true);
+    type(875,398,'Waiting '+f.ready,slate,29,true);
+  }
   return function update(boat,t=-1){
     if((t>1.069&&t<3.221)||(t>37.34&&t<39.612))return diagnostic(t);
-    const f=boat.freight,b=f.programming;
-    const done=f.press.elapsed<.608;
-    const index=done?f.order[f.press.count-1]:b.lang;
-    const activity=b.building&&!done;
-    const item=code[index],accent=colours[index];
-    const chars=done?item.n:Math.round((Math.floor(b.hits+.725)/b.strokes)*item.n);
-    const blink=boat.lap%1<.57,split=activity?Math.round(b.progress*50):Math.floor(b.hits);
-    const key=[index,done,activity,chars,f.loaded,f.ready,split,blink].join('/');
+    const f=boat.freight,edit=boat.typing?.edit;
+    const lap=edit?.start??boat.lap,program=(edit?.base??f).programming;
+    const index=program.lang,accent=colours[index];
+    const check=program.building?Math.min(checks.length-1,Math.floor(program.progress*checks.length)):-1;
+    const sent=!edit&&f.press.elapsed<.608?f.order[f.press.count-1]:-1;
+    const state=[strike(lap).serial,index,check,sent,f.loaded,f.ready];
+    if(edit)state.push(edit.token,edit.phase,edit.bad,edit.missing,edit.mood,edit.tick);
+    const key=state.join('/');
     if(key===previous)return;
     previous=key;
-    rect(0,0,1152,480,'#131d32');
-    rect(0,0,1152,58,'#27314a');
-    rect(0,437,1152,43,'#26354a');
-    rect(0,58,70,379,'#18243b');
-    rect(795,58,357,379,'#10192b');
-    ['#ff7368','#fec367',mint].forEach((c,i)=>{
-      g.beginPath();g.arc(28+29*i,29,8.6,0,Math.PI*2);g.fillStyle=c;g.fill();
-    });
-    rect(127,4,369,54,'#131d32');
-    rect(127,0,369,5,accent);
-    type(155,39,activity?'transport.log':item.file,accent,30,true);
-    type(531,38,'lantern / west-quay',slate,23);
-    type(829,38,'main',mint,24,true);
-    type(1032,38,'UTF-8',slate,22);
-    let typed=0,caret=null;
-    if(activity){
-      const lines=['$ inspect --route canal',...tests];
-      for(let i=0;i<lines.length;i++){
-        type(21,109+47*i,''+(i+1),slate,25);
-        type(92,109+47*i,lines[i],i===0?sky:i*.132<=b.progress+.08?mint:slate,28);
+    const lines=buffers[check<0?index:files.length+check];
+    const {row,column}=cursor(lap,program,check,lines);
+    const phase=edit?.phase,clear=phase==='clear';
+    const bad=clear?'':edit?.bad??'',missing=clear?0:edit?.missing??0;
+    const repair=phase==='repair'||clear?edit.original-missing:0;
+    const colour=bad?red:missing?gold:edit||sent>=0?mint:sky;
+    let status=check<0?'Compiling':'Testing';
+    let note=check<0?'> build --ship':'> test  /  '+checks[check][0];
+    if(sent>=0){
+      note='✓  '+languages[sent]+' crate released';
+    }else if(edit){
+      if(clear){
+        status='Passed';note='✓  Checks passed';
+      }else if(phase==='repair'||missing){
+        status='Restoring';note='> restoring line '+(row+1);
+      }else if(phase==='erase'){
+        status='Correcting';note='> removing input';
+      }else{
+        status='Syntax error';
+        note=['','Unexpected input','Invalid token','Parse stopped'][edit.mood]+' on line '+(row+1);
       }
-    }else{
-      item.lines.forEach((line,y)=>{
-        const base=114+y*54;
-        type(23,base,''+(y+1),slate,24);
-        let x=93;
-        const n=line.reduce((sum,q)=>sum+q.word.length,0);
-        if(chars>=typed&&chars<typed+n){
-          rect(71,base-34,721,48,'#24314a');
-          caret=[x+16.6016*(chars-typed),base];
-        }
-        for(const {word,c} of line){
-          const cut=Math.max(0,chars-typed);
-          const token=word.slice(0,cut);
-          if(token)type(x,base,token,c,30,true);
-          typed+=word.length;x+=word.length*16.6016;
-        }
-        if(y===item.lines.length-1&&chars>=typed)caret=[x,base];
-      });
-      if(caret&&(blink||b.progress>.01))rect(caret[0]+1,caret[1]-29,4,36,mint);
     }
-    type(827,107,'WEST QUAY',slate,23,true);
-    type(825,157,activity?'In transit':languages[index],activity?sky:accent,34,true);
-    type(827,205,activity?'Checking route':done?'Build passed':'Compiling',done?mint:ink,24);
-    rect(827,229,284,11,'#31415a');
-    rect(827,229,284*(done?1:b.progress),11,done?mint:accent);
-    for(let j=0;j<6;j++){
-      const x=827+j*48;
-      rect(x,286,36,33,j<f.loaded?'#42c3bd':'#2e435a');
-      if(j>=f.loaded)rect(x+4,290,28,25,'#151e32');
+    header(index,accent);
+    for(let i=0;i<lines.length;i++){
+      const y=110+59*i,active=i===row;
+      const limit=active?column-missing:Infinity;
+      g.globalAlpha=i>row?.68:1;
+      line(lines[i].words,y,limit,missing,bad,active?repair:0,active,colour);
+      type(27,y,String(i+1),active?colour:slate,27,true);
     }
-    type(827,366,'Loaded    '+f.loaded+' / 6',ink,26);
-    type(827,405,'Waiting   '+f.ready,slate,23);
-    type(24,467,done?'✓   crate released':activity?'>   running checks':'>   build --ship',done?mint:sky,23,true);
-    type(828,467,activity?'telemetry':'release / '+String((done?f.press.count:b.index+1)).padStart(2,'0'),accent,23,true);
+    g.globalAlpha=1;
+    report(f,program,status,colour,accent);
+    rect(0,427,1152,53,bad?'#492539':'#21344d');
+    type(25,464,note,colour,29,true);
+    type(875,464,'Ln '+(row+1)+'  Col '+(column-missing+bad.length+1),ink,27,true);
     tex.needsUpdate=true;
   };
 }

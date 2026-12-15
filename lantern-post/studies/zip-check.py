@@ -31,8 +31,12 @@ with tempfile.TemporaryDirectory(dir=test,prefix='zip-proof-') as name:
     execute('uv','run','--no-project','--python','3.12','--with-requirements','source/requirements.txt','python','source/sound/record.py')
     assert all(sha(q/p)==s for p,s in before.items())
     print(f'Regenerated all {takes} individual WAVs plus master, index and embedded sound bank',flush=True)
+    desk=[q/'unsloth.glb',q/'studies'/'studio'/'typing.reel']
+    desk_before=[sha(p) for p in desk]
     harbor=sha(q/'digital-haven.glb')
-    execute(sys.executable,'source/build.py','setup','haven-export','viewer')
+    execute(sys.executable,'source/build.py','setup','haven-export','typing-export','viewer')
+    assert [sha(p) for p in desk]==desk_before
+    print('Byte-identical desk and reactions from the editable Blender file',flush=True)
     assert sha(q/'digital-haven.glb')==harbor
     print('Byte-identical harbour from the editable Blender file',flush=True)
     assert sha(q/'lantern-post.html')==old==sha(root/'lantern-post.html')

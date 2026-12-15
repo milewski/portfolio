@@ -7,6 +7,7 @@ import {contacts} from './contacts.js';
 import {ease,gate} from './incident-score.js';
 import {readyAt} from './freight.js';
 import {whistles} from './duo.js';
+import {strike} from './typing-score.js';
 const {abs,sin,cos,min,max,sqrt,PI}=Math;
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=(v,d)=>v-d*Math.floor(v/d);
 const tapTimes=[.875,1.461,2.057,7.513,8.105,8.741,9.32,14.721,15.314,15.937,27.18,27.489];
@@ -187,15 +188,49 @@ export function locations({sources:src,head,listen,havenMarks},bus){
     own(3.418,'tick','fan',.101,.631,3.919);
     own(27.197,'tick','fan',.112,.793,3.67);
   }
+  let lastLap,lastTap,lastGuest=0,lastRebuke=0,lastMotion='type',guestAt=-1;
+  function keyboard(boat){
+    const {serial,side,key,motion='type',mood=0,guest=0,guestSide=side,rebuke=0}=boat.typing??strike(boat.lap);
+    // Live visitors can stop one clock while the swimmer keeps moving.
+    // Snapshot the counters even on a seek and never replay the backlog.
+    // The speed control tops out at 2x. Allow a little skew between
+    // the audio device and the display before treating a skip as a seek.
+    const play=trigger&&wrap(boat.lap-lastLap,48)<min(.333,2*(now-prev)+.04);
+    const injected=guest>lastGuest;
+    const resume=motion==='type'&&(lastMotion!=='type'||(!guest&&lastGuest>0));
+    if(play&&injected){
+      // A brighter cap on every visitor press. Ring once per burst so
+      // rapid input leaves room in the mixer for the other characters.
+      const half=guestSide<0?'keysLeft':'keysRight';
+      one('key'+(3+guest%2),half,.233,1.118+.025*sin(guest*2.3),4.93);
+      if(now-guestAt>.38)one('tick',half,.032,guestSide<0?.749:.891,3.46);
+      guestAt=now;
+    }
+    if(play&&rebuke>lastRebuke&&mood>0){
+      // The same questioning squeak drops into a longer, lower grumble.
+      one('peep','unsloth',.064+.024*mood,.748-.114*mood,5.21);
+      if(mood>1)one('marchBreath1','unsloth',.029*mood,1.712-.212*mood,4.6);
+    }
+    if(play&&!injected&&!resume&&motion!=='hold'&&serial!==lastTap){
+      const half=side<0?'keysLeft':'keysRight';
+      const accent=cos(serial*2.391),bend=.024*sin(serial*3.317);
+      if(motion==='erase'){
+        // The long key has a low spring and a heavier first impact.
+        one('key0',half,.197+.033*mood+.012*accent,.883-.039*mood+bend,4.95);
+        if(lastMotion!==motion)one('stop',half,.065+.013*mood,1.216,4.02);
+      }else{
+        const fixing=motion==='repair';
+        const gain=fixing?.169+.024*mood:.147;
+        const rate=fixing?.948+.044*mood:.904+.011*wrap(key,5);
+        one('key'+wrap(key+serial,5),half,gain+.014*accent,rate+bend,4.57);
+      }
+    }
+    lastTap=serial;lastLap=boat.lap;lastGuest=guest;lastRebuke=rebuke;lastMotion=motion;
+  }
   function port(boat){
-    const f=boat.freight,lap=boat.lap,load=f.time,pressClock=f.beltTime;
+    const f=boat.freight,load=f.time,pressClock=f.beltTime;
     const dock=strip('dock',load),press=strip('press',pressClock);
-    const prog=f.programming;
-    const typed=Math.floor(prog.hits+.725);
-    const word=prog.index*32+typed;
-    if(trigger&&typed>0&&word!==marks.get('cursor')&&prog.pause<.68)
-      one('key'+((word+prog.lang)%5),typed%2?'keysLeft':'keysRight',.259+.032*cos(word*4.38),.97+.044*sin(word*3.318),5.169);
-    marks.set('cursor',word);
+    keyboard(boat);
     bed('belt','belt',.036+.153*f.press.light,.725+.315*f.press.lift,5.448);
     const travel=load>=0&&load<28.78?gate(f.v,.051,.354,4.553,4.787):0;
     bed('pulley','winch',.174*travel,.673+.42*sin(f.v*PI/4.8),6.36);

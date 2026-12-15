@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {finger,placeCargo} from './freight.js';
+import {placeCargo} from './freight.js';
+import {isTypist,typeDay} from './typing-pose.js';
 import {workshop} from './workbench.js';
 import {crossing} from './lanes.js';
 import {letterRide} from './saddle.js';
@@ -58,7 +59,7 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
   const boat=delivery(voyage?.swim??t);
   if(voyage)voyage.handoff(boat);
   const {u,freight}=boat;
-  const {v:lift,programming:editor}=freight;
+  const {v:lift}=freight;
   const second=t*tau/48;
   const minute=posmod(t,12);
   const bite=gate(minute,2.46,3.03,3.92,4.251);
@@ -69,6 +70,7 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
   const lineDepth=tipHeight-.041+.029*cos(second*26)+bite*.118-reel*1.55;
   const jump=clamp((minute-7.061)/1.33);
   for(const {o,node,p,s,q:rest} of rigs){
+    if(isTypist(o))continue;
     const [task,a,b,c,d,f,g,h]=o.anim;
     const gait=second*34+a;
     let x=0,y=0,z=0;
@@ -226,26 +228,6 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
       x=.046*sin(second*28);z=Math.atan2(4.129*cos(a),-.883*sin(a));
     }
     if(task==='row'){z=.571*sin(second*26)*a;x=a*.342*sin(second*26-PI/2)}
-    if(task==='keystroke'||task==='reach'||task==='pawKeys'){
-      const {key,weight:w,down,rest}=finger(editor,a);
-      if(task==='keystroke'){
-        if(key===b)node.position.z-=.009*down;
-      }else{
-        const k=b[key],next=b[(key+1)%4];
-        grip.fromArray(k);
-        grip.x+=(next[0]-k[0])*w;
-        grip.y+=(next[1]-k[1])*w+.041;
-        grip.z+=.023-.009*down+.083*Math.sin(PI*w);
-        grip.x+=(.393-.558*a-grip.x)*rest;
-        grip.y+=(.417-grip.y)*rest;
-        grip.z+=.114*rest;
-        if(task==='pawKeys')node.position.copy(grip);
-        else{
-          grip.y+=.066;grip.z+=.107;grip.sub(p);node.scale.z=grip.length();
-          node.quaternion.setFromUnitVectors(axis,grip.normalize());continue;
-        }
-      }
-    }
     if(task==='rowingHead'){z=.483*sin(second*6);x=-.119+.195*cos(second*26)}
     if(task==='grip'){
       grip.set(.046,-a*.301,.083).applyEuler(e.set(a*.342*sin(second*26-PI/2),0,.571*sin(second*26)*a,'ZYX'));
@@ -474,7 +456,7 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
       z=.394*Math.tanh(glance*2.4)+.092*sin(second*15+a);
       x=-.138+.091*sin(second*11+a);
       y=.098*sin(second*7+a*3);
-      if(b==='read'||b==='type'){x=.212+.134*cos(second*31);z*=.31}
+      if(b==='read'){x=.212+.134*cos(second*31);z*=.31}
       if(b==='read'){
         const notice=gate(letter.flight,10.12,11.41,12.53,13.33);
         z-=.538*notice;x-=.534*notice;
@@ -482,12 +464,6 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
       if(b==='row')z=.477*sin(second*5);
       if(b==='pound'){x=.137+.132*sin(second*32+a);z=.117}
       if(b==='pilot'){z=-.177+.374*sin(second*7);x=.072*cos(second*13)}
-      if(b==='type'){
-        const check=editor.look,scan=sin(editor.hits*.696);
-        z=-.802+.093*scan+.061*cos(second*8)+1.061*check;
-        y=.046*cos(second*11)+.091*check;
-        x=.012+.093*editor.progress+.043*cos(second*21)+.446*check;
-      }
       if(b==='mail'||b==='walk')z-=.416;
     }
     if(task==='tail')z=.528*sin(second*19+a);
@@ -500,9 +476,9 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
       if(c==='signal'&&b===1){x=-2.437+.174*sin(second*16);y=.79+.519*sin(second*14);z=.145+.195*sin(second*9)}
       if(c==='wave'&&b===1){y=-.812-.623*sin(second*11);x=-1.18}
       if(c==='pound'&&b===1)x=.196-.891*Math.pow(.5+.5*sin(second*32+a),1.78);
-      if(c==='type')x=-.522+.259*sin(second*81+a+b*1.51);
     }
     node.quaternion.copy(rest).multiply(q.setFromEuler(e.set(x,y,z,'ZYX')));
   }
+  typeDay(rigs,voyage?.swim??t);
   return boat;
 }

@@ -46,8 +46,8 @@ function wheel(t){
   for(const at of readyAt)if(t>=at){age=t-at;truck++}
   return {count:truck,elapsed:age,lift:pulse(age,0,.59,2.02,2.64),light:pulse(age,0,.19,1.68,1.947)};
 }
-// A long compile runs while the canal lock is busy. During the shore
-// phase the two paws alternate, with one keystroke per text insertion.
+// Keep compilation and the manifest independent of the hands. Unsloth
+// keeps writing the next order while the previous build ships.
 function editor(t,order,incoming,count){
   const index=count%6;
   const lang=(count===6?incoming:order)[index];
@@ -55,13 +55,8 @@ function editor(t,order,incoming,count){
   const span=index===1||index===2?3.2:4.8;
   const age=t-end+span;
   const building=age<0;
-  const idle=building?mod(t-readyAt[5],5.6):0;
   const progress=building?clamp((t-readyAt[5])/(end-span-readyAt[5])):clamp((age-.36)/(span-.63));
-  const pause=building?step(idle,2.2,2.85)-step(idle,4.66,5.53):pulse(age,.02,.23,.368,.614);
-  const strokes=building?16:span===3.2?16:24;
-  const hits=building?Math.min(15.99999,idle/2.4*16):Math.min(strokes-.00001,progress*strokes);
-  const look=building?pulse(idle,2.13,2.91,4.49,5.58):pulse(age,0,.27,.6,.949);
-  return {index,lang,age,progress,building,hits,strokes,pause,look};
+  return {index,lang,age,progress,building};
 }
 export function loading(t,boat,production=t){
   const trip=floor((t+48-lockTime)/48),time=t-48*trip;
@@ -118,12 +113,4 @@ export function placeCargo(node,index,boat){
     node.scale.setScalar(shrink);
     node.userData.aboard=true;
   }
-}
-export function finger(programming,side){
-  const e=programming;
-  const count=Math.max(0,e.hits-(side>0?1:0))*.5;
-  const key=floor(count)%4,phase=count%1;
-  const down=pulse(phase,.041,.133,.188,.303);
-  const weight=step(phase,.379,.914);
-  return {key,weight,down,rest:e.pause};
 }

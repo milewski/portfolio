@@ -82,6 +82,14 @@ def actions():
         studio('studio/cut',kind,'final',file=model('town'))
         studio('studio/reel','audit',file=MASTER[kind])
 
+def typing():
+    node('typing-study')
+    studio('studio/typing',file=model('town'))
+    typing_export('audit')
+
+def typing_export(*flags):
+    studio('studio/typing','export',*flags,file='unsloth.blend')
+
 def saddle():
     studio('studio/saddle_print',file=MASTER['town'])
 
@@ -120,7 +128,19 @@ def haven_film():
     node('stamp-sound','haven')
     node('film','haven')
 
+def typing_stills():
+    studio('studio/typing','prints',file='unsloth.blend')
+
+def typing_loop():
+    node('typing-loop')
+    studio('studio/typing','loop',file='unsloth.blend')
+
+def typing_film():
+    node('stamp-sound','typing')
+    node('film','typing')
+
 def export():
+    typing()
     watch_export()
     haven_export()
     saddle()
@@ -137,6 +157,8 @@ def export():
     studio('studio/paths','relink')
 
 def pictures():
+    typing_stills()
+    typing_loop()
     haven_still()
     node('artwork')
     for kind in SCENES:
@@ -152,6 +174,7 @@ def films():
     node('film','duo')
     node('film','march')
     haven_film()
+    typing_film()
     for kind in SCENES:
         node('cve-film',kind,'film')
 
@@ -168,7 +191,7 @@ def verify():
     studio('verify_watch',file='signal-watch.blend')
     node('watch-fit')
     studio('verify_haven',file='digital-haven.blend')
-    for script in ('haven-check','haven-sound','lock-camera-check'):
+    for script in ('typing-check','typing-sound','editor-check','haven-check','haven-sound','lock-camera-check'):
         node(script)
     for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','verify-march','march-check','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
                    'festival-check','concert-check','opening-check','contact-sound','propagation-check','sound-check','spatial-check','flight-check','orbit-check','riverbed-check'):
@@ -177,6 +200,8 @@ def verify():
     node('ride-studies-check','--duo')
     node('ride-studies-check','--march')
 
+    for flags in ((),('typing',)):
+        node('clearance',60,*flags,'only=stool|ultragear')
     # Rehearse the actual saved reactions off their original marks. The
     # first scare catches the riders mid-stride, the second a full deck.
     node('clearance',60,'incident=0','live','only=whiskers|cheeks|hoist|siblings|lastPair|ducklings|wildlife')
@@ -188,7 +213,7 @@ def verify():
     node('clearance',120,'bugs=5.108','lens','full')
 
 def test_viewer():
-    for script in ('check','wide','watch-check','portal-check','character-check','playback','incident-check','incident-transport'):
+    for script in ('check','wide','watch-check','portal-check','character-check','typing-player','playback','incident-check','incident-transport'):
         node(script)
     node('incident-auto','--ambience')
 
@@ -218,6 +243,7 @@ TASKS={
     'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'march':march,'export':export,'pictures':pictures,'films':films,
     'verify':verify,'test-viewer':test_viewer,'contacts':contacts,'full':full,
     'haven':haven,'haven-export':haven_export,'haven-film':haven_film,'haven-still':haven_still,
+    'typing':typing,'typing-export':typing_export,'typing-film':typing_film,'typing-stills':typing_stills,'typing-loop':typing_loop,
     'watch':lambda:studio('studio/watch'),'watch-export':watch_export,'watch-install':watch_install,
     'relink':lambda:studio('studio/paths','relink'),
     'test-media':lambda:node('media-check'),

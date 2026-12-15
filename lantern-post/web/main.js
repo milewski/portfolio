@@ -6,6 +6,7 @@ import {riverbed} from './riverbed.js';
 import {performanceDesk,motionLibrary} from './reel.js';
 import {seedFreight} from './freight.js';
 import {terminal} from './editor.js';
+import {typing} from './typing-live.js';
 import {atmosphere} from './air.js';
 import {angleFor,VillageOrbit} from './lens.js';
 import {guide} from './trip.js';
@@ -48,6 +49,7 @@ async function start(){
   ]);
   const {world,rigs,names,objects}=town;
   const desk=performanceDesk(town,motions,{rush,swarm},paint,u);
+  const keyboard=typing(town,motions);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,innerWidth/innerHeight,u.nearZ.value,u.farZ.value);
   cam.up.set(0,0,1);
   const orbit=new VillageOrbit(cam,canvas);
@@ -103,7 +105,7 @@ async function start(){
   const home={aim:orbit.target.clone(),eye:cam.position.clone()};
   // A portrait link preserves the original 3:2 composition on other displays.
   // Widen the field on phones without pulling the eye through roofs or signs.
-  const framing={blend:has('portrait')?1:0,stop:num('portrait',0),lock:0};
+  const framing={blend:has('portrait')?1:0,stop:num('portrait',0),lock:0,keys:0};
   function lensAngle(distance,lock=framing.lock){
     const base=u.verticalFov.value;
     let normal=angleFor(distance,cam.aspect,base);
@@ -111,6 +113,14 @@ async function start(){
     // hoist. Retreating through the crane would cover the keyboard.
     if(framing.desk&&cam.aspect<1.108)
       normal=Math.min(101,Math.atan(Math.tan(rad(normal)*.5)*1.108/cam.aspect)*360/Math.PI);
+    // The camera sits inside the travelling load's swept path. Use a
+    // wider lens here so the crane never crosses the sloth's face or hands.
+    if(framing.keys){
+      const controls=1+.22*(1-T.MathUtils.smoothstep(innerHeight,336,654));
+      const fit=1.465*Math.max(controls,1.297/cam.aspect);
+      const wide=Math.atan(Math.tan(rad(normal)*.5)*fit)*360/Math.PI;
+      normal=T.MathUtils.lerp(normal,Math.min(121,wide),framing.keys);
+    }
     if(lock&&cam.aspect<.913){
       const arch=Math.atan(Math.tan(rad(normal)*.5)*.913/cam.aspect)*360/Math.PI;
       normal=T.MathUtils.lerp(normal,Math.min(104,arch),lock);
@@ -153,7 +163,7 @@ async function start(){
   let last=performance.now(),frame=0;
   const locks=haven(harbor,{world,names,u,paint,handheld,software});
   const keepsake=watch(timepiece,{world,names,u,paint,params,clock,mark:()=>changed=true});
-  const ui=has('frame')?null:guide({renderer,cam,world,keepsake,locks,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
+  const ui=has('frame')?null:guide({renderer,cam,world,keepsake,keyboard,locks,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
   orbit.addEventListener('change',()=>{changed=true});
   const show=ui&&player({clock,world,ui,speed:u.speed,mark:()=>changed=true,resetDelta:()=>last=performance.now()});
   if(show){eventTime=show.time;bugTime=show.bugs??-1;inkTime=show.ink??-1;window.incidentStatus=show.inspect}
@@ -185,7 +195,7 @@ async function start(){
   function groundContact(){hooves();soles()}
   bottom=riverbed(world,u,submerged);
   bottom.resize(target.width,target.height);
-  function draw(force=false){
+  function draw(force=false,visitor=null){
     lens();
     const act=eventTime>=0;
     const squall=inkTime>=0?inkCues(inkTime,clock.t):null;
@@ -194,7 +204,12 @@ async function start(){
     const sceneTime=squall?squall.scene:clock.t+(act?villageDelta(eventTime):Math.max(0,bugTime));
     kraken.restore();
     const phase=clock.phase;
+    // The short film replays real visitor input at a fixed frame rate.
+    if(visitor)keyboard.key(visitor);
+    const typeDelta=visitor!==null?1/60:clock.paused?0:stepDelta*u.speed.value;
+    const cut=keyboard.prepare(typeDelta,!act&&!squall&&bugTime<0&&!pilot?.active&&!show?.invited);
     const whale=desk.animate(sceneTime,clock.dispatch,squall,eventTime,bugTime,eye.aspect,phase,pilot?.binding());
+    keyboard.play(whale,cut,typeDelta);
     kraken.perform(squall,whale);
     groundContact();
     if(pilot?.active)({eye,range}=pilot.direct(stepDelta));
@@ -272,7 +287,7 @@ async function start(){
     if(!show.invited)adapt(now);
     requestAnimationFrame(tick);
   };
-  window.renderTime=(time,dusk,pose,incident=-1,bugs=-1,octopus=-1)=>{
+  window.renderTime=(time,dusk,pose,incident=-1,bugs=-1,octopus=-1,visitor=null)=>{
     eventTime=incident;bugTime=bugs;inkTime=octopus;
     clock.t=time;
     if(dusk!=null)u.dusk.value=dusk;
@@ -283,7 +298,7 @@ async function start(){
       // Offline film poses are authored separately from interactive input.
       if(ui)orbit.update();else cam.lookAt(orbit.target);
     }
-    draw(true);
+    draw(true,visitor);
   };
   if(show){
     // Queue the incident programs and geometry before lighting the first

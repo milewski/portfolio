@@ -3,6 +3,7 @@
 Dimensions here are measured in key pitches from ZSA's print-at-home drawing.
 The bottom edge of the model is the seat side. The model faces the typist.
 """
+from contextlib import contextmanager
 from mascots import *
 
 PITCH=58.24
@@ -67,35 +68,55 @@ def half(s):
     # The actual stagger repeats down columns. Inner keys taper away in rows 4 and 5.
     letters=(['_67890_','_YUIOP_','_HJKL__','_NM,./_','_______'] if s>0 else
              ['_54321_','_TREWQ_','_GFDSA_','_BVCXZ_','_______'])
-    active=[(1,2),(2,3),(2,1),(3,4)]
-    locations=[None for _ in active]
-    count=0
+    # The key number is the offset in the staggered 5 x 7 matrix. The
+    # three unpopulated switches have no Blender object. Numbers 35—38
+    # are the Launch key and thumb cluster. Keys move along local Z.
+    contacts=[]
+    @contextmanager
+    def press(i,c,p,yaw=0):
+        # xyz here is measured in the parent keyboard, including the
+        # separate angle of each half. Capture it before changing pivot.
+        centre=xyz((p[0],p[1],p[2]+(.795 if i==35 else .858)))
+        with joint('Moonlander • '+('L' if s<0 else 'R')+f'{i:02} '+c,
+                   p,yaw,anim=['keystroke',s,i,c],tag=NAME) as part:
+            contacts.append((part,centre))
+            yield
     for col in range(7):
         for row in range([3,4,5,5,5,5,5][col]):
             x,y=xy(157+col*58.25,[165.5,161,151.5,147,151.5,161,165.5][col]+58.27*row)
             box((x,y,.42),(.941,.944,.063),lightmap[col],.028,mode=EMIT)
             c=letters[row][col]
-            if (row,col) in active:
-                i=active.index((row,col))
-                locations[i]=xyz((x,y,.855))
-                with joint('Moonlander • '+c,(x,y,0),anim=['keystroke',s,i]):
-                    key(.912,c)
-            else:
-                with group((x,y,0)):key(.912,c)
-            count+=1
+            i=row*7+col
+            legend={0:'Esc' if s<0 else 'Delete',6:'Tab' if s<0 else 'Backspace',
+                    7:'Tab' if s<0 else '[',13:'Caps' if s<0 else ']',
+                    14:'Shift' if s<0 else 'Enter',19:'A' if s<0 else ';',
+                    20:'Shift',27:'Shift',30:'Ctrl',31:'Alt',32:'Space',
+                    33:'Alt',34:'Ctrl'}.get(i,c)
+            with press(i,legend,(x,y,0)):
+                if legend=='Backspace':
+                    key(.912)
+                    box((.052,.057,.864),(.418,.044,.016),'344159',.006)
+                    for q in [-1,1]:
+                        box((-.096,.057+q*.063,.864),(.221,.045,.016),'344159',.006,r=q*38)
+                else:key(.912,c)
     thumb=[(87,321),(242,453),(238,489),(143,574),(111,577),(47,521),(47,494),(65,369)]
     plaque(thumb,.043,.321,shell,rim,.191)
     # The red Launch key is a four-sided wedge and a round contact pad.
     launch=[(80,375),(139,352),(165,378),(94,459),(66,438)]
-    plaque(launch,.391,.245,'df4342','a42a33',.084)
-    plaque(launch,.63,.106,'f35753','d74343',.095)
-    cyl((*xy(108,396),.752),.381,.086,'ef5147',k=24)
-    for i in range(3):
-        with group((*xy(185-37.55*i,425+44.45*i),0),-40*s):
+    # Put the origin at the switch, including the red wedge itself.
+    with press(35,'Launch',(*xy(108,396),0)):
+        with group((-xy(108,396)[0],-xy(108,396)[1],0)):
+            plaque(launch,.391,.245,'df4342','a42a33',.084)
+            plaque(launch,.63,.106,'f35753','d74343',.095)
+            cyl((*xy(108,396),.752),.381,.086,'ef5147',k=24)
+    for i,action in enumerate(('Enter','Space','Backspace') if s>0 else ('Space','Tab','Shift')):
+        p=(*xy(185-37.55*i,425+44.45*i),0)
+        with group(p,-40*s):
             box((0,0,.421),(1.437,.939,.069),'92c5fa',.036,mode=EMIT)
+        with press(36+i,action,p,-40*s):
             key(1.423,'_')
-    assert count+4==36 and None not in locations
-    return locations
+    assert len(contacts)==36
+    return contacts
 
 def moonlander():
     # Workbench local frame. Each half faces the sloth, its outer corner turned out.
@@ -108,7 +129,7 @@ def moonlander():
             home=[]
             for s in [-1,1]:
                 with group(O,-5.75*s):
-                    home.append(half(s))
+                    home.extend(half(s))
             # A braided USB lead from the left half drops through a small
             # cable grommet, clear of the TRRS loop between the halves.
             cyl((-11.492,5.126,-.624),.398,.084,'8a775f',METAL,k=22)
@@ -123,17 +144,10 @@ def moonlander():
             for s in [-1,1]:
                 rod((s*3.503,5.342,.187),(s*3.456,5.851,.197),.116,slate,k=12)
             path([(-3.47,5.784,.198),(-2.84,6.009,.145),(-1.25,5.587,.108),(.35,5.228,.101),(1.135,4.671,.089),(.437,4.093,.082),(-.733,4.125,.086),(-1.123,4.638,.103),(-.58,5.152,.278),(1.581,5.838,.128),(2.706,6.053,.123),(3.456,5.824,.201)],.056,'ccd3d7',PBT,smooth=5,k=10)
-    # Transform the recorded key positions from the keyboard into desk space.
-    # Move only the striking fingers, leaving the remaining caps in the chassis mesh.
+    # Keep the Blender switch contact centres with their objects. The
+    # performer can be re-keyed after changing the layout of either half.
     with group((.371,-.261,.739),180):
-        keys=[[xyz(k) for k in route] for route in home]
-    for s,route in zip((-1,1),keys):
-        shoulder=(.401-.337*s,.758+.047*s,1.396)
-        with joint('Unsloth • typing sleeve',shoulder,anim=['reach',s,route],tag='Unsloth'):
-            rod((0,0,-.041),(0,0,1),.139,'12a78c',CLOTH,k=16,end=.1)
-            ball((0,0,.183),(.14,.14,.253),'12a78c',CLOTH,k=14)
-            cyl((0,0,.875),.121,.127,'157867',k=16)
-        with joint('Unsloth • fingertips',anim=['pawKeys',s,route],tag='Unsloth'):
-            ball((.003,.037,.088),(.103,.117,.086),'27232d',k=16)
-            for j in range(3):
-                path([((j-1)*.042,.014,.086),((j-1)*.042,-.038,.053),((j-1)*.037,-.041,.016,.131)],.019,'f8d7ac',k=8,smooth=4)
+        for ident,centre in home:
+            nodes[ident]['anim'].append(xyz(centre))
+    from typist import sleeves
+    for s in (-1,1):sleeves(s)

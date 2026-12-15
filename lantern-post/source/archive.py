@@ -15,8 +15,8 @@ CACHE=BASE/'studies'
 MANIFEST=BASE/'SHA256SUMS'
 MODELS=('town','mite','swarm','rush')
 TAKES=('cve','bugs','kraken')
-BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven',*('lantern-post-'+n for n in TAKES))
-MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march','lantern-post-haven',*('lantern-post-'+n for n in TAKES))
+BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven','unsloth',*('lantern-post-'+n for n in TAKES))
+MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march','lantern-post-haven','lantern-post-typing',*('lantern-post-'+n for n in TAKES))
 # Ship the complete code directories, including the early motion studies.
 # Keep local dependencies, backups and personal reference material out.
 def source_files():
@@ -35,6 +35,7 @@ def contents():
         for width in (9,16,32):yield CACHE/'balloon-proofs'/f'escape-{draft}-{width}.jpg'
     for doc in ('README.md','lantern-post.html','lantern-post.png','lantern-post-banner.png',
                 'lantern-post-banner@2x.png','lantern-post-banner-close.png','lantern-post-ultrawide.png',
+                'unsloth.webp','unsloth-loop.webp','unsloth.png','unsloth-puzzled.png','unsloth-warning.png','unsloth-angry.png',
                 'compose-kraken.png','digital-haven.png','github-ollama.png','github-ollama.webp','github-ollama-loop.webp',
                 'php-balloons.png','php-balloons.webp','php-balloons-loop.webp',
                 'php-balloons-canal.png','php-balloons-canal@2x.png',
@@ -69,8 +70,8 @@ def contents():
         if not name.isascii() or not name.isalnum():raise ValueError(name)
         yield CACHE/'audio'/'effects'/(name+'.wav')
     yield BASE/'lantern-post-ambience.mp3'
-    for take in ('town','drone','concert','duo','march','haven','ambience',*TAKES):yield CACHE/(take+'-score.wav')
-    for lens in ('town','drone','concert','ollama','rabbitmq','elephpant','duo','march','haven'):yield CACHE/(lens+'-camera.json')
+    for take in ('town','drone','concert','duo','march','haven','typing','ambience',*TAKES):yield CACHE/(take+'-score.wav')
+    for lens in ('town','drone','concert','ollama','rabbitmq','elephpant','duo','march','haven','typing'):yield CACHE/(lens+'-camera.json')
     for item in ('tail','chin','gasp','mona'):
         yield CACHE/'control'/(item+'.npy')
         yield CACHE/(item+'.npy')
@@ -81,12 +82,13 @@ def contents():
         folder=CACHE if kind=='town' else CACHE/kind
         for p in ('mesh.json','mesh.dat','world.bin','world.json'):yield folder/p
         for p in ('model.blend','layout.json'):yield CACHE/'studio'/f'{kind}.{p}'
-    for kind in ('town','mite',*TAKES):
+    for p in ('poses.dat','poses.json'):yield CACHE/'typing-loop'/p
+    for kind in ('town','mite','typing',*TAKES):
         folder=CACHE if kind=='town' else CACHE/('mite' if kind=='mite' else 'story-'+kind)
         for p in ('poses.dat','poses.json'):yield folder/p
         if kind in TAKES:
             for p in ('camera.json','stage.json'):yield folder/p
-    for kind in ('town','mite',*TAKES,'air','post','alarm','confetti','dolly'):
+    for kind in ('town','mite',*TAKES,'air','post','alarm','confetti','dolly','typing'):
         yield CACHE/'studio'/(kind+'.reel')
     for kind in ('cve','kraken'):
         for p in ('.motion.blend','-print.png','.harbour.glb'):yield CACHE/'studio'/(kind+p)

@@ -154,8 +154,14 @@ def seller():
 
     with joint('Machine room',(-10.553,-4.007,1.067),6):
         bench((-.127,-.289,0),3.004,1.167,.713)
-        critter('sloth',(.401,.758,.679),-8,1.164,'12a78c','','type','Unsloth',ocean)
-        stool(.401,.76,0,.664)
+        from typist import drafting_stool
+        seat=(.401,.758,.679)
+        yaw,scale=-8,1.164
+        critter('sloth',seat,yaw,scale,'12a78c','','type','Unsloth',ocean)
+        # The boots, footboard and rolled edge share a single seat datum.
+        with group(seat,yaw,scale):
+            with joint('Drafting stool'):
+                drafting_stool(seat[2]/scale)
         ultragear()
         with group((-1.36,-.622,.785),10,.54):
             box(O,(.913,.612,.259),ink,.035)

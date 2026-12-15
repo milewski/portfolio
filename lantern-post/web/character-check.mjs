@@ -31,9 +31,10 @@ try{
  };
  await open(0,5.108);
  await move(169,563,'T3 Code');await move(1204,465,'Snapmaker U1');await move(393,716,'Docker');
- await move(356,528,'Rust · Ferris  ·  Click to fly');await move(1088,470,'Raspberry Pi');await move(277,557,'ZSA Moonlander');
- await page.mouse.dblclick(277,557);await wait(1100);
- console.log('destination',await page.locator('#where').innerText());
+ await move(356,528,'Rust · Ferris  ·  Click to fly');await move(1088,470,'Raspberry Pi');await move(277,557,'Unsloth');
+ await move(277,562,'ZSA Moonlander');
+ await page.mouse.dblclick(277,562);await wait(1100);
+ assert.equal(await page.locator('#where').innerText(),'Moonlander');
  await shot('shortcut-keys');
  await open(4,10.549);
  await move(583,277,'Traefik');await move(745,597,'Docker');await move(759,460,'Docker');
@@ -44,7 +45,11 @@ try{
  await open(2,18.58);await move(753,318,'RabbitMQ');
  await focus(753,318,'RabbitMQ',1181);
  await open(5,2.9);await move(1047,410,'PostgreSQL');
- await open(9,29.33);await move(401,318,'ZSA Moonlander');await move(1025,329,'ZSA Moonlander');
+ await open(9,29.33);
+ // The home row is covered by the paws at this frame. Pick through
+ // neither of them, and check a visible cap on both outer number rows.
+ await move(401,318,'Unsloth');await move(1025,329,'Unsloth');
+ await move(340,224,'ZSA Moonlander');await move(1040,224,'ZSA Moonlander');
  await open(8,5.13);await move(707,361,'Composer');await move(719,428,'FrankenPHP');
  // The conductor, mount and medallion have independent pick IDs. A tap on
  // either performer should board the same travelling camera as shortcut 8.
