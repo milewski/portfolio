@@ -26,7 +26,7 @@
 #telemetry{gap:9px;padding-left:18px}
 #telemetry .control{display:flex;gap:4px;align-items:center}
 #thumbs{display:none}
-@media(pointer:coarse),(max-width:834px){
+@media(pointer:coarse),(max-width:929px){
  #thumbs{display:flex;justify-content:space-between;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:14px;right:14px}
  #telemetry .control,#telemetry .split,#telemetry kbd{display:none}
  #telemetry{padding-left:7px;bottom:unset;top:max(17px,env(safe-area-inset-top));left:unset;right:15px;transform:none}
@@ -38,7 +38,7 @@
  .crosspad button:nth-child(4){grid-row:3;grid-column:2}
  .crosspad button:active,.crosspad button.pressed{background:#ffcf77;color:#142530!important}
 }
-@media(max-width:535px){
+@media(max-width:653px){
  #telemetry{top:unset;bottom:166px;right:50%;transform:translateX(50%);padding:2px 7px}
  #reading{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:8px;padding:3px 4px 3px 12px}
  #stageName{font-size:15px}#mission{font-size:11px}#radio kbd{display:none}
@@ -46,3 +46,22 @@
 }
 @media(max-height:485px){#reading,#telemetry{top:8px;padding-block:1px;bottom:auto}#broadcast{bottom:8px}}
 @media(max-height:390px) and (max-width:535px){#telemetry{top:auto;bottom:6px}#viewfinder span{display:none}#thumbs{bottom:56px}}
+
+#radio::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--tide,0);background:radial-gradient(ellipse at 50% 53%,#e7fff9 4%,#4ac2ef 30%,#4b428d 78%,#191340)}
+#droneGate{color:#94e8f8}
+#droneGate:disabled{opacity:.48}
+[data-realm] #reading,[data-realm] #telemetry,[data-realm] .crosspad{background:#091431e3;border-color:#86cee856}
+[data-realm] #bearing path{fill:#75f3fb;stroke:#a7fbff}
+[data-realm] #bearing circle{stroke:#76edee72}
+[data-realm] #stageName,[data-realm] #radio kbd{color:#a3fff6}
+@media(max-width:653px) and (max-height:485px){
+ #telemetry{top:auto;bottom:7px}
+ #thumbs{bottom:58px}
+}
+@media(max-width:380px),(max-width:653px) and (max-height:485px){
+ #telemetry{gap:2px}
+ #telemetry button{padding-inline:7px}
+ #viewfinder span{display:none}
+ #reading{gap:4px}
+ #location{min-width:122px}
+}

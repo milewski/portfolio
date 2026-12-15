@@ -6,8 +6,9 @@ vertices and smoothed *after* deformation, inside Blender.
 """
 from silhouette import *
 from bunting import affinity,applique
+from frankenphp import leg,skin_tone,shell,gaze
 
-pistachio='b0cd38'
+pistachio=skin_tone
 lime='c6da5b'
 olive='728329'
 plum='35215c'
@@ -29,63 +30,83 @@ def skull():
     # y, z, radius, meridian pitch (dy, dz). The first sections sculpt the
     # flat crown, high temples, smiling cheekbones and underside of the jaw.
     slices=[
-        (.359,.033,.057, .005,.059),(.342,.036,.169,.002,.163),
-        (.304,.035,.279, .004,.284),(.207,.047,.36,.008,.343),
-        (.071,.052,.392, .004,.364),(-.078,.053,.396,-.002,.368),
-        (-.19,.044,.371,-.019,.354),(-.261,.026,.336,-.038,.317),
-        (-.304,-.014,.277,-.044,.269),(-.318,-.081,.192,-.057,.189),
-        (-.34,-.151,.145,-.07,.124),(-.372,-.183,.129,-.073,.094)]
+        (.351,.051,.067,.004,.066),(.329,.052,.184,.002,.171),
+        (.282,.051,.293,.003,.288),(.191,.054,.373,.008,.354),
+        (.061,.053,.403,.004,.384),(-.071,.05,.408,-.002,.381),
+        (-.18,.037,.394,-.016,.364),(-.253,.009,.368,-.024,.335),
+        (-.3,-.017,.302,-.036,.273),(-.327,-.071,.214,-.049,.196),
+        (-.352,-.131,.152,-.055,.147),(-.38,-.165,.133,-.065,.111)]
     rings=[]
     for i,(y,z,w,dy,dz) in enumerate(slices):
         def pt(t):
             x=corner(cos(t),.88 if i<9 else .97)
             q=corner(sin(t),.87 if i<9 else 1.)
-            return w*x,y+dy*q,z+dz*q
+            # Ease out the cheek below the frame. The temple transitions
+            # to a narrow bridge underneath the smile.
+            cheek=max(0,1-((q+.43)/.455)**2)*max(0,1-((i-7)/3.6)**2)
+            return w*x*(1+.049*cheek),y+dy*q-.019*cheek,z+dz*q
         rings.append([pt(a) for a in np.arange(20)*tau/20])
     return rings
 
-# Hermite stations for the raised lip. Tangents follow constant segment
-# length from the nose, including through the upturn and recessed nostril.
+# From the nose bridge to the movable finger above the two nostrils.
+# Each section has a fixed length. Angles set the direction at the end
+# of a section, never the stretch. A third of the length forms the curl.
+# length  width depth  walking high bass tucked reach
 snout=[
-    # length, section angle, radius across/along, raised angle, low angle
-    (.057,43,.121,.108, 40,44),
-    (.06,48,.113,.104, 38,54),
-    (.062,51,.105,.095, 30,59),
-    (.065,48,.098,.087, 16,64),
-    (.063,39,.09,.081, -5,60),
-    (.061,25,.084,.075,-22,49),
-    (.061, 8,.078,.073,-38,38),
-    (.06,-14,.073,.069,-55,26),
-    (.055,-36,.065,.065,-70, 9),
-    (.052,-58,.059,.059,-79,-13),
-    (.051,-74,.054,.055,-85,-37),
-    (.045,-82,.052,.052,-89,-56),
-    (.038,-89,.052,.052,-91,-69),
-    (.022,-92,.058,.059,-92,-76),
-    (.013,-94,.071,.067,-93,-80),
-    (.011,-96,.069,.066,-94,-82),
-    (.006,-96,.053,.055,-94,-82),
-    (.000,-96,.046,.047,-94,-82),
-    (-.008,-96,.043,.044,-94,-82),
-    (-.023,-94,.039,.04,-94,-80),
-    (-.011,-92,.033,.031,-94,-78),
-    (-.006,-90,.016,.015,-94,-78)]
-moods=['Play the high note','Find the bass','Curl to starboard','Curl to port']
-
+    (.055,.124,.113, 40, 42, 43, 42, 43),
+    (.062,.119,.106, 51, 37, 54, 55, 52),
+    (.067,.11, .099, 56, 28, 63, 62, 46),
+    (.073,.101,.092, 53, 13, 68, 59, 38),
+    (.067,.095,.086, 43,-10, 68, 51, 26),
+    (.063,.089,.079, 29,-28, 61, 33, 19),
+    (.063,.082,.073,  9,-49, 47, 11, 10),
+    (.059,.079,.068,-12,-69, 34,-16,  2),
+    (.057,.072,.063,-37,-78, 16,-44, -4),
+    (.054,.066,.059,-57,-79,  3,-73,-15),
+    (.052,.062,.056,-74,-78,-13,-101,-26),
+    (.046,.059,.055,-85,-77,-22,-127,-34),
+    (.04, .059,.054,-92,-74,-25,-149,-42),
+    (.021,.063,.058,-95,-72,-27,-159,-46),
+    (.011,.074,.062,-97,-71,-28,-163,-47),
+    (.009,.077,.065,-97,-71,-28,-163,-47),
+    (.009,.068,.058,-97,-71,-28,-163,-47),
+    (.002,.056,.047,-97,-71,-28,-163,-47),
+    (-.01,.05,.041, -97,-71,-28,-163,-47),
+    (-.017,.046,.036,-96,-72,-27,-159,-46),
+    (-.016,.033,.023,-93,-73,-26,-154,-44),
+    (-.006,.013,.012,-91,-74,-25,-149,-42)]
+moods=['Play the high note','Find the bass','Curl to starboard','Curl to port',
+       'Tuck the tip','Reach for the baton']
+# Four shallow transverse pleats. Keep the far side of each fold full.
+folds={0,2,4,6}
 def rings_for(mood=0):
     rings=skull()
-    p=np.array((0.,-.372,-.183))
-    last=radians(39)
-    for j,(span,a,w,h,b,d) in enumerate(snout):
-        tilt=radians((a,b,d,a,a)[mood])
-        t=min(1.,j/11)
-        turn=radians(-10.+(0,14,-5,40,-28)[mood])*sin(t*pi*.5)
+    p=np.array((0.,-.38,-.165))
+    last=radians(36)
+    ts=np.arange(20)*tau/20
+    for j,(span,w,h,a,b,d,c,e) in enumerate(snout):
+        tilt=radians((a,b,d,a,a,c,e)[mood])
+        t=min(1.,j/10)
+        turn=radians((-12,16,-21,58,-57,1,24)[mood])*sin(t*pi*.5)**1.42
         forward=(tilt+last)*.5
         p=p+span*np.array((sin(turn)*cos(forward),-cos(turn)*cos(forward),-sin(forward)))
         last=tilt
         u=w*np.array((cos(turn),sin(turn),0))
         v=h*np.array((-sin(turn)*sin(tilt),-cos(turn)*sin(tilt),cos(tilt)))
-        rings.append([p+u*cos(k)+v*sin(k) for k in np.arange(20)*tau/20])
+        # A slightly asymmetric rolled lip. Pinching the inside of the
+        # opening leaves two dark hollows on either side of the septum.
+        pinch=max(0,min(1,(j-15)/2))
+        finger=max(0,1-abs(j-15)/3)
+        normal=np.array((sin(turn)*cos(tilt),-cos(turn)*cos(tilt),-sin(tilt)))
+        row=np.array([p+u*cos(k)+v*sin(k)*(1-.91*pinch*abs(sin(k))**7)
+                      +normal*.019*finger*max(0,sin(k))**8 for k in ts])
+        if j in folds:
+            before=np.array(rings[-1])
+            for f,crease in [(.31,0),(.5,.0067-.00036*j),(.683,0)]:
+                section=(1-f)*before+f*row
+                section-=crease*np.maximum(0,np.sin(ts))[:,None]**3*v/h
+                rings.append(section)
+        rings.append(row)
     return np.array(rings)
 
 def call_shapes(ob,node):
@@ -133,13 +154,18 @@ def trumpet():
         paint=pieces[idx][0][2]
         # Grow a rolled highlight out of the outer lip. Turn down the
         # inside of the nostril so it has depth from a steep overhead view.
-        for j,tint in enumerate(('b6cd42','c3d851','e1e88b','b0bf45','6b7e21','3a4723','303421','28271e')):
-            paint[(26+j)*20:(27+j)*20,:3]=pigment(tint)
+        for j,tint in enumerate(('b6cd42','cede64','e4ed88','a9bd41','6b7e21','3a4723','303421','28271e')):
+            a=(len(rings)-8+j)*20
+            paint[a:a+20,:3]=pigment(tint)
         paint[-1,:3]=pigment('28271e')
-        for row in [13,15,17]:
+        for row in (len(rings)-5,len(rings)-4):
+            for j in (5,15):
+                paint[row*20+j,:3]=pigment('95a83c')
+        for i,fold in enumerate(sorted(folds)):
+            row=13+fold+i*3
             for j in range(1,10):
-                shade=sin(pi*j/10)**2*.49
-                paint[row*20+j,:3]=np.rint((1-shade)*np.array(pigment(pistachio))+shade*np.array(pigment(olive)))
+                f=sin(pi*j/10)**2*(.81-.1*i)
+                paint[row*20+j,:3]=np.rint((1-f)*np.array(pigment(pistachio))+f*np.array(pigment(olive)))
     return skin(rings[:13])
 
 def hairline(temple):
@@ -150,14 +176,16 @@ def hairline(temple):
     panels=[]
     for t in np.arange(ring)*tau/ring:
         tooth=(1-abs(((t*n/tau+.5)%1)*2-1))
-        valley=.305-.134*tooth-.044*(1-cos(t))
+        relief=.081*exp(-((cos(t)-.09)/.362)**2)
+        valley=.318-(.121+.02*sin(5*t+.7)+.014*cos(7*t))*tooth-.044*(1-cos(t))+relief*tooth
+        t+=.026*sin(5*t+.23)+.033*cos(3*t)+.032*tooth
         panels.append([temple(t,valley-.002,-.004),temple(t,valley,.007),
-                       *[temple(t,valley+(.316-valley)*u,.012) for u in (.067,.3,.57,.82,1.)],
+                       *[temple(t,valley+(.328-valley)*u,.011+.005*sin(pi*u)) for u in (.067,.3,.57,.82,1.)],
                        temple(t,.34,.011),temple(t,.364,.011),temple(t,.385,.01),temple(t,.4,.01)])
     a=np.array(panels).transpose((1,0,2))
     # Add a soft, domed crown over the last horizontal loop.
     last=a[-1]
-    for u,z in [(.8,.417),(.46,.422),(.14,.423)]:
+    for u,z in [(.9,.417),(.648,.431),(.392,.435),(.105,.438)]:
         p=last*u;p[:,2]=z
         a=np.concatenate((a,p[None]))
     grid(a,plum,BLUSH,close=True,cap=True)
@@ -169,7 +197,7 @@ def hairline(temple):
              .004,'533b80',BLUSH,k=6,smooth=4)
 
 def sutures(temple):
-    def seam_at(t):return .094-.025*t*t
+    def seam_at(t):return .128-.038*t*t
     path([temple(k,seam_at(k),.004) for k in np.linspace(-1.36,1.36,35)],.009,seam,k=10)
     for j,theta in enumerate([-.846,-.528,-.188,.158,.497,.819]):
         slant=[.021,.048,-.029,.021,.044,-.038][j]
@@ -178,37 +206,9 @@ def sutures(temple):
         path(pts,.012,seam,k=9)
         for end in (pts[0],pts[-1]):ball(end,.012,seam,k=10)
 
-def ear(s):
-    with joint('FrankenPHP • ear',(.297*s,-.048,.012),(0,4*s,25*s),anim=['march','ear',s]):
-        # A shallow bowl with a convex back and a turned lip. The stem disappears
-        # behind the skull and the top corner projects free of the temple bolt.
-        stations=[
-            (-.359,.026,.031,.16,.011),(-.343,.085,.063,.169,.007),
-            (-.281,.145,.086,.173,.003),(-.183,.191,.109,.169,.003),
-            (-.063,.201,.104,.169,.021),(.071,.193,.1,.164,.028),
-            (.193,.194,.091,.176,.023),(.291,.173,.083,.211,.026),
-            (.355,.129,.059,.235,.045),(.378,.063,.029,.244,.051),
-            (.384,.022,.016,.241,.061)]
-        rings=[]
-        for z,w,d,x,y in stations:
-            row=[]
-            for a in np.arange(16)*tau/16:
-                h=sin(a)
-                cup=.055*max(0,-h)**5*max(0,1-((z-.169)/.22)**2)
-                row.append((s*x+w*cos(a),y+d*h+cup,z))
-            rings.append(row)
-        quilt(rings,pistachio,PERIWINKLE)
-        lock([(s*.055,-.024,.182,.006,.007),(s*.083,-.055,.263,.019,.021),
-             (s*.162,-.051,.32,.023,.018),(s*.23,-.04,.335,.016,.012),
-             (s*.298,-.02,.313,.006,.004)],'e2ec82',(0,1,0),finish=BLUSH)
-        path([(s*x,y,z,w) for x,y,z,w in [(.101,-.037,.139,.02),(.164,-.033,.218,1),
-              (.233,-.025,.273,1),(.291,-.025,.278,.07)]],.017,olive,PERIWINKLE,k=10,smooth=5)
-        path([(s*x,y,z,w) for x,y,z,w in [(.054,-.044,-.22,.05),(.147,-.087,-.275,.86),
-              (.266,-.058,-.257,1),(.327,-.052,-.187,.04)]],.011,'83962a',PERIWINKLE,k=8,smooth=5)
-
 def bolts(s):
     # Fixed to the temples. Only the soft outer ear moves.
-    with group((.328*s,-.203,.068),(0,90*s,-19*s)):
+    with group((.343*s,-.225,.101),(0,90*s,-19*s)):
         cyl(O,.055,.092,purple,k=18)
         cyl((0,0,.057),.039,.113,'8b78b1',METAL,k=18)
         for z in [.049,.063,.077]:
@@ -218,19 +218,22 @@ def bolts(s):
         cyl((0,0,.144),.051,.006,'e1cbeb',METAL,k=8,r=22.5)
         box((0,0,.149),(.065,.013,.004),'817097',.001,27)
 
-def glasses(temple):
+def glasses():
     # Cut the pixels out of a *continuous* strip. The bridge, stepped lenses
     # and white squares follow the temples and have a real bevel and depth.
-    g=.031
+    g=.032
     pieces=[gp.box(-.375,-.037,.375,-.001)]
     for s in (-1,1):
         for row in range(4):
-            a,b=(.034+g*row)*s,(.338-g*row)*s
+            a,b=(.039+g*row)*s,(.357-g*row)*s
             pieces.append(gp.box(min(a,b),-.04-g*(row+1),max(a,b),-.022-g*row))
     shape=gp.union_all(pieces).buffer(.0021,quad_segs=2)
     def xyz(u,z,lift):
-        a=u/.377
-        return (sin(a)*(.386+lift),-.383*cos(a)-lift-.048*(1-cos(a))-.035,z+.012*cos(a)+.022)
+        a=u/.399
+        # The ear pieces turn on the cheeks, clear of the temple bolts.
+        # Let the bridge arch forward over the broad base of the trunk.
+        front=-.481+.156*(abs(u)/.375)**1.52-.019*max(0,1-abs(u)/.142)
+        return (sin(a)*(.425+lift),front-lift+.105,z+.016*cos(a)+.039)
     def layer(shape,depth,col,mode):
         def bend(u,z):
             return np.array([xyz(i,j,depth) for i,j in zip(u,z)]).T
@@ -245,11 +248,14 @@ def glasses(temple):
     for s in (-1,1):
         # White checker spray is on the same side of each lens.
         for i,j in [(0,0),(1,1),(2,2),(2,0),(3,1)]:
-            u=(-.273 if s<0 else .073)+g*i
+            u=(-.288 if s<0 else .083)+g*i
             z=-.036-g*j
             layer(gp.box(u,z-g*.94,u+g*.96,z),.012,parchment,INK)
-        path([xyz(s*.36,-.019,0),(.353*s,-.199,-.001),(.381*s,-.102,-.016),
-              (.387*s,-.023,-.061)],.013,lens,k=9,smooth=3)
+        path([xyz(s*.369,-.019,0),(.373*s,-.151,.008),(.402*s,-.079,.008),
+              (.409*s,.038,-.002),(.388*s,.09,-.024)],.014,lens,k=10,smooth=4)
+        with group((.404*s,-.076,.008),(0,90*s,0)):
+            cyl(O,.025,.027,'201632',VELVET,k=16)
+            cyl((0,0,.012),.014,.009,'e6b339',METAL,k=16)
 
 def ivory_tip(s):
     lock([(s*.182,-.265,-.199,.044,.042),(s*.205,-.292,-.214,.065,.064),
@@ -260,11 +266,11 @@ def ivory_tip(s):
 
 def grin(cheek):
     for s in [-1,1]:
-        points=[(.097,-.234,.17),(.139,-.224,.85),(.191,-.211,1),
-                (.238,-.179,.97),(.272,-.138,.8),(.281,-.108,.14)]
+        points=[(.146,-.24,.27),(.169,-.232,.85),(.217,-.22,1),
+                (.263,-.191,.97),(.282,-.165,.84),(.291,-.141,.22)]
         path([(*cheek(x*s,z,.006),q) for x,z,q in points],.0092,seam,k=8,smooth=4)
-        path([(*cheek(x*s,z,.006),w) for x,z,w in [(.261,-.125,.12),(.275,-.117,.84),(.291,-.12,.08)]],.0077,seam,k=7,smooth=4)
-        with group((.039*s,-.036,-.069),0,.831):ivory_tip(s)
+        path([(*cheek(x*s,z,.006),w) for x,z,w in [(.27,-.154,.12),(.289,-.151,.96),(.302,-.16,.08)]],.0077,seam,k=7,smooth=4)
+        with group((.058*s,-.077,-.059),0,.90):ivory_tip(s)
 
 def face():
     with joint('FrankenPHP • head',(0,-.488,.398),anim=['march','head']):
@@ -272,9 +278,11 @@ def face():
         hairline(temple)
         sutures(temple)
         for s in [-1,1]:
-            ear(s)
+            shell(s)
             bolts(s)
-        glasses(temple)
+            gaze(s,cheek)
+        with joint('FrankenPHP • pixel shades',(0,-.105,0),anim=['march','shades']):
+            glasses()
         grin(cheek)
 
 def hide():
@@ -287,30 +295,6 @@ def hide():
         (.742,.177,.205,.022),(.771,.046,.057,.046)]
     quilt([[(w*cos(a),y,z-h*sin(a)) for a in np.arange(16)*tau/16] for y,w,h,z in stations],
           pistachio,PERIWINKLE)
-
-def calf(s,end):
-    front=end<0
-    with joint('FrankenPHP • instep',anim=['march','grade',s,end]):
-        with joint('FrankenPHP • step',(.217*s,-.242 if front else .472,.53),anim=['march','step',s,end]):
-            # Hand-pinched sole, ankle, bent hock and upper shoulder.
-            a=.038 if front else .079
-            rows=[(-.531,.096,.098,.018,-.017),(-.529,.141,.14,.017,-.017),
-                  (-.509,.165,.162,.016,-.019),(-.474,.168,.169,.012,-.022),
-                  (-.399,.152,.158,.007,-.016),(-.317,.147,.149,.006,.012),
-                  (-.218,.136,.144,.003,a*.86),(-.116,.139,.147,.002,a),
-                  (-.047,.155,.16,.001,a*.64),(.026,.175,.176,-.004,.014),
-                  (.133,.197,.188,-.016,0),(.23,.178,.174,-.036,-.016),
-                  (.309,.116,.105,-.078,-.043),(.35,.042,.051,-.101,-.072)]
-            upright([(z,w,h,s*x,y) for z,w,h,x,y in rows],pistachio,12,.92,PERIWINKLE)
-            with group((s*.014,-.017,0),5*s):
-                for j in [-1,0,1]:
-                    with group(O,j*34):
-                        with group((0,-.152,-.491)):
-                            upright([(-.032,.031,.008,0,.002),(-.028,.046,.016,0,0),
-                                (-.006,.048,.019,0,-.002),(.021,.045,.017,0,-.003),
-                                (.041,.03,.014,0,0),(.048,.013,.009,0,.001)],
-                                sugar,8,.82,BLUSH)
-                ball((0,-.003,-.528),(.126,.115,.004),'929d3b',BLUSH,k=17)
 
 def tail():
     with joint('FrankenPHP • tail',(0,.666,.074),anim=['march','tail']):
@@ -414,7 +398,7 @@ def saddle():
 def procession(rider=True):
     with joint('FrankenPHP • parade',anim=['courier',3],tag='FrankenPHP'):
         for side in (-1,1):
-            for end in (-1,1):calf(side,end)
+            for end in (-1,1):leg(side,end)
         with joint('FrankenPHP • mount',(0,0,.756),anim=['march','mount']):
             hide()
             tail()

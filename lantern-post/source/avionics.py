@@ -30,17 +30,31 @@ def base():
             with group((s*.479,.398*(1-2*(j%2)),.025),90*j):
                 for v in range(2):
                     box((-.022*v,-.022*(1-v),.001),(.005+.041*v,.046-.041*v,.002),'e1f1b5')
-    with group((.778,-.442,.009)):
-        box(O,(.315,.365,.07),case,.015)
-        box((0,-.078,.111),(.293,.129,.188),case,.02)
-        box((0,-.144,.14),(.228,.016,.08),'12273a',.007)
+    # The insulated stand opens to the left. Ferris can set the iron
+    # down sideways and release it without reaching round the controls.
+    with group((.793,-.71,.009)):
+        box((.022,0,0),(.315,.515,.07),case,.015)
+        box((.017,-.194,.111),(.288,.129,.188),case,.02)
+        box((.017,-.26,.14),(.228,.016,.08),'12273a',.007)
         for j in range(5):
-            box((-.084+.043*j,-.156,.116+.005*j),(.021,.009,.023+.01*j),[mint,mint,mint,gold,'f77138'][j],mode=EMIT)
-        for s in [-1,1]:
-            disc((.083*s,-.155,.06),.029,.047,steel,METAL,k=16)
-        for s in [-1,1]:
-            box((s*.058,.081,.117),(.025,.118,.161),trim,.009)
-            cyl((s*.054,.094,.212),.024,.084,brass,k=12)
+            box((-.067+.043*j,-.271,.116+.005*j),(.021,.009,.023+.01*j),
+                [mint,mint,mint,gold,'f77138'][j],mode=EMIT)
+        for s in (-1,1):
+            x=.017+.083*s
+            disc((x,-.271,.06),.029,.047,steel,METAL,k=16)
+            disc((x,-.295,.06),.02,.004,case,k=16)
+            box((x-.004,-.298,.07),(.004,.004,.016),cream,.001,r=(0,-19,0))
+        for i in range(4):
+            box((.038*i-.038,-.194,.205),(.016,.074,.006),ink,.002)
+        box((.024,.117,.035),(.181,.167,.026),deepGreen,.013)
+        box((.094,.121,.096),(.037,.059,.119),trim,.008)
+        with group((0,.113,.057),(-4.813,2.349,-3.209)):
+            for z in (.056,.122):
+                rod((.043,0,z),(.091,0,z),.011,brass,METAL,k=12)
+                path([(.046*cos(a),.046*sin(a),z) for a in np.linspace(-1.682,1.682,18)],
+                     .011,brass,METAL,k=10)
+            for s in (-1,1):
+                rod((-.006,s*.046,.057),(-.006,s*.046,.122),.009,steel,METAL,k=10)
     with group((-.842,-.52,.032)):
         cyl(O,.123,.048,case,k=28)
         for j in range(7):hoop((0,0,.033+j*.014),.093,.01,steel,METAL,turn=(90,0,0),k=28)
@@ -106,10 +120,10 @@ def lens():
             hoop((0,u*.017,0),.159,.014,brass,METAL,k=42)
         hoop((0,0,0),.169,.01,umber,METAL,k=44)
         path([(-.115,-.023,.021,.39),(-.093,-.023,.078),(-.049,-.023,.107,.48)],.011,'b3ffeb',EMIT,k=8,smooth=6)
-        with group((-.142,0,-.05),(0,0,0)):
-            rod(O,(-.067,0,-.024),.029,brass,k=18)
-            rod((-.059,0,-.022),(-.198,0,-.071),.027,case,k=22)
-            rod((-.174,0,-.063),(-.204,0,-.074),.031,brass,k=18)
+        with group((-.142,0,.05),(0,0,0)):
+            rod(O,(-.067,0,.013),.029,brass,k=18)
+            rod((-.059,0,.012),(-.198,0,.021),.027,case,k=22)
+            rod((-.174,0,.02),(-.204,0,.021),.031,brass,k=18)
     for i in range(2):
         with joint('Ferris • loupe support',anim=['postal','support',i]):
             cyl((0,0,.5),.014,1,steel,METAL,k=12)
@@ -119,8 +133,35 @@ def lens():
             disc(O,.042,.048,brass,METAL,k=18)
             disc((0,-.026,0),.019,.013,ink,k=6)
 
+def radio_lift():
+    # Two side links carry the transmitter over the installed drone. The
+    # pivot through the floating shoe stays level as the arms swing up.
+    radius=math.hypot(.671,.066)
+    for s in (-1,1):
+        with group((s*.668,-.763,.122)):
+            box((s*.017,0,-.076),(.086,.139,.132),case,.014)
+            cyl(O,.069,.081,case,k=24,r=(0,90,0))
+            cyl((s*.042,0,0),.043,.008,brass,METAL,k=20,r=(0,90,0))
+            cyl((s*.048,0,0),.024,.009,ink,k=6,r=(0,90,0))
+        with joint('Ferris • radio boom',(s*.598,-.763,.122),anim=['postal','boom'],tag='Drone'):
+            box((0,-radius*.5,0),(.04,radius,.051),case,.011)
+            box((0,-radius*.508,.026),(.018,.475,.005),trim,.002)
+            for i in range(3):
+                box((0,-.085-.023*i,.025),(.018,.011,.005),mint,.002,mode=EMIT)
+            for y in [0,-radius]:
+                cyl((0,y,0),.038,.047,deepGreen,k=22,r=(0,90,0))
+                cyl((-s*.025,y,0),.023,.009,brass,METAL,k=18,r=(0,90,0))
+                cyl((0,y,0),.017,.054 if y==0 else .073,steel,METAL,k=16,r=(0,90,0))
+    with joint('Ferris • radio cradle',(0,-1.434,.056),anim=['postal','tray'],tag='Drone'):
+        box((0,0,0),(1.132,.041,.032),case,.009)
+        box((0,0,.007),(.333,.181,.03),case,.012)
+        for s in (-1,1):
+            box((s*.105,0,.02),(.047,.161,.01),trim,.004)
+            cyl((s*.557,0,0),.026,.027,brass,METAL,k=16,r=(0,90,0))
+            cyl((s*.401,0,0),.026,.019,trim,k=16,r=(0,90,0))
+
 def workshop():
-    base();radio();lens()
+    base();radio();lens();radio_lift()
     with joint('Ferris • iron',anim=['postal','iron'],tag='Ferris'):
         iron_tip()
         with joint('Ferris • hot tip',anim=['postal','ember']):
@@ -131,18 +172,36 @@ def workshop():
     for i in range(3):
         with joint('Ferris • flux wisp',anim=['postal','fume',i]):
             path([(0,0,0,.062),(.039,0,.082,.547),(-.017,0,.166,.72),(.052,.014,.29,.46),(.037,0,.349,.01)],.014,'d6e5d3',k=8,smooth=5)
-    # A red and white battery bay slides up alongside the radio as it is
-    # lifted out of its holster.
+    # The holster is slotted at the sides for the radio cradle.
     with group((0,-1.442,0)):
-        box((0,.112,-.057),(.763,.362,.052),case,.014)
+        box((0,.112,-.082),(.763,.362,.052),case,.014)
         for s in (-1,1):
-            box((s*.362,.15,-.055),(.047,.341,.09),oak,.017,mode=WOOD)
-            box((s*.303,-.041,-.039),(.149,.041,.071),trim,.009)
-        box((0,-.07,-.046),(.647,.032,.104),deepGreen,.014)
-        for s in (-1,1):disc((s*.252,-.088,-.031),.021,.013,brass,METAL,k=14)
+            box((s*.362,.15,-.072),(.047,.341,.09),oak,.017,mode=WOOD)
+            box((s*.303,-.041,-.057),(.149,.041,.071),trim,.009)
+        box((0,-.07,-.063),(.647,.032,.104),deepGreen,.014)
+        for s in (-1,1):disc((s*.252,-.088,-.048),.021,.013,brass,METAL,k=14)
         for i in range(3):
-            with group((0,-.094,-.061+.03*i)):
+            with group((0,-.094,-.078+.03*i)):
                 for s in [-1,1]:rod(O,(s*(.027+.019*i),0,-.015),.008,cream,k=7)
+
+def gmail_badge():
+    # Separate enamel inlays for the five visible regions of the Gmail M.
+    # The shallow ivory backplate leaves negative space between the folds.
+    with group(tag='Gmail'):
+        box((0,-.071,0),(.515,.063,.428),white,.028)
+        with group((0,-.106,0),scale=.021):
+            def enamel(shape,colour):
+                # Leave a fine ivory seam between inlays. Shared corner
+                # positions otherwise make the separate shells unweldable.
+                u,v=np.mean(shape,axis=0)
+                prism([(x-11+(u-x)*.008,8-y+(y-v)*.008) for x,y in shape],0,.38,colour,INK)
+            enamel([(0,3),(4,6),(4,16),(1.5,16),(.75,15.8),(.2,15.25),(0,14.5)],'4285f4')
+            enamel([(18,6),(22,3),(22,14.5),(21.8,15.25),(21.25,15.8),(20.5,16),(18,16)],'34a853')
+            enamel([(4,1),(11,6.25),(18,1),(18,6),(11,11.25),(4,6)],'ea4335')
+            top=[(0,3),(0,2.4),(.13,1.57),(.6,.86),(1.32,.36),(2.18,.22),(3,.36),(4,1),(4,6)]
+            enamel(top,'c5221f')
+            enamel([(22-x,y) for x,y in top],'fbbc04')
+
 def receiving_house():
     # The landing cage is a real open shaft. The curved hatch tops are
     # hinged outwards before the lift and its lighted centre target rise.
@@ -154,30 +213,65 @@ def receiving_house():
             box((s*.909,0,1.353),(.113,1.669,2.622),'e5a160',.029,mode=STONE)
             for j in range(6):
                 box((s*.982,0,1.797+j*.118),(.037,1.612,.087),paint,.008,mode=WOOD)
-            box((0,s*.842,1.304),(1.879,.142,2.609),'e5a160',.017,mode=STONE)
-            for x in (-.814,-.396,.021,.438,.826):
-                box((x,s*.917,.203),(.377,.114,.381),slate,.017,mode=STONE)
-            with group((0,.922*s,.412),90*(s+1)):
-                box((0,0,.661),(1.091,.074,1.336),umber,.031,mode=WOOD)
-                box((0,-.076,.659),(.949,.079,1.254),case,.017,mode=WOOD)
+            # A barrel-vaulted foot passage runs underneath the landing
+            # plate. Flared cutwaters and inset pigeonholes leave a clear
+            # 1.46 m opening to the west lift, even under a moving drone.
+            with group((0,.861*s,0),90*(s+1)):
+                crown=[(.763*cos(a),1.208+.421*sin(a)) for a in np.linspace(0,pi,23)]
+                prism([(-.945,2.609),(.945,2.609),(.945,1.208),*crown,(-.945,1.208)],
+                      0,.143,'e5a160',STONE)
                 for j in (-1,1):
-                    box((j*.201,-.123,.838),(.338,.033,.461),'ffbd67',.008,mode=EMIT)
-                    for u in (.748,.913):box((j*.201,-.139,u),(.361,.028,.026),umber,.004)
-                    box((j*.204,-.127,.342),(.357,.031,.164),deepGreen,.012,mode=WOOD)
-                box((0,-.156,.477),(.376,.081,.099),brass,.01,mode=METAL)
-                box((0,-.201,.479),(.302,.028,.038),black,.004)
-                for j in (-1,1):
-                    disc((j*.656,-.054,.804),.104,.13,brass,METAL)
-                    disc((j*.656,-.134,.804),.079,.064,'ffd977',EMIT)
+                    box((.844*j,0,.607),(.158,.154,1.221),'db8449',.016,mode=STONE)
+                    box((.812*j,-.099,.63),(.142,.109,1.18),case,.017,mode=WOOD)
+                    for z in (.159,1.203):
+                        box((.826*j,-.117,z),(.219,.167,.205),slate,.019,mode=STONE)
+                        box((.826*j,-.117,z+.099),(.213,.168,.034),brass,.004,mode=METAL)
+                    box((.79*j,-.017,1.622),(.024,.241,.059),umber,.004)
+                    disc((j*.799,-.116,1.639),.117,.126,case,METAL)
+                    disc((j*.799,-.192,1.639),.082,.058,'ffde89',EMIT)
+                for j in range(15):
+                    segment=[]
+                    for u,v in ((j+.028,.744),(j+.972,.744),(j+.972,.853),(j+.028,.853)):
+                        angle=u*pi/15
+                        segment.append((v*cos(angle),1.208+(v-.341)*sin(angle)))
+                    prism(segment,-.11,.136,'c18146' if j==7 else case if j%2 else '216778',WOOD)
+                    if j%2:
+                        angle=(j+.5)*pi/15
+                        disc((.797*cos(angle),-.192,1.208+.462*sin(angle)),.024,.028,
+                             'ffec90',EMIT,k=10)
+                for z in (1.765,2.553):
+                    box((0,-.081,z),(1.899,.041,.064),paint,.011,mode=WOOD)
                 # Winged post insignia.
-                with group((0,-.121,1.741)):
+                with group((0,-.121,2.158),scale=.874):
                     disc(O,.417,.067,deepGreen,k=36)
                     hoop((0,-.036,0),.362,.026,brass,METAL,k=32)
-                    box((0,-.08,0),(.468,.031,.286),cream,.023)
+                    gmail_badge()
                     for j in (-1,1):
-                        rod((j*.219,-.108,.112),(0,-.108,-.027),.014,paint)
                         for k in range(3):
                             box((j*(.662-k*.038),0,.113-.102*k),(.39-.088*k,.058,.057),brass,.022)
+            # The sorting slots have depth and little folded envelopes.
+            with group((s*.828,0,.69),-s*90):
+                box(O,(1.419,.041,1.097),umber,.017,mode=WOOD)
+                for i in range(5):
+                    for j in range(5):
+                        with group((.266*(i-2),-.038,.201*(j-2))):
+                            box(O,(.251,.077,.191),case if (i+j)%2 else deepGreen,.008,mode=WOOD)
+                            box((0,-.041,.024),(.177,.019,.033),ink,.005)
+                            box((0,-.043,-.046),(.078,.012,.037),brass,.004,mode=METAL)
+                            if (i*2+j+s)%7==0:
+                                box((0,-.069,.027),(.139,.049,.049),paper,.004,(21,0,0))
+        for x in (-.716,.716):
+            for j in range(7):
+                box((x,.361*j-1.081,.001),(.043,.328,.011),brass,.005,mode=METAL)
+        for j in range(8):
+            for i in range(4):
+                box((.353*(i-1.5),.265*(j-3.5),-.013),(.341,.256,.032),
+                    'bb9063' if j%3 else 'd8b986',.005,mode=STONE)
+        for y in (-.459,.459):
+            cyl((0,y,1.691),.205,.046,iron,METAL,k=20)
+            cyl((0,y,1.647),.155,.064,'ffd993',EMIT,k=20)
+            lamp((0,y,1.336),1.462,'ffd083',.926)
+        for s in (-1,1):
             for r in (-1,1):
                 cyl((s*.875,r*.789,2.783),.068,.287,ink,k=12)
                 profile((s*.875,r*.789,2.921),[(0,.08),(.121,.08),(.161,.063),(.183,.017)],'ffd45a',EMIT,k=16)

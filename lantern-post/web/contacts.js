@@ -1,5 +1,6 @@
 // Triggers read the evaluated Blender joints. They do not count distance
 // travelled or attempt to play every missed cue after a scrub.
+import {taps} from './tap-score.js';
 const {abs,min,max,sin,floor}=Math;
 const unit=x=>min(1,max(x));
 // Voice, weight of a planted foot, pitch, audible radius, timber creak.
@@ -8,17 +9,55 @@ const walkers=[
   ['php',.457,.937,4.75,.146],
   ['march',.287,1,4.17,0]
 ];
-function deck(p){
+export function deck(p){
   if(p.y>3.92&&p.y<5.84&&abs(p.x)<3.66)return 2;
   if(p.y>-.22&&p.y<3&&abs(p.x)<5.412)return 1;
   return 0;
 }
 export function contacts(src,one,measure){
   let turn=0;
-  function feet(when,live){
+  // The walking rig counts planted shoes, including a last step on
+  // stopping. Keep the counter here, independent of the village clock.
+  let previousStep,wasWaving=false;
+  function walk(live,actor){
+    if(!actor){previousStep=undefined;wasWaving=false;return}
+    const {position,ground,speed,step,run,waving}=actor;
+    const shoes=src.miniSole??={point:position.clone(),visible:true,contact:'steps'};
+    const jacket=src.miniCoat??={point:position.clone(),visible:true};
+    shoes.point.copy(actor.sole??position);
+    jacket.point.copy(position);jacket.point.z+=.71;
+    measure(shoes);measure(jacket);
+    if(live&&previousStep!==undefined){
+      if(step>previousStep){
+        // One dry attack per contact. Trainers creak on planks and
+        // scuff on paving. Leave the decay on the ground as we move on.
+        // The running action covers 1.026 metres in 33 frames at 60 Hz.
+        const timber=ground==='wood',effort=unit(speed/1.87);
+        const variant=step+(step>>2);
+        const sample=timber?'step'+variant%3:'llamaStone'+variant%4;
+        const gain=(.167+.058*effort+(run?.034:0))*(.94+.06*sin(step*2.4));
+        const pitch=(timber?1.061:.914)+.131*effort+(run?.026:0)+.039*sin(step*2.057);
+        one(sample,'miniSole',gain,pitch,run?4.64:3.87,'steps');
+      }
+      if(waving&&!wasWaving)one('taffeta','miniCoat',.059,1.326,3.56,'steps');
+    }
+    previousStep=step;wasWaving=waving;
+  }
+
+  // The shortest rebound only plants for 30 ms. A slow display can
+  // miss the entire rest. Require a real lift in the evaluated rig,
+  // then use the shared Blender contact mark to identify its landing.
+  let lastStreet=-1;
+  function feet(when,live,street){
+    const time=street+1e-8;
+    const beat=live&&time>lastStreet&&time-lastStreet<.41
+      ?taps.findLast(tap=>tap[3]>lastStreet&&tap[3]<=time):null;
+    lastStreet=time;
     for(const [kind,weight,tone,radius,creak] of walkers){
       const root=src[kind];
       const power=unit(root.speed*1.31);
+      const quiet=kind==='march'&&power<.106;
+      if(!live)root.last=-5;
       // A dangling leg can extend before the deck comes up to meet it.
       // While the tuft holds the brass ring the landing has its own cue.
       const tethered=kind==='php'&&src.tassel.point.distanceToSquared(src.rigging.point)<.04;
@@ -26,20 +65,39 @@ export function contacts(src,one,measure){
         const id=kind+i,s=src[id],o=s.obj,q=o.quaternion;
         // Height of the sole in the pitched local frame of the animal.
         // Two thresholds prevent double triggers while a hoof is planted.
-        const roll=kind==='march'?.118*abs(2*(q.w*q.x-q.y*q.z)):0;
+        const roll=kind==='march'?.121*abs(2*(q.w*q.x+q.y*q.z)):0;
         const z=o.position.z+s.offset.z*(1-2*(q.x*q.x+q.y*q.y))-roll;
         if(tethered){s.raised=false;continue}
-        if(!live){s.raised=z>.018;continue}
+        if(!live){s.raised=z>.043;s.liftTime=-1;s.rest=null;s.last=-5}
+        const bridge=deck(s.point);
+        if(quiet&&i%2===0&&bridge===1){
+          const strike=beat&&(beat[0]<0?0:2)===i&&s.liftTime>=beat[1]&&s.liftTime<beat[3];
+          // Remember the actual planted point in case the next lift is
+          // already visible. Its decay stays there as the leg lifts away.
+          if(z>.011)s.liftTime=time;
+          if(z<.0005){
+            const rest=s.rest??={point:s.point.clone(),visible:true,contact:'steps'};
+            rest.point.copy(s.point);
+          }
+          s.raised=false;
+          if(!strike||!root.visible||root.obj.scale.x<.3)continue;
+          const n=s.count++,variant=(3*n+i+(n>>2))%4;
+          if(s.rest){measure(s.rest);s.impact=s.rest}
+          one('marchBoard'+variant,id,.067+.071*unit(beat[4]/.208),1.132+.063*sin(n*2.39+i),3.74,'steps');
+          s.impact=null;
+          continue;
+        }
+        if(!live)continue;
         if(z>.043)s.raised=true;
-        if(z>.012||!s.raised)continue;
+        if(z>(kind==='march'?.0018:.012)||!s.raised)continue;
         s.raised=false;
         if(!root.visible||root.obj.scale.x<.3||power<.106||when-s.last<.118)continue;
         // FrankenPHP walks in four beats. Coalesce a pair of contacts
-        // sampled on the same late frame, especially during a scramble.
-        if(kind==='march'&&when===root.last)continue;
+        // landing within 40 ms, especially during a scramble.
+        if(kind==='march'&&when-root.last<.04)continue;
         root.last=when;
         s.last=when;
-        const n=s.count++,side=i%2,bridge=deck(s.point),variant=(3*n+i+(n>>2))%4;
+        const n=s.count++,side=i%2,variant=(3*n+i+(n>>2))%4;
         const level=weight*(.64+.36*power)*(side?.724:1)*(.932+.068*sin(1.921*n+i));
         const pitch=tone+.053*sin(2.81*n+i*.91);
         one(kind+(bridge?'Board':'Stone')+variant,id,level,pitch,radius,'steps');
@@ -59,7 +117,9 @@ export function contacts(src,one,measure){
       const joint=bridge===1?floor((p.x+5.41)/.8115):floor((p.x+3.665)/.7583);
       if(live&&bridge&&s.bridge===bridge&&s.joint!==joint&&src.cart.speed>.29&&
           abs(joint-s.joint)===1&&when-s.last>.103&&src.cart.visible&&src.cart.obj.scale.x>.35){
-        one('joint'+((joint+i)%3),id,(i?.121:.168)*(.45+.55*unit(src.cart.speed*.53)),.93+.061*i+.033*sin(joint),4.19,'steps');
+        // The west lip extends 2 mm past the first crossmember. A
+        // negative remainder here requests the nonexistent "joint-1".
+        one('joint'+(((joint+i)%3+3)%3),id,(i?.121:.168)*(.45+.55*unit(src.cart.speed*.53)),.93+.061*i+.033*sin(joint),4.19,'steps');
         s.last=when;
       }
       s.bridge=bridge;s.joint=joint;
@@ -137,5 +197,5 @@ export function contacts(src,one,measure){
     }
     turn=step;
   }
-  return {feet,water};
+  return {feet,water,walk};
 }

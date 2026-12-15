@@ -40,7 +40,7 @@ for(const foot of feet)foot.traverse(o=>{if(o.isMesh)soles.add(o)});
 assert(root.getObjectById(rider.id)&&arms.every(o=>rider.getObjectById(o.id)));
 const [trunk]=all('FrankenPHP • trunk');
 const horn=meshes.find(o=>o.morphTargetInfluences&&trunk.getObjectById(o.id));
-assert(horn&&horn.morphTargetInfluences.length===4);
+assert(horn&&horn.morphTargetInfluences.length===6);
 assert(horn.geometry.morphAttributes.position.every(a=>a.array.some(x=>Math.abs(x)>.04)));
 const mixer=new AnimationMixer(scene),v=new Vector3(),vp=new Matrix4(),mvp=new Matrix4();
 const lift=feet.map(()=>[]),rest=arms.map(o=>o.quaternion.clone()),arc=[0,0],hornKeys=[],bounds=[];
@@ -80,11 +80,11 @@ for(let f=0;f<240;f++){
 assert(Math.min(...arc)>.24,'incomplete baton sweep');
 for(const h of lift)assert.equal(h.filter((z,i)=>h.at(i-1)<.064&&z>=.064).length,5);
 assert(hornKeys[0][0]>.72,'missing trunk salute');
-for(let i=0;i<4;i++){
+for(let i=0;i<6;i++){
   const a=hornKeys.map(w=>w[i]);
   assert(Math.max(...a)-Math.min(...a)>.12,'static morph '+i);
 }
-console.log('Composer and FrankenPHP GLB',clip.tracks.length,'closed tracks, 5 strides, 4 moving trunk poses');
+console.log('Composer and FrankenPHP GLB',clip.tracks.length,'closed tracks, 5 strides, 6 moving trunk poses');
 
 const run=(cmd,...args)=>execFileSync(cmd,['-v','error',...args],{windowsHide:true,maxBuffer:65*1024*1024});
 for(const [suffix,size,frames] of [['.png',2160,1],['.webp',320,120],['-loop.webp',720,120]]){

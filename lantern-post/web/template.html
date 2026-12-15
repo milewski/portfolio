@@ -108,6 +108,26 @@ button{padding:0 5px;min-width:31px}#scene{min-width:122px;padding:0 1px;font-si
 @media(max-width:315px){#startEvent button{font-size:12px;padding:0 8px}#dock #prev,#dock #next{display:none}}
 @media(max-height:498px){.incident #dock{padding:0 5px}.incident #dock button{height:30px}}
 __FLIGHT_STYLE__
+__TOYS_STYLE__
+__WALK_STYLE__
+#routes #stops{--row:clamp(29px,calc((100dvh - 353px)/19),35px);grid-template-rows:repeat(19,var(--row))}
+@media(min-width:760px){
+ #routes{width:708px;margin-left:-354px}
+ #routes #stops{--row:clamp(29px,calc((100dvh - 313px)/13),35px);grid-template-rows:repeat(13,var(--row))}
+ #routes #expedition{grid-template-columns:repeat(3,1fr)}
+}
+#routes #expedition{margin:0 0 6px;padding:0 0 7px;border-top:0;border-bottom:1px solid #ffe0ad30}
+#workshop{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);max-width:96vw;border-radius:24px;display:flex;padding:3px 6px;gap:4px}
+#workshop button{gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+#workshop svg{color:#ffcf80}
+#workshop button:hover{background:#ffc57325}
+#routes:not([hidden])~#workshop,.incident #workshop{display:none}
+@media(max-width:530px){
+ #routes #stops{--row:36px}
+ #workshop{gap:0}
+ #workshop button{font-size:12px;gap:3px;padding:0 5px}
+}
+@media(max-width:355px){#workshop svg{display:none}}
 __AUDIO_STYLE__
 </style></head>
 <body>
@@ -153,9 +173,13 @@ __AUDIO_STYLE__
 <canvas id="picture" aria-label="Interactive canal town. Drag to orbit, right-drag to pan, scroll to zoom, and double-click to focus. Press 0 for the original view." tabindex="0"></canvas>
 <div id="tip" class="glass" hidden></div>
 __FLIGHT_CONTROLS__
+__TOYS_CONTROLS__
+__WALK_CONTROLS__
 __MIX_CONTROLS__
 <div id="console">
-<div id="routes" class="glass" hidden><div id="stops"></div><div id="expedition"><button id="assemble"><svg><use href="#droneIcon"/></svg>Watch the build<kbd>V</kbd></button><button id="pilot"><svg><use href="#radioIcon"/></svg>Fly the drone<kbd>P</kbd></button></div><div id="events"><button id="launch"><svg><use href="#miteIcon"/></svg>CVE encounter<kbd>C</kbd></button><button id="parade"><svg><use href="#errorIcon"/></svg>Code bugs<kbd>B</kbd></button><button id="leviathan" aria-label="Docker Compose Kraken"><svg><use href="#octopusIcon"/></svg>Compose Kraken<kbd>O</kbd></button></div><footer>Drag to orbit · Scroll to zoom<br>Double-click to focus or follow</footer></div>
+<div id="routes" class="glass" hidden><div id="expedition"><button id="beginStroll"><svg><use href="#walkIcon"/></svg>Walk as Mini Me</button><button id="assemble"><svg><use href="#droneIcon"/></svg>Watch the build<kbd>V</kbd></button><button id="pilot"><svg><use href="#radioIcon"/></svg>Fly the drone<kbd>P</kbd></button></div><div id="stops"></div><div id="events"><button id="launch"><svg><use href="#miteIcon"/></svg>CVE encounter<kbd>C</kbd></button><button id="parade"><svg><use href="#errorIcon"/></svg>Code bugs<kbd>B</kbd></button><button id="leviathan" aria-label="Docker Compose Kraken"><svg><use href="#octopusIcon"/></svg>Compose Kraken<kbd>O</kbd></button></div><footer>Drag to orbit · Scroll to zoom<br>Double-click to focus or follow</footer></div>
+<button id="meet" class="glass" hidden><svg><use href="#walkIcon"/></svg>Walk as Mini Me<kbd>Enter</kbd></button>
+<div id="workshop" class="glass" aria-label="Print and play" role="group" hidden></div>
 <div id="startEvent" class="glass" hidden role="group" aria-label="The Paper Mite · CVE encounter">
 <button id="enable"><svg><use href="#playIcon"/></svg>Play with sound</button>
 <button id="silent">Play muted</button>
@@ -190,5 +214,11 @@ __MIX_CONTROLS__
 <script type="application/octet-stream" id="baggage">__DATA__</script>
 <script type="application/octet-stream" id="burrow">__MITE__</script>
 <script type="application/octet-stream" id="haven">__HAVEN__</script>
+<script type="application/octet-stream" id="walkSpace">__WALK_SPACE__</script>
+<script type="application/octet-stream" id="walker">__WALKER__</script>
+<script type="application/octet-stream" id="print-shop">__PRINT_SHOP__</script>
+<script type="application/octet-stream" id="orbit-world">__ORBIT_WORLD__</script>
+<script type="application/octet-stream" id="promenade">__PROMENADE__</script>
+<script type="application/octet-stream" id="realm">__REALM__</script>
 <script type="application/octet-stream" id="timepiece">__TIMEPIECE__</script>
 <script type="application/octet-stream" id="kraken">__INK__</script><script type="application/octet-stream" id="split">__FLATS__</script><script type="application/octet-stream" id="bugs">__BUGS__</script><script type="application/octet-stream" id="towpath">__RUSH__</script><script type="audio/mpeg" id="score">__SONG__</script><script type="audio/mpeg" id="score-bugs">__BUZZ__</script><script type="audio/mpeg" id="score-kraken">__SEA__</script><script>__APP__</script></body></html>

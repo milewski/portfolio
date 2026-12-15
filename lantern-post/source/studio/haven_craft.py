@@ -146,7 +146,11 @@ def wire(name,parent,path,r,c,loop=False,quality=0):
     for v,p in zip(line.points,path):v.co=(*p,1.)
     line.use_cyclic_u=loop
     wire.materials.append(paint(c))
-    return attach(name,parent,wire,_ID)
+    item=attach(name,parent,wire,_ID)
+    # A filled POLY bevel has duplicate seam points at either end. Keep
+    # the path editable and make the evaluated tube a single closed shell.
+    if not loop:item.modifiers.new('Seal end rings','WELD').merge_threshold=.00001
+    return item
 
 
 def line(name,parent,a,c,r,col,count=8):

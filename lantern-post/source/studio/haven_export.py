@@ -16,11 +16,16 @@ def panel(obj,node,deps,dest):
     try:
         mesh.calc_loop_triangles()
         if not mesh.loop_triangles:return
-        xf=node.matrix_world.inverted() @ body.matrix_world
+        # The unloading sockets park at 0.0001 scale. Working locally avoids
+        # amplifying round-off in the world translation of their child panels.
+        if 'Socket' in node and obj.parent==node and not obj.constraints:
+            xf=body.matrix_parent_inverse @ body.matrix_basis
+        else:xf=node.matrix_world.inverted() @ body.matrix_world
         normals=xf.to_3x3().inverted().transposed()
         vertices=[tuple(xf @ v.co) for v in mesh.vertices]
         vert,normal,tint,modes,tris=dest
         labels=mesh.color_attributes.get('Labels')
+        if 'Socket' in node and labels is None:labels=mesh.color_attributes.get('Paint')
         memo={}
         # A consistent phase across each lamp bank prevents the window
         # borders from twinkling independently of their own centres.

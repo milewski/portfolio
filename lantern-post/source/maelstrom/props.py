@@ -55,7 +55,7 @@ def transform(t,name):
         return p,(radians(ELEV-6*jig),a+.094*(1-jig),.253*cos(3.86*t)*jig),k
     if name=='Waterwheel':
         p,k,a=centre(wheel if t<12.59 else runaway,t)
-        yaw=-.801+.67*arc(t,8.18,9.061,19.198,20.193)
+        yaw=radians(-38)+.532*arc(t,8.18,9.061,19.198,20.193)
         spin=3.971+.834*max(t-8.18,0)+8.467*max(0,min(t-12.63,2.))
         mat=Euler((radians(ELEV),a,yaw)).to_matrix()@Matrix.Rotation(spin,3,'Y')
         return p,mat.to_euler('XYZ'),k

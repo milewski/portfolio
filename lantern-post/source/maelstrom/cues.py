@@ -47,7 +47,7 @@ class Poses:
 # Each row contains seconds, centre x, height, depth, size and in-plane roll in degrees.
 belt=[project(-8.62-.928*i,-5.491,1.4645) for i in range(3)]
 berth=project(-6.718,-7.691,0)
-sluice=project(4.866,-3.543,1.327)
+sluice=project(4.64,-4.37,1.327)
 lift=project(2.47826052,4.864,6.21652639)
 
 def dock(t,spot,y=-1.41):

@@ -1,5 +1,7 @@
+import {rotorRate} from './rotor.js';
 import {Vector3,Quaternion,Euler,MathUtils} from 'three';
-import {terrain,aircraft} from './piloting.js';
+import {terrain} from './piloting.js';
+import {portals} from './realm-port.js';
 import {chapter,composition,shotCoordinates} from './making.js';
 
 const $=id=>document.getElementById(id);
@@ -30,9 +32,12 @@ export function cinema(cam,world){
   return {tour,eye,aim,aimCamera,vehicle};
 }
 
-export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
-  const surface=readMap(),model=aircraft(surface);
+export function flight({cam,world,clock,ui,show,params,mark,speed,cinema,locks}){
+  const surface=readMap();
   const {vehicle,eye,aim,aimCamera,tour}=cinema,deck=world.getObjectByName('Kite • flight deck');
+  const gates=portals({locks,surface,drone:[vehicle,deck],mark});
+  const portal=$('droneGate');
+  let model=gates.current;
   const sticks=world.getObjectsByProperty('name','Ferris • stick');
   const controls=$('radio'),broadcast=$('broadcast'),readout=$('telemetry'),thumbs=$('thumbs');
   const name=$('stageName'),mission=$('mission'),compass=$('bearing'),seek=$('buildSeek');
@@ -54,6 +59,8 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     const story=value==='build';
     broadcast.hidden=!story;readout.hidden=story;
     thumbs.hidden=!['free','launch'].includes(value);
+    portal.disabled=value!=='free';
+    if(value==='free')gates.warm();
     home.disabled=value==='home'||value==='land';view.disabled=home.disabled;
     home.style.opacity=home.disabled?'.5':'';
     if(!value)return;
@@ -68,12 +75,14 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
       wasPaused=clock.paused;prior=clock.t;ui.hold(true);clear();
       firstFrame=true;
     }
+    gates.reset();model=gates.current;
     clock.paused=false;paused=false;dragging=null;homeOnStart=false;
     elapsed=0;zoom=1;viewId=0;blendIn=false;setView(0);mark();
   }
   function leave(restore=true){
     if(!status)return;
     clear();dragging=null;
+    gates.reset();model=gates.current;
     if(restore)clock.t=prior;
     clock.display=clock.t;
     clock.paused=wasPaused;state('');ui.hold(false);ui.setPlay();mark();
@@ -98,11 +107,11 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     $('buildTime').textContent='0:'+String(Math.floor(sequence)).padStart(2,'0');mark();
   }
   function build(t=0,pause=false){
-    if(show.locked)return;
+    if(show.locked||clock.excursion?.active)return;
     save();state('build');setTime(t);setPause(pause);
   }
   function launch(){
-    if(show.locked||status&&status!=='build')return;
+    if(show.locked||clock.excursion?.active||status&&status!=='build')return;
     const spot=((clock.t+clock.phase)%48+48)%48;
     // Take over in place if the demonstration flight is already airborne.
     const midair=spot>33.784&&spot<42.327;
@@ -123,8 +132,14 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     if(status==='launch'){homeOnStart=true;return}
     if(status!=='free')return;
     clear();blendIn=false;
+    const city=gates.inside;
+    gates.landing();model=gates.current;
+    if(city){
+      model.camera(eye.position,aim,'chase',1/60,1);
+      gates.focus(eye.position,aim,'chase',1);
+    }
     fromLook.copy(eye.position).sub(model.p);fromAim.copy(aim).sub(model.p);homeFov=eye.fov;
-    returning=model.returnHome();state('home');
+    returning=gates.tide.returnHome(model);state('home');
   }
   function display(){
     if(elapsed-stamp<.061&&!paused)return;
@@ -136,7 +151,8 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
       compass.style.transform='rotate('+sequence*7.5+'deg)';
       return;
     }
-    const chosen=status==='launch'?'Taking off':status==='home'?'Returning home':status==='land'?'Landing':model.edge?'Village edge':model.low?'Clearing roofs':'Kite';
+    const district=status==='free'?gates.chapter():'';
+    const chosen=district?district:status==='launch'?'Taking off':status==='home'?'Returning home':status==='land'?'Landing':model.edge?'Village edge':model.low?'Clearing roofs':'Kite';
     if(name.textContent!==chosen)name.textContent=chosen;
     const alt=status==='free'||status==='home'?model.p.z:vehicle.position.z;
     const velocity=status==='free'?model.velocity.length():0;
@@ -164,7 +180,10 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     }else if(status==='free'||status==='home'){
       clock.t+=dt*speed.value;clock.display=clock.t;
       flying+=dt;
-      if(status==='free'){axis();model.advance(dt,control)}
+      if(status==='free'){
+        axis();gates.tick(dt,control);model=gates.current;
+        if(gates.moving)blendIn=false;
+      }
       else if(returning(age)){state('land');setTime(44.486)}
     }else if(status==='land'){
       if(sequence>=47.732){leave(false);return}
@@ -177,7 +196,7 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     // Repeat the pilot's looking-up poses. Keep the rotors at full speed
     // by looping over an exact number of turns. The cart waits by the U1.
     rotors.bench=37.664-3.422*cos(flying*.618);
-    const period=17*(44.136-29.831+.016)/119;
+    const period=17/rotorRate;
     rotors.rotor=endAt+flying%period;
     rotors.cart=min(47.6,sequence+flying);
     rotors.hangar=status==='home'?min(44.486,40.18+age*1.342):35;
@@ -225,12 +244,15 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
         sticks[i].quaternion.setFromEuler(e.set(-forward*.312,right*.312,0));
       }
       model.camera(eye.position,aim,views[viewId],dt,zoom);
-      let fov=aspectFov(viewId===1?77:48);
+      gates.focus(eye.position,aim,views[viewId],zoom);
+      let fov=aspectFov(viewId===1?77:gates.inside?61:48);
       if(a<1){
         eye.position.lerp(fromLook,1-a);aim.lerp(fromAim,1-a);
         fov=homeFov+(fov-homeFov)*a;
       }
-      return aimCamera(fov);
+      const lens=aimCamera(fov);
+      if(!gates.inside&&viewId===0)lens.range=min(lens.range,eye.position.distanceTo(model.p)+1.75);
+      return lens;
     }
     const follow=blend(age,0,.726);
     const lower=blend(age,1.3,3.541)*(1-blend(model.p.z,4.342,12.991));
@@ -238,6 +260,7 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     look.lerp(v.set(.264,-4.215,2.694),lower);
     eye.position.copy(fromLook).lerp(look,follow).add(model.p);
     aim.copy(fromAim).lerp(focus.set(0,0,-.245*lower),follow).add(model.p);
+    gates.focus(eye.position,aim,'chase',1);
     return aimCamera(homeFov+(aspectFov(48-5.525*lower)-homeFov)*follow);
   }
 
@@ -246,7 +269,7 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
   }
   const consume=ev=>{ev.stopImmediatePropagation();ev.preventDefault()};
   function keydown(ev){
-    if(ev.ctrlKey||ev.altKey||ev.metaKey||show.locked)return;
+    if(ev.ctrlKey||ev.altKey||ev.metaKey||show.locked||clock.excursion?.active)return;
     if(ev.target.closest?.('input:not(#buildSeek),textarea,[contenteditable]'))return;
     const key=ev.code;
     if(key==='KeyV'||key==='KeyP'){
@@ -268,6 +291,8 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
     if(keys.includes(key)){
       if(key==='Space'&&ev.target.closest?.('button')&&ev.target.matches(':focus-visible'))return;
       consume(ev);bits.add(key);
+    }else if(key==='KeyG'&&status==='free'){
+      consume(ev);if(!ev.repeat)gateAction();
     }else if(key==='KeyC'||key==='KeyH'){
       consume(ev);if(!ev.repeat)key==='KeyC'?changeView():land();
     }
@@ -298,6 +323,11 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
   $('pilot').onclick=$('takeOver').onclick=launch;
   $('assemble').onclick=()=>build();
   view.onclick=()=>{changeView();$('picture').focus({preventScroll:true})};
+  function gateAction(){
+    if(status!=='free')return;
+    clear();gates.action();$('picture').focus({preventScroll:true});
+  }
+  portal.onclick=gateAction;
   home.onclick=land;
   play.onclick=()=>{setPause(!paused);$('picture').focus({preventScroll:true})};
   seek.addEventListener('pointerdown',ev=>{
@@ -312,22 +342,30 @@ export function flight({cam,world,clock,ui,show,params,mark,speed,cinema}){
   };
   for(const event of ['pointerup','pointercancel','lostpointercapture'])seek.addEventListener(event,release);
   function open(){
-    if(params.has('fly')||params.has('drone'))launch();
+    if(params.has('gate')||params.has('realm')){
+      save();sequence=endAt;returning=null;flying=0;state('free');
+      const side=params.get('gate')||params.get('realm');
+      gates.approach(side==='east'?'east':'west',params.has('realm'));
+    }else if(params.has('fly')||params.has('drone'))launch();
     else if(params.has('build'))build(Number(params.get('build'))||0,params.has('paused'));
   }
   function inspect(){
-    return {mode:status||'off',age,sequence,chapter:name.textContent,paused,view:views[viewId],zoom,
+    return {...gates.inspect(),mode:status||'off',age,sequence,chapter:name.textContent,paused,view:views[viewId],zoom,
       position:vehicle.position.toArray(),deck:deck.position.toArray(),yaw:model.yaw,
-      speed:model.velocity.length(),clearance:vehicle.position.z-surface(vehicle.position.x,vehicle.position.y),
+      speed:model.velocity.length(),clearance:gates.inside?model.clearance:vehicle.position.z-gates.tide.floor(vehicle.position.x,vehicle.position.y),
       inputs:[...bits,...held.keys()],sticks:sticks.length,
       camera:eye.position.toArray(),aim:aim.toArray(),focus:eye.fov};
   }
   const radio={};
   function levels(){
     if(!status)return null;
+    radio.realm=gates.audio;
     radio.mode=status;radio.camera=views[viewId];radio.lift=control.lift;
     radio.turn=control.turn;radio.bank=control.strafe;radio.cart=rotors.cart;
     return radio;
   }
-  return {direct,binding,launch,build,tick,open,inspect,levels,get active(){return !!status}};
+  function renderRealm(renderer,eye,target){
+    return gates.draw(renderer,eye,target,views[viewId]);
+  }
+  return {direct,binding,launch,build,tick,open,inspect,levels,renderRealm,get active(){return !!status}};
 }

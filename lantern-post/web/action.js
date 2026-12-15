@@ -50,7 +50,7 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
   const walks=crossing(t);
   const clock=posmod(t,48);
   const ride=letterRide(clock,walks[0]);
-  const festival=concert(clock,walks[2]);
+  const festival=concert(clock);
   const band=parade(clock);
   const messenger=flightPose(clock);
   dock(clock,walks[1]);
@@ -193,15 +193,16 @@ export function advance(rigs,t,dispatch=.18,voyage=null){
     }
     if(task==='baton'){
       const lift=gate(freight.v,.441,1.356,2.146,2.953), wave=gate(u,6.26,7.433,9.55,11.07);
-      // Keep the two luminous rods on the outside of the visor. The
-      // signalman holds the starboard one closer once the bay is occupied.
-      const full=gate(boat.lap,.764,1.499,40.56,41.608);
-      y=a*(-.321+.211*cos(second*14)-.243*lift+.229*wave*sin(second*34));
-      if(a>0)y-=.392*full;
-      x=.386-.456*lift+.173*wave+.091*sin(second*15+.73*a);
-      z=-a*(.26+.493*full+.145*lift);
-      if(a<0){y+=.173;x-=.166;z+=.1}
-      node.position.z+=.084*lift+.045*wave;
+      // Signal in two arcs on the far side of the handgrips. Never
+      // cross the pilot's sightline when the starboard rack fills up.
+      const phase=second*12+.94*a;
+      y=a*(.065+.065*cos(phase)-.052*lift+.084*wave*sin(second*25));
+      x=.13-.156*lift+.12*wave+.054*sin(phase);
+      z=a*(.031+.07*lift+.057*sin(phase*.5));
+      // Sweep the port hand forward over the water, away from the
+      // rising fluke behind that shoulder.
+      if(a<0){z+=.441;y+=.052;x-=.076}
+      node.position.z+=.029*lift+.017*wave-.113;
     }
     if(task==='wisp'){
       const h=posmod(a+t*7/48,1);

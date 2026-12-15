@@ -1,4 +1,6 @@
 import {isExpress} from './express.js';
+import {propeller} from './assembly.js';
+import {rotorTime} from './rotor.js';
 import * as T from 'three';
 import {fitWhiskers} from './saddle.js';
 import {typist,closeArm} from './typing-pose.js';
@@ -21,6 +23,7 @@ export function reactions({objects,rigs,world}){
   const fast=new Set(['duck','peck','skiff','rowingHead','flutter','butterfly','drift','petal','splash','vane','sway','spin','bell',
     'trace','tool','gantry','blink','row','grip','body','feather','tail','ear','earTip','android','sniff','ears','conduct']);
   const rapid=rigs.filter(({o})=>fast.has(o.anim[0])||isExpress(o.anim[0]));
+  const rotors=rapid.filter(({o})=>o.anim[0]==='quad'&&o.anim[1]==='prop');
   const walkers=rigs.filter(({o})=>o.anim[0]==='courier').map(({node,o})=>{
     const joints=[];
     node.traverse(x=>{if(indexed.has(x))joints.push([x,indexed.get(x)])});
@@ -126,8 +129,11 @@ export function reactions({objects,rigs,world}){
       h.position.z+=.061*jump-.063*dive;
       if(h.parent.name==='Jacket'){
         const coat=h.parent;
-        coat.position.z+=.226*jump-(i===0?.297:.145)*dive;
-        coat.position.x-=s*(.136*watched+.065*jump);
+        // The programmer is seated. Fold at the waist for cover instead
+        // of sending the pelvis through the wooden stool on the two dives.
+        const seated=coat===sloth.body.node;
+        coat.position.z+=.226*jump-(seated?.028:.145)*dive;
+        coat.position.x-=s*((seated?.062:.136)*watched+.065*jump);
         coat.scale.z*=1+.089*jump-.128*dive;
         coat.rotateZ(.178*watched*s);
         coat.rotateY(s*(.151*dive-.132*jump+.05*fear*sin(31.399*t+i)));
@@ -160,12 +166,12 @@ export function reactions({objects,rigs,world}){
       closeArm(arm,sloth.body.node);
     }
     for(const {o,node} of counter)if(o.anim[1]==='head'){
-      // Lean back from the rear propeller guard as the courier arrives.
-      node.position.y+=.12*watched;
-      node.position.z+=.061*hop(.181)-.026*dive;
-      node.rotateX(-.34*watched);
-      node.rotateY(.094*fear*sin(17.22*t));
-      node.rotateZ(.34*watched);
+      // A small double take keeps the shell over its shoulder sockets
+      // even when the scare starts halfway through the handoff.
+      node.position.z+=.011*hop(.181)-.009*dive;
+      node.rotateX(-.097*watched);
+      node.rotateY(.018*fear*sin(17.22*t));
+      node.rotateZ(.031*watched);
     }
     const bot=get('Android service');
     bot.position.z+=.102*hop(.278)+.021*abs(sin(21*t))*fear;
@@ -234,9 +240,9 @@ export function reactions({objects,rigs,world}){
     head.rotateZ((.487*fin-.18*roar)*room);head.rotateX(-.271*fin*room);
     for(const {node,o} of wands){
       const s=o.anim[1],clear=pilotRoom(boat,s);
-      node.rotateX(clear*(-.378*fear+.466*fin*cos(t*14.613+s)));
+      node.rotateX(clear*(-.086*fear+.111*fin*cos(t*14.613+s)));
       // The near paddle swings forwards to avoid the raised tail.
-      node.rotateY(clear*s*((s<0?-.265:.18)+.293*cos(t*17.264+s))*fin);
+      node.rotateY(clear*s*((s<0?-.055:.097)+.116*cos(t*17.264+s))*fin);
     }
     const ship=get('Packet canoe'),rower=get('Go • following the current');
     // As the schedules diverge, let the scull take the shorter bend
@@ -258,7 +264,10 @@ export function reactions({objects,rigs,world}){
   function perform(c,boat,origin,sceneTime,dispatch){
     if(c.t<2.12||c.t>20.072)return;
     active=true;
-    advance(rapid,sceneTime+fastForward(c.t),dispatch);
+    const extra=fastForward(c.t);
+    advance(rapid,sceneTime+extra,dispatch);
+    const spin=rotorTime(sceneTime,extra);
+    for(const {node,o} of rotors)propeller(node,o.anim[2],spin);
     race(c);
     atWork(c,origin,sceneTime);
     canal(c,boat,origin);

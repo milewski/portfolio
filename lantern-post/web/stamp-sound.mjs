@@ -11,6 +11,7 @@ import {parseReel,acting} from './reel.js';
 import {delivery} from './route.js';
 import {locations} from './locations.js';
 import {ear} from './ear.js';
+import {foleySet} from './foley-set.mjs';
 import {director} from './opening.js';
 import {handsOff,taps,seconds} from './typing-film.js';
 import {session} from './typing-session.js';
@@ -24,7 +25,7 @@ import {composition,shotCoordinates} from './making.js';
 const path=file=>fileURLToPath(new URL('../'+file,import.meta.url));
 const read=(file,encoding)=>fs.readFileSync(path('studies/'+file),encoding);
 const fps=60,rate=48000;
-function block(name,duration,overlap){
+async function block(name,duration,overlap){
   const nature=name==='ambience',follow=name==='duo'||name==='march';
   const ferry=name==='haven';
   const visitor=name==='typing'?session():null;
@@ -47,10 +48,11 @@ function block(name,duration,overlap){
   }
   const buf=read('studio/town.reel');
   const reel=parseReel(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));
-  const perform=acting(reel,objects);
+  const perform=acting(reel,objects,nodes);
   const cart=world.getObjectByName('Express • RabbitMQ'),kite=world.getObjectByName('Kite • printed guards');
   const cam=new T.PerspectiveCamera(35,16/9),aim=new T.Vector3();
   cam.up.set(0,0,1);
+  const set=nature?null:await foleySet(world,nodes,objects);
   const shots=[],calls=[];
   const field=locations(ear(world),Object.fromEntries(['frame','hit','loop','close'].map(k=>[k,(...arg)=>{
     if(arg.some(v=>typeof v==='number'&&!Number.isFinite(v)))throw Error('Invalid dub cue '+k+' '+arg);
@@ -63,7 +65,7 @@ function block(name,duration,overlap){
       // A slow walk along the canal at dusk. The wheel drifts in and out,
       // banks, the pond wakes up and the bird calls return by the last bend.
       const a=2*Math.PI*t/duration;
-      perform(t%48);
+      perform(t%48,t);
       cam.position.set(5.1*Math.sin(a),-4.3+2.13*Math.cos(a),3.68);
       aim.set(3.2*Math.sin(a),.26+3.509*Math.cos(a),1.814);
       cam.lookAt(aim);cam.updateMatrixWorld();
@@ -71,7 +73,7 @@ function block(name,duration,overlap){
       continue;
     }
     const [time,light,pose]=shoot(t);
-    perform(follow?time:t);
+    perform(follow?time:t,t);
     const shot=air?composition(t,cart.position,kite.position):[...pose,angleFor(pose[3],cam.aspect)];
     cam.fov=shotCoordinates(shot,cam.position,aim,cam.aspect);
     const range=cam.position.distanceTo(aim);
@@ -85,7 +87,7 @@ function block(name,duration,overlap){
       if(cap)visitor.press(boat,/[st!]/.test(cap)?-1:1,cap);
       boat.typing=visitor.step(1/fps)?.state;
     }
-    if(i<frames)field.update(t,cam,range,light,t,boat,t+.18,t,'',air?{mode:'build'}:null);
+    if(i<frames)field.update(t,cam,range,light,t,boat,t+.18,t,'',set(t,boat,air?'build':''));
   }
   if(shots.length)fs.writeFileSync(path('studies/'+name+'-camera.json'),JSON.stringify(shots));
   return calls;
@@ -97,7 +99,7 @@ try{
     if(process.argv.length>2&&!process.argv.includes(name))continue;
     const ferry=name==='haven',nature=name==='ambience',cut=name==='concert',duo=name==='duo',march=name==='march';
     const duration=name==='typing'?seconds:nature?192:48,overlap=nature?8:duo||march?1.5:0;
-    const calls=block(name,duration,overlap);
+    const calls=await block(name,duration,overlap);
     const p=await browser.newPage();
     await p.setContent('<script id="tapeIndex" type="application/json">'+read('audio/locations.json','utf8')+'</script>'+
       '<script id="tape" type="audio/mpeg">'+read('audio/locations.mp3','base64')+'</script>');
@@ -153,7 +155,7 @@ try{
       for(const group of ['marchStone','marchBoard','marchChain'])
         if(!takes.some(n=>n.startsWith(group)))missing.push(group);
       if(missing.length)throw Error('The Brass Parade is missing '+missing.join(', '));
-    }else if(!['rotorL','rotorR','llamaBoard0','phpStone1','plunge3','leap0','spray'].every(n=>takes.includes(n)))throw Error('Missing cue '+takes);
+    }else if(!['rotorL','rotorR','llamaBoard0','glass','plunge3','leap0','spray'].every(n=>takes.includes(n)))throw Error('Missing cue '+takes);
     if(cut&&!['bourdon','piccolo','flute','hemp','taffeta','shackle','flick0','drops2',
                'marchBreath0','marchEcho','marchSaddle0','marchSaddle1'].every(cue=>takes.includes(cue)))
       throw Error('Concert cue missing '+takes);

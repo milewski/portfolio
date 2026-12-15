@@ -32,19 +32,19 @@ VIEW=(-1.95,4.8,4.393)
 
 def loop(ob,frames):
     original,_=evaluate(ob,None,frames)
-    # A real-time slice of the canal flight. Use a long quintic dissolve
-    # between two airborne sections, avoiding a time reversal or a hold.
-    sec=(np.arange(LENGTH+1)/FPS+2.045)%(LENGTH/FPS)
-    at=np.where(sec<.596,sec+4.8,sec)
-    k=np.clip((at-4.204)/1.192,0.,1.)[:,None]
+    # The floating cutout has no canal to land on. Use the approach for
+    # its continuous flight loop, with the whole spiral in the portrait.
+    sec=(np.arange(LENGTH+1)/FPS+4.03)%(LENGTH/FPS)
+    at=np.where(sec<.45,sec+4.8,sec)
+    k=np.clip((at-4.35)/.9,0.,1.)[:,None]
     blend=k*k*k*(10.-15.*k+6*k*k)
     def sample(t):
         f=FPS*t
         idx=np.floor(f).astype('i')
         alpha=(f-idx)[:,None]
         return original[idx]*(1-alpha)+original[idx+1]*alpha
-    first=sample(27.03+at)
-    second=sample(27.03+np.maximum(0,at-3.995)-.805)
+    first=sample(24.285+at)
+    second=sample(24.285+at-4.8)
     second[:,3:7]*=np.where((first[:,3:7]*second[:,3:7]).sum(1)<0,-1.,1.)[:,None]
     v=first*(1-blend)+second*blend
     v[:,3:7]/=np.linalg.norm(v[:,3:7],axis=1)[:,None]
@@ -118,7 +118,7 @@ def plate(src):
         ob.matrix_parent_inverse.identity()
     b.context.window.scene=s
     pose(src,pieces)
-    for time,title in [(0,'A little lift'),(.306,'Blink'),(1.737,'The dip'),(2.097,'Updraught'),(3.356,'Full sail')]:
+    for time,title in [(0,'A little lift'),(.73,'The turn'),(1.737,'Updraught'),(2.831,'Blink'),(3.356,'Full sail')]:
         s.timeline_markers.new(title,frame=1+round(FPS*time))
     s.world=b.data.worlds.new('Light through paper')
     s.world.color=(.491,.53,.64)

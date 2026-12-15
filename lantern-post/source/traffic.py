@@ -8,3 +8,5 @@ def bustle():
     benchside()
     from canal import lost_cargo
     lost_cargo()
+    from design_quay import atelier
+    atelier()

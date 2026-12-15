@@ -8,6 +8,10 @@ const base=process.env.LOCAL_URL??'http://localhost:4788/';
 const root=new URL('../',import.meta.url);
 const addresses=[new URL('portraits/index.html',root).href];
 const offline=process.argv.includes('--offline');
+// Optionally restrict expensive 3D replays after a camera change. Every
+// thumbnail, caption, link and PNG is still checked in the gallery.
+const replay=process.argv.find(arg=>arg.startsWith('--replay='))?.slice(9).split(',').map(Number);
+if(replay)for(const n of replay)assert.ok(Number.isInteger(n)&&n>0&&n<=album.length,'Unknown photograph '+n);
 if(!offline){
   addresses.push(new URL('portraits/',base).href);
   const req=(path,headers={},method='GET')=>new Promise((resolve,reject)=>{
@@ -57,11 +61,17 @@ try{
       await cards.nth(i).click();
       await page.locator('#print').evaluate(img=>img.decode());
       assert.equal(await active(),frame.title);
-      assert.equal(await page.locator('#print').evaluate(img=>img.naturalWidth),1680);
+      const print=await page.locator('#print').evaluate(img=>[img.naturalWidth,img.naturalHeight,img.alt]);
+      assert.deepEqual(print,[1680,1120,frame.alt],frame.id);
+      const visit=new URL(await page.locator('#visit').evaluate(a=>a.href));
+      assert.equal(visit.searchParams.get('portrait'),String(frame.stop),frame.id);
+      assert.ok(visit.searchParams.has('paused'),frame.id);
+      for(const [key,value] of new URLSearchParams(frame.pose))
+        assert.equal(visit.searchParams.get(key),value,frame.id+' '+key);
       assert.equal(await page.locator('#save').getAttribute('href'),frame.id+'.png');
       const film=frame.stop===32||frame.stop===33?'haven':frame.stop===9||frame.stop===18?'typing':frame.stop===8?'march':frame.stop===29?'duo':i>=60&&i<67?'concert':i>=40&&i<50?'drone':'';
       assert.equal(await page.locator('#film').getAttribute('href'),'../lantern-post'+(film?'-'+film:'')+'.mp4');
-      if(url===addresses.at(-1))shots.push(await page.locator('#visit').evaluate(a=>a.href));
+      if(url===addresses.at(-1)&&(!replay||replay.includes(i+1)))shots.push([i,visit.href]);
     }
     for(const [width,height] of [[320,610],[390,844],[768,1024],[1024,684],[1440,890],[3440,1440],[5120,1440]]){
       await page.setViewportSize({width,height});
@@ -96,7 +106,7 @@ try{
   // Exclude the bottom strip with the floating playback controls.
   await page.setViewportSize({width:840,height:560});
   const errors=[];
-  for(const [i,href] of shots.entries()){
+  for(const [i,href] of shots){
     const f=album[i];
     await page.goto(href);
     await page.waitForSelector('html[data-ready=true]',{timeout:15500});

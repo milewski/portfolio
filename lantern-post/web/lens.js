@@ -5,32 +5,100 @@ const V=()=>new T.Vector3();
 const clamp=T.MathUtils.clamp;
 const smooth=(v,lo,hi)=>T.MathUtils.smoothstep(v,lo,hi);
 
-// OrbitControls measures tilt relative to its target. A screen-space pan can
-// take that target underwater even while the camera is still looking down.
+// The working area is the two locks, the south walk and the waterfall.
+// Keep the inspection point inside it. A zoomed-out view needs a smaller
+// travel envelope so an off-centre scroll cannot pass the mountain ring.
+// Sample the static Blender canopies once. Two short sweeps extend the
+// height envelope past the boughs so the camera climbs before hitting them.
+// No scene raycast, visibility toggles or per-frame traversal.
+export function canopy(world){
+  const width=241,half=(width-1)/2,step=.5;
+  const map=new Float32Array(width*width);
+  const at=V();
+  world.updateMatrixWorld(true);
+  for(const name of ['The valley','Autumn garden','River walls']){
+    const root=world.getObjectByName(name);
+    for(const mesh of root?.children||[]){
+      if(!mesh.isMesh)continue;
+      const {position:p,properties:m}=mesh.geometry.attributes;
+      for(let i=0;i<p.count;i++){
+        const kind=m.getX(i);
+        if(kind!==2&&kind!==13)continue;
+        at.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
+        if(at.z<1.42)continue;
+        const x=half+Math.round(at.x/step),y=half+Math.round(at.y/step);
+        if(x<=0||y<=0||x>=width-1||y>=width-1)continue;
+        const j=x+width*y;
+        map[j]=Math.max(map[j],at.z+(kind===13?2:1.17));
+      }
+    }
+  }
+  for(const d of [1,-1]){
+    for(let row=1;row<width-1;row++){
+      const y=d>0?row:width-row-1;
+      for(let col=1;col<width-1;col++){
+        const i=(d>0?col:width-col-1)+width*y;
+        const a=i-d*width;
+        map[i]=Math.max(map[i],map[i-d]-.61,map[a]-.61,map[a-1]-.86,map[a+1]-.86);
+      }
+    }
+  }
+  return (x,y)=>{
+    const a=clamp(x/step+half,0,width-1.001),b=clamp(y/step+half,0,width-1.001);
+    const i=Math.floor(a),j=Math.floor(b),k=i+j*width;
+    return T.MathUtils.lerp(T.MathUtils.lerp(map[k],map[k+1],a-i),
+      T.MathUtils.lerp(map[k+width],map[k+width+1],a-i),b-j);
+  };
+}
 const cameraShift=V();
 export class VillageOrbit extends OrbitControls {
+  // Move on the ground plane even when the target is on the waterline.
+  // A close-up also has some screen-space lift for inspecting tall props.
+  _panUp(distance,matrix){
+    super._panUp(distance,matrix);
+    const close=1-smooth(this.getDistance(),4,15);
+    this._panOffset.z+=distance*close*matrix.elements[6]*.81;
+  }
   update(dt){
-    // Allow the shallow shop close-ups. At island scale, keep the camera
-    // above the trees even when the point of interest is down on the river.
-    const startZ=this.target.z,wide=smooth(this.getDistance(),8,33);
-    const overview=T.MathUtils.degToRad(66+6*smooth(startZ,0,3));
+    const range=this.getDistance(),wide=smooth(range,8,33);
+    const overview=T.MathUtils.degToRad(66+6*smooth(this.target.z,0,3));
     this.maxPolarAngle=T.MathUtils.lerp(1.51,overview,wide);
     const changed=super.update(dt);
-    // Translate the pair together so hitting the waterline never changes the
-    // zoom or flips the view. This also covers touch, inertia and tracking.
-    const eye=this.object.position;
-    const lift=Math.max(-this.target.z,.45-eye.z);
-    if(lift>0){
-      // Cancel the blocked part of a vertical drag along the screen's up
-      // axis. Otherwise holding against the limit slides behind the scenery.
-      const blocked=clamp(startZ-this.target.z,0,lift);
-      cameraShift.setFromMatrixColumn(this.object.matrix,1);
-      cameraShift.multiplyScalar(cameraShift.z>.01?blocked/cameraShift.z:0);
-      cameraShift.z=lift;
-      this.target.add(cameraShift);
+    const eye=this.object.position,p=this.target,r=this.getDistance();
+    const aerial=smooth(r,18,38);
+    cameraShift.set(
+      clamp(p.x,-21.6+13*aerial,21.6-13*aerial)-p.x,
+      clamp(p.y,-23.9+10*aerial,11.8-7*aerial)-p.y,
+      Math.max(-p.z,.45-eye.z,Math.min(0,13.5-5*aerial-p.z))
+    );
+    if(cameraShift.lengthSq()>1e-16){
+      // Clear only outward inertia. An immediate reversal at the shore
+      // must move the camera on the very first drag event.
+      for(const k of ['x','y','z'])if(this._panOffset[k]*cameraShift[k]<0)this._panOffset[k]=0;
+      p.add(cameraShift);
       eye.add(cameraShift);
       this.object.updateMatrixWorld();
     }
+    if(this.manual&&this.ceiling&&r>5){
+      // Follow the orbit arc over a nearby tree instead of sliding the
+      // subject away or leaving enough residual tilt to fight the mouse.
+      const dx=eye.x-p.x,dy=eye.y-p.y,run=Math.hypot(dx,dy);
+      const weight=smooth(r,5,11);
+      let h=eye.z-p.z;
+      for(let i=0;i<6&&run>1e-5;i++){
+        const low=(this.ceiling(eye.x,eye.y)-p.z)*weight;
+        if(low<=h+.001)break;
+        h=Math.min(r*.972,low);
+        const span=Math.sqrt(r*r-h*h)/run;
+        eye.set(p.x+dx*span,p.y+dy*span,p.z+h);
+        this._sphericalDelta.phi=Math.min(0,this._sphericalDelta.phi);
+      }
+      if(Math.abs(eye.z-p.z-r*Math.cos(this._spherical.phi))>.0001){
+        this.object.lookAt(p);
+        this.object.updateMatrixWorld();
+      }
+    }
+    if(this._spherical.phi>=this.maxPolarAngle-1e-7&&this._sphericalDelta.phi>0)this._sphericalDelta.phi=0;
     return changed;
   }
 }
@@ -84,7 +152,7 @@ export function navigation({renderer,cam,orbit,target,lensAngle,quiet,onWheel,on
     const across=V().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar((2*x/innerWidth-1)*cam.aspect);
     across.addScaledVector(V().setFromMatrixColumn(cam.matrixWorld,1),1-2*y/innerHeight);
     const ray=dir.clone().addScaledVector(across,Math.tan(cam.fov*Math.PI/360));
-    const origin=cam.position.clone(),prior=origin.distanceTo(orbit.target);
+    const origin=cam.position.clone(),home=orbit.target.clone(),prior=origin.distanceTo(home);
     return readDepth(x,y).then(({z,tech})=>{
       let point=origin.clone().addScaledVector(ray,z);
       const seen=z>cam.near&&z<cam.far-.4&&Math.abs(point.x)<37&&Math.abs(point.y)<33&&point.z>=-.025&&point.z<22;
@@ -95,7 +163,7 @@ export function navigation({renderer,cam,orbit,target,lensAngle,quiet,onWheel,on
         // Scrolling the sky should stay on the town instead of entering a ridge.
         if(point.length()>32||point.z<0||point.z>14){point.copy(orbit.target);across.set(0,0,0)}
       }
-      return {dir,across,point,z,seen,tech,prior,x,y};
+      return {dir,across,point,z,seen,tech,prior,x,y,home};
     });
   }
   const eye=V(),aim=V();
@@ -115,6 +183,12 @@ export function navigation({renderer,cam,orbit,target,lensAngle,quiet,onWheel,on
     const lock=Math.pow(clamp(a.scale,.02,1),.19+.251*clamp((a.y/innerHeight-.5)*4,0,1));
     eye.copy(a.point).addScaledVector(a.dir,-r).addScaledVector(a.across,-r*half*lock);
     aim.copy(eye).addScaledVector(a.dir,radius);
+    if(a.scale>1){
+      // Retreat along the lens, not along a depth sample on a remote
+      // ridge. The latter could translate the target past the entire town.
+      aim.copy(a.home);
+      eye.copy(aim).addScaledVector(a.dir,-radius);
+    }
     orbit.target.copy(aim);cam.position.copy(eye);mark();
     if(a.scale===a.end)now=0;
   }
@@ -160,5 +234,5 @@ export function navigation({renderer,cam,orbit,target,lensAngle,quiet,onWheel,on
   });
   addEventListener('resize',cancel);
   orbit.addEventListener('start',cancel);
-  return {cancel,tick,anchor,move(delta){if(slide)slide.point.add(delta)}};
+  return {cancel,tick,anchor,move(delta){if(slide){slide.point.add(delta);slide.home.add(delta)}}};
 }

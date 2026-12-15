@@ -61,23 +61,26 @@ export function ear(world){
     whale:'Moby Dock',paper:'Folded dispatch',cart:'Express • RabbitMQ',llama:'Express • Ollama',php:'Express • elePHPant',
     drone:'Kite • printed guards',canoe:'Packet canoe',duck:'Mallard',lift:'Mountain lift Redis',lift2:'Mountain lift PostgreSQL',
     march:'FrankenPHP • parade',trunk:'FrankenPHP • head',saddle:'FrankenPHP • saddle',
+    fan:'Astral • 2 / intake',intake:'Crosshair • intake 2',
     wheel:'Mill race',mill:'Windmill sails',clock:'Bell',nozzle:'Tool head',sky:'Duo • language courier',
     keys:'ZSA Moonlander',keychron:'Keychron • 87 switches',line:'Bamboo rod',fishing:'Ripple',catch:'The catch',
     llamaHead:'Ollama • head',phpHead:'elePHPant • trunk',organ:'Festival • orchestra box',
-    rigging:'Balloon • keeper',tassel:'PHP • grip',balloon:'Balloon • Laravel',nova:'Nova • held sphere',winch:'Winch',clamp:'Clamp',tool:'Ferris • soldering pincer'
+    rigging:'Balloon • keeper',tassel:'PHP • grip',balloon:'Balloon • Laravel',nova:'Nova • held sphere',winch:'Winch',clamp:'Clamp',tool:'Ferris • iron'
   }))mark(name,named(ref));
   // These are the typist's left and right. The split board faces the
   // sloth, so the order on screen reverses when seen from the canal.
   mark('keysLeft',sources.keys.obj,V(-.392,.174,.068));
   mark('keysRight',sources.keys.obj,V(.392,.174,.068));
   mark('unsloth',named('Sloth / head'),V(0,-.469,-.117));
+  const cradle=byName.get('Ferris • radio cradle')?.[0];
+  if(cradle)mark('cradle',cradle);
   // The offline ambience print has no interactive props.
   const anchor=byName.get('Watch • acoustic anchor')?.[0];
   if(anchor)mark('watch',anchor,V(0,0,.064));
   for(const [name,xyz] of Object.entries({
     printer:[10.9,-3.6,2.3],falls:[.91,9.13,3.02],spray:[.81,8.21,.42],reed:[-3.3,-11,.4],brook:[-.18,2.15,.07],
     trees:[-14,4,7],pines:[14,4,6],dock:[-6.8,-5.72,2.3],belt:[-10.14,-5.49,1.47],
-    bench:[-7.81,-4.069,2.19],depot:[-14.209,-3.534,3.85],fan:[-13.83,-5.11,2.663],
+    bench:[-7.81,-4.069,2.19],depot:[-14.209,-3.534,3.85],
     registry:[12.651,-4.27,2.51],roof:[-8.834,-2.488,5.13],sign:[10.837,-2.362,4.809],
     crates:[-8.648,-5.505,1.714],berth:[-6.08,-7.035,1.694],
     westJetty:[-8.697,-6.404,.06],eastJetty:[7.427,-6.038,.06],sluice:[4.866,-3.543,.047],
@@ -102,18 +105,22 @@ export function ear(world){
   const screened=walls(named);
   const right=V(),delta=V(),vel=V(),focus=V(),toward=V(),up=V(),mic=V();
   const head={mic,toward,up,focus,range:0,measure};
+  // Orbit and the digital realm share the camera and some sources with
+  // the village, but its buildings must never occlude their sounds.
+  let detached=false;
   function measure(s){
     const {point}=s;
     delta.subVectors(point,mic);
     const d=max(.06,delta.length()),front=toward.dot(delta)/d;
     s.pan=clamp(right.dot(delta)/d,-.986,.986);
-    s.wall=d>2.3?screened(mic,point):0;
+    s.wall=!detached&&d>2.3?screened(mic,point):0;
     s.distance=.64*d+.36*focus.distanceTo(point);
     const back=smooth((.06-front)/.94);
     s.weight=(1-.62*s.wall)*(1-.21*back)*(1+.38*(1-smooth((s.distance-.94)/3.3)));
     s.cut=(1493+15551/(1+(s.distance/7.93)**2.21))*(1-.781*s.wall)*(1-.288*back);
   }
-  function listen(camera,range,dt,jump){
+  function listen(camera,range,dt,jump,remote=false){
+    detached=remote;
     camera.getWorldDirection(toward);
     right.setFromMatrixColumn(camera.matrixWorld,0).normalize();
     up.setFromMatrixColumn(camera.matrixWorld,1).normalize();
@@ -126,6 +133,7 @@ export function ear(world){
     mic.copy(focus).addScaledVector(toward,-listeningDistance);
     for(const s of entries){
       const {obj,point}=s;
+      if(detached&&obj!==sources.drone.obj)continue;
       if(obj){
         obj.localToWorld(point.copy(s.offset));
         s.visible=obj.visible&&obj.scale.x>.003;

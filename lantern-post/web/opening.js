@@ -1,6 +1,8 @@
 // Six boxes before dark. The last view matches the first for continuous playback.
 import {delivery} from './route.js';
 import {tracks} from './lanes.js';
+import {flight} from './festival.js';
+import {balloonTime} from './tailwind.js';
 const {sin,cos,PI}=Math;
 function blend(a,b,t){
   const v=Math.min(1,Math.max(0,t)),s=v*v*(3-2*v);
@@ -44,14 +46,14 @@ export function director(t){
     const {x,y}=delivery(t);
     cam=drift([x+.738,y,1.431,8.294,23.171,10.433],[x-.428,y+.659,1.729,10.131,-6.929,28.482],33.188,37.376);
   }else if(t<40.514){
-    const {x,y,z}=tracks[2](t);
-    cam=drift([x-.214,y,z+1.153,4.969,-22.281,22.417],[x-.073,y,z+1.124,4.896,8.692,31.412],36.927,40.679);
+    const [x,y,z]=flight(balloonTime(t));
+    cam=drift([x-.214,y,z+1.633,6.452,-22.281,15.417],[x-.073,y,z+1.624,6.231,8.692,11.412],36.927,40.679);
   }else if(t<42.814){
     const x=3.746*Math.tanh(1.643*sin(t*PI/8-.124));
     cam=drift([x-.03,5.161,6.341,3.635,-24.23,4.941],[x-.248,5.365,6.242,5.439,14.131,7.621],40.25,43.16);
   }else{
-    const {x,y,z}=tracks[2](t);
-    const follow=drift([x+.282,y,z+1.27,4.896,46.66,32.68],[x+.171,y,z+1.249,5.082,-18.884,37.56],42.683,45.369);
+    const [x,y,z]=flight(balloonTime(t));
+    const follow=drift([x+.282,y,z+1.627,6.658,16.66,12.68],[x+.171,y,z+1.629,6.651,-18.884,17.56],42.683,45.369);
     cam=drift(follow,wide,43.814,47.927);
   }
   return [t,sun,cam];

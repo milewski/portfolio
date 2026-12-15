@@ -218,6 +218,7 @@ export function haven(file,{world,names,u,paint,handheld,software}){
         mixer.setTime(boat.lap);updated=boat.lap;source.updateMatrixWorld(true);
       }
       windowFrustum(camera,visitor,crop);
+      if(gate.projectPilot?.(renderer,camera,view,ship))continue;
       inner.side.value=side;inner.transit.value=boat.hidden;
       transfer(boat,side);
       clipHarbor();

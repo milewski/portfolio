@@ -22,6 +22,8 @@ function actions(){
   }
   return gzipSync(Buffer.concat(buffers),{level:final?9:2}).toString('base64');
 }
+const {survey}=await import('./walk-survey.mjs');
+const walkSpace=await survey();
 const html=fs.readFileSync('template.html','utf8')
   .replace('__ACTIONS__',actions)
   .replace('__AUDIO_STYLE__',()=>fs.readFileSync('mix.css','utf8'))
@@ -31,9 +33,19 @@ const html=fs.readFileSync('template.html','utf8')
   .replace('__FLIGHT_STYLE__',()=>fs.readFileSync('flight.css','utf8'))
   .replace('__FLIGHT_CONTROLS__',()=>fs.readFileSync('flight.html','utf8')
     .replace('__CLEARANCE__',()=>fs.readFileSync('../studies/ceiling.bin').toString('base64')))
+  .replace('__WALK_STYLE__',()=>fs.readFileSync('walk.css','utf8'))
+  .replace('__WALK_CONTROLS__',()=>fs.readFileSync('walk.html','utf8'))
+  .replace('__WALK_SPACE__',()=>gzipSync(walkSpace,{level:final?9:2}).toString('base64'))
+  .replace('__WALKER__',()=>gzipSync(fs.readFileSync('../mini-me.glb'),{level:final?9:2}).toString('base64'))
+  .replace('__TOYS_STYLE__',()=>fs.readFileSync('toys.css','utf8'))
+  .replace('__TOYS_CONTROLS__',()=>fs.readFileSync('toys.html','utf8'))
   .replace('__DATA__',()=>pack('../studies'))
   .replace('__MITE__',()=>pack('../studies/mite'))
   .replace('__HAVEN__',()=>gzipSync(fs.readFileSync('../digital-haven.glb'),{level:final?9:2}).toString('base64'))
+  .replace('__PROMENADE__',()=>gzipSync(fs.readFileSync('../promenade.glb'),{level:final?9:2}).toString('base64'))
+  .replace('__PRINT_SHOP__',()=>gzipSync(fs.readFileSync('../print-shop.glb'),{level:final?9:2}).toString('base64'))
+  .replace('__ORBIT_WORLD__',()=>gzipSync(fs.readFileSync('../orbit.glb'),{level:final?9:2}).toString('base64'))
+  .replace('__REALM__',()=>gzipSync(fs.readFileSync('../digital-realm.glb'),{level:final?9:2}).toString('base64'))
   .replace('__TIMEPIECE__',()=>gzipSync(fs.readFileSync('../signal-watch.glb'),{level:final?9:2}).toString('base64'))
   .replace('__INK__',()=>gzipSync(fs.readFileSync('../studies/theatre/actor.glb'),{level:final?9:2}).toString('base64'))
   .replace('__FLATS__',()=>gzipSync(fs.readFileSync('../studies/theatre/sheets.glb'),{level:final?9:2}).toString('base64'))

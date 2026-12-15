@@ -1,11 +1,10 @@
-"""A canal-side burn-in bench. Board and card coordinates are in millimetres."""
+"""Board and card subassemblies of the west bank tower, in millimetres."""
 from mascots import *
-from keyboard import key, molding
 
 CARD='ASUS ROG Astral RTX 5090'
 BOARD='ROG Crosshair X870E Extreme'
 KEYS='Keychron K8-J3'
-MM=.00516
+MM=.00358
 graphite='31343e';carbon='171b24';deep='0d121c';silver='abb5bb';alum='888e99'
 steel='596072';board='21262c';snow='e4ebed';contact='d1a04e';smoke='434855'
 prismatics=['6bb7fb','6c87fc','8b74ff','b760f2','ed71e0','fc74b3','fc9279']
@@ -21,6 +20,30 @@ def frame_rail(w,h,cut,y,d,col,thickness):
         for j in (-1,1):
             beam(((w/2-cut-.7)*s,y,(h/2-thickness/2)*j),
                  ((w/2-thickness/2)*s,y,(h/2-cut-.7)*j),thickness*1.09,d,col,ALLOY,.64)
+
+def foil(rows,shades,gauge=.814):
+    # Pressure-side and suction-side skin share a single rim. Keeping the
+    # root, swept tip and rolled edges closed matters in the side window.
+    height,width=len(rows),len(rows[0])
+    front=np.asarray(rows,dtype='f').reshape(-1,3)
+    back=front.copy()
+    back[:,1]+=gauge
+    n=len(front)
+    faces=[]
+    for r in range(height-1):
+        for j in range(width-1):
+            i=r*width+j
+            q=(i,i+1,i+1+width,i+width)
+            faces.append(q)
+            faces.append(tuple(x+n for x in reversed(q)))
+    rim=[*range(width),*range(2*width-1,n,width),
+         *range(n-2,n-width-1,-1),*range(n-2*width,0,-width)]
+    for a,b in zip(rim,rim[1:]+rim[:1]):faces.append((b,a,a+n,b+n))
+    v=np.vstack((front,back))
+    a,b,c=v[np.asarray(faces)[:,:3]].transpose(1,0,2)
+    if np.einsum('ij,ij',a,np.cross(b,c)).sum()<0:
+        faces=[tuple(reversed(p)) for p in faces]
+    geom(v,faces,np.vstack((shades,shades)),ALLOY,kind='Impeller')
 
 def axial(x,y,z,index):
     # Annular axial-tech rotors. Each airfoil twists from its broad root to
@@ -41,7 +64,7 @@ def axial(x,y,z,index):
                 for u in np.linspace(0,1,12):
                     row=[]
                     for f in np.linspace(0,1,7):
-                        r=14.92+36.92*u
+                        r=14.92+35.69*u
                         sweep=.49*u*u+.157*sin(pi*u)+(.77-.225*u+.077*sin(pi*u))*(f-.5)
                         a=direction*sweep+i*tau/7
                         height=-6.18+.921*u+4.44*sin(pi*f)*(1.05-.224*u)+5.36*(f-.5)
@@ -49,7 +72,7 @@ def axial(x,y,z,index):
                         value=32+9*u+22*(1-f)+5*sin(pi*f)
                         shades.append([value-6,value-3,value+8])
                     rows.append(row)
-                grid(rows,shades,ALLOY)
+                foil(rows,shades)
                 # A thin rolled edge gives real thickness to the swept blade.
                 path([v[0] for v in rows],.497,smoke,ALLOY,k=5)
             profile(O,[(-11,17),(-1.9,17.8),(1.41,17.4),(2.48,16.1),(2.91,8.7),(2.97,.03)],graphite,ALLOY,48,(90,0,0))
@@ -83,10 +106,10 @@ def astral():
             # The fan rings are actual openings in this aluminium sheet.
             poly=gp.Polygon(points).buffer(0)
             for x in (-111.7,0,111.7):poly=poly.difference(gp.Point(x,0).buffer(52,quad_segs=22))
-            for f in gp.constrained_delaunay_triangles(poly).geoms:
-                coords=list(f.exterior.coords)[:3]
-                if not f.exterior.is_ccw:coords=coords[::-1]
-                geom([(x,-29,z) for x,z in coords],[(0,1,2)],silver,ALLOY)
+            for piece in gp.get_parts(poly):
+                if piece.area<1.e-3:continue
+                assert not piece.interiors
+                prism(piece.exterior.coords[:-1],-29,1.17,silver,ALLOY)
             for x in (-113.61,-11.41):
                 beam((x,-29.74,s*55),(x+43,-29.74,s*55),.712,.94,steel,ALLOY,0)
             beam((84.47,-30,s*62.61),(57.31,-30,s*32.7),6.111,12.516,graphite,ALLOY,1.15)
@@ -213,8 +236,7 @@ def crosshair():
         for j in range(5):
             with joint('Crosshair • OLED',(-126+j*8,-42.31,209),anim=['boot',j]):
                 box((0,0,10),(4.47,1,20),prismatics[j],.47,mode=RGB)
-        for j in range(8):
-            box((-110,-42.2,251+2.68*j),(31.41-j*2.864,.85,1.12),'89a1ce',mode=INK)
+        logo('Republic of Gamers',(-110,-42.78,247.2),38.17,'99d0ff',tag=BOARD)
         # Four memory sockets with polarisation keys and individual pale latches.
         for i in range(4):
             x=39.02+i*11.44
@@ -249,8 +271,8 @@ def crosshair():
             for j in range(7):box((x,-13.89,49.843+9.407*j),(7.533,2.11,1.661),alum,.35)
         for j in range(3):
             beam((-73+j*12,-13.44,32.694),(9+j*12,-13.44,112.417),4.66,1.663,carbon,ALLOY,.34)
-        logo('E X T R E M E',(73,-13.98,114.52),75.92,snow,tag=BOARD)
-        logo('Republic of Gamers',(4.221,-15.323,71.5),134.4,'d5e5ff',tag=BOARD)
+        logo('X870E',(-36.01,-21.88,142.226),32.7,'95c7f0',tag=BOARD)
+        logo('E X T R E M E',(6.266,-21.88,142.226),45.81,snow,tag=BOARD)
         # Shielded rear connectors and an array of tiny bus capacitors.
         for j in range(5):
             z=185+21.76*j
@@ -263,84 +285,5 @@ def crosshair():
             disc((-121.33,-5.23,23.69+6.179*i),2.452,7.411,graphite,ALLOY,8)
 
 def benchside():
-    from keychron import k8
-    from market import bench
-    with joint('West bank • test bench',(-14.326,-5.675,1.064)):
-        # Cantilever from the stone quay, braced on oak piles in the water.
-        with joint('West bank • footing'):
-            for i in range(13):
-                box((-.139*12+i*.278,0,.021),(.269,1.701,.111),['a66335','bb7647','ce874e'][i%3],.018,mode=WOOD)
-            for i in (-1,1):
-                box((0,i*.71,-.077),(3.664,.157,.149),umber,.016,mode=WOOD)
-                for x in (-1.694,-.613,.617,1.683):
-                    cyl((x,i*.719,-.642),.085,1.296,umber,WOOD,12)
-                    for j in range(3):cyl((x,i*.719,-.212-.041*j),.092,.036,maple,WOOD,12)
-                    beam((x,i*.715,-.565),(x,i*.151,-.083),.092,.087,paint)
-        bench((0,0,.078),3.681,1.571,.73)
-        box((0,0,.824),(3.57,1.484,.032),'204454',.014,mode=CLOTH)
-        for s in (-1,1):
-            box((0,s*.71,.843),(3.521,.007,.008),'abac78')
-            box((s*1.734,0,.843),(.007,1.414,.008),'abac78')
-        # Small brass easels keep both boards upright, and the reverse side of
-        # the card remains accessible when orbiting the camera around it.
-        with group((-1.016,.083,.937),7,tag=BOARD):
-            for s in (-1,1):
-                x=s*.54
-                box((x,0,-.057),(.112,.774,.074),umber,.018,mode=WOOD)
-                beam((x,.32,-.028),(x,.084,.922),.064,.042,brass,METAL)
-                box((x,.045,.126),(.061,.055,.369),brass,.009)
-            box((0,0,-.022),(1.497,.235,.051),brass,.009)
-            with group(O,(-4,0,0),MM):crosshair()
-            box((0,-.117,-.008),(1.504,.075,.069),graphite,.011,mode=ALLOY)
-            logo('X870E',(0,-.158,-.009),.228,'a0f3ff',tag=BOARD)
-        with group((.82,.346,1.53),2,tag=CARD):
-            box((0,.012,-.579),(1.803,.518,.209),graphite,.019,mode=ALLOY)
-            box((0,-.258,-.585),(1.719,.044,.15),carbon,.014)
-            for j in range(29):box((j*.056-.784,-.281,-.581),(.016,.015,.087),steel,.005,r=(0,23,0))
-            for x in (-.842,.842):disc((x,-.284,-.586),.017,.009,alum,k=10)
-            for s in (-1,1):
-                x=.764*s
-                box((x,0,-.44),(.141,.453,.066),graphite,.018)
-                cyl((x,0,-.405),.047,.148,brass,METAL,k=20)
-                box((x,0,-.356),(.163,.323,.044),carbon,.01)
-            box((-.456,.115,-.426),(.611,.117,.097),graphite,.012)
-            with group(O,(-5,0,0),MM):astral()
-            box((0,-.235,-.398),(1.333,.077,.155),carbon,.031,mode=ALLOY)
-            box((0,-.277,-.398),(1.306,.015,.124),deep,.009)
-            logo('NVIDIA',(-.528,-.287,-.396),.134,'9be04d',tag=CARD)
-            logo('GEFORCE RTX 5090',(-.123,-.287,-.394),.617,snow,tag=CARD)
-            logo('ASTRAL ',(.404,-.286,-.398),.323,'b3b6ed',tag=CARD)
-            # Black braided power leads bend around the far corner of the rack.
-            box((.071,.146,.351),(.145,.075,.101),carbon,.01)
-            for i in range(4):
-                x=.029+i*.028
-                path([(x,.146,.381),(x,.164,.453),(x,.271,.475),(x,.344,.281),
-                      (x+.16,.363,-.296),(x+.376,.292,-.451)],.013,graphite if i%2 else carbon,k=8,smooth=6)
-            cyl((.465,.286,-.475),.098,.019,carbon,k=20)
-            cyl((.465,.286,-.578),.087,.211,carbon,k=20)
-        with group((.723,-.376,.935),(13,0,0),tag=KEYS):
-            for x in [-.76,.76]:
-                box((x,-.238,-.027),(.131,.082,.05),carbon,.008,r=(-13,0,0))
-                box((x,.225,-.08),(.136,.095,.14),carbon,.016,r=(-13,0,0))
-            k8()
-        # Bench rail with a small enamel nameplate, signal light and storage drawers.
-        with group((.717,-.804,.645),tag=KEYS):
-            box(O,(1.325,.068,.209),graphite,.022,mode=ALLOY)
-            box((0,-.026,0),(1.252,.042,.159),carbon,.01)
-            logo('Keychron K8-J3',(0,-.052,0),1.044,paper,tag=KEYS)
-            for s in (-1,1):disc((.601*s,-.05,0),.016,.013,brass,k=10)
-        # Diagnostic probes on a folded cloth and a little meter in reach of the socket.
-        with group((-1.024,-.504,.871),-4):
-            box(O,(1.292,.29,.046),'91664d',.022,mode=CLOTH)
-            for j,c in enumerate(['d65032','27587a']):
-                y=.061*j-.037
-                rod((-.451,y,.065),(-.093,y,.065),.028,c,k=12)
-                rod((-.139,y,.065),(.119,y,.065),.014,alum,ALLOY,k=10,end=.002)
-                path([(-.451,y,.065),(-.559,y-.009,.047),(-.439,y-.06,.031),
-                      (.134,y-.08,.024),(.25,y,.08)],.009,c,k=6,smooth=4)
-            with group((.392,0,.096),(0,0,7)):
-                box(O,(.328,.213,.14),'e29928',.029)
-                box((-.038,0,.071),(.157,.14,.014),'d7f4d1',.003,mode=EMIT)
-                cyl((.097,0,.08),.043,.057,ink,k=16)
-                box((.096,0,.11),(.024,.075,.005),white,r=-33)
-        point('Test bench',(0,0,1.183))
+    from workstation import install
+    install()

@@ -17,7 +17,7 @@ await open(process.argv.slice(2).find(a=>!a.startsWith('--'))??'paused&t=5.108')
 await wait(420);
 console.log(await p.evaluate(()=>{let g=picture.getContext('webgl2'),d=g.getExtension('WEBGL_debug_renderer_info');return d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):'WebGL 2'}));
 await save('live');
-for(const [x,y,label] of [[299,415,'GitHub'],[1122,392,'Livewire'],[189,544,'LG UltraGear 38GN950'],[259,495,'Unsloth'],[356,528,'Rust · Ferris  ·  Click to fly'],[1088,470,'Raspberry Pi'],[1204,465,'Snapmaker U1']]){
+for(const [x,y,label] of [[299,415,'GitHub'],[1122,392,'Livewire'],[189,544,'LG UltraGear 38GN950'],[259,495,'Unsloth'],[356,528,'Rust · Ferris  ·  Click to fly'],[1088,470,'Raspberry Pi'],[1204,465,'Snapmaker U1  ·  Choose a print']]){
   await p.mouse.move(x,y);
   await wait(215);
   console.log(x,y,await p.locator('#tip').evaluate(t=>t.hidden?'':t.textContent),'expected',label);

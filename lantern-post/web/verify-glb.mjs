@@ -52,7 +52,7 @@ assert.equal(rider.parent,frank);
 assert.equal(named.get('Composer • allegro').parent,rider);
 assert.equal(named.get('Gramophone • mouth').parent,named.get('Gramophone • horn'));
 const nose=named.get('FrankenPHP • trunk');
-assert.equal(nose.morphTargetInfluences.length,4);
+assert.equal(nose.morphTargetInfluences.length,6);
 function checkMarch(t){
   mixer.setTime(t);scene.updateMatrixWorld(true);
   return {x:frank.getWorldPosition(new Vector3()),loud:nose.morphTargetInfluences[0],

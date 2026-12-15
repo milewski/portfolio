@@ -129,25 +129,25 @@ def expression(s,skin):
     # A shallow convex eye with two separate catchlights. The blink follows
     # the compression of the lid and resolves into a single smiling crease.
     x,y,z=skin(.163*s,.014)
-    with group((x,y-.003,z),(-7,0,33*s)):
+    with group((x,y-.007,z),(-7,0,33*s),1.16):
         with joint('PHP • eyelid',anim=['jumbo','lid',s]):
             ball(O,(.078,.024,.083),lash,BLUSH,k=28)
             ball((0,-.005,-.001),(.069,.026,.074),porcelain,BLUSH,k=28)
             with joint('PHP • iris',(0,-.024,-.011),anim=['jumbo','pupil',s]):
                 ball(O,(.036,.011,.043),'302557',BLUSH,k=23)
                 ball((0,-.005,.002),(.029,.009,.035),'111632',BLUSH,k=21)
-                ball((.012,-.012,.021),(.011,.004,.012),porcelain,INK,k=14)
+                ball((.012,-.012,.021),(.013,.004,.014),porcelain,INK,k=14)
                 ball((-.012,-.011,-.02),.005,'96deff',INK,k=10)
         with joint('PHP • smile crease',(0,-.012,0),anim=['jumbo','squint',s]):
             path([(-.061,-.002,-.008,.14),(-.022,-.005,.021,1.1),(.021,-.006,.023),(.061,.001,-.008,.17)],.011,lash,k=9,smooth=4)
-    x,y,z=skin(.157*s,.145)
+    x,y,z=skin(.157*s,.157)
     with joint('PHP • brow',(x,y-.008,z),(17,0,31*s),anim=['jumbo','worry',s]):
         path([(-.074*s,.009,-.005,.137),(-.057*s,.001,.011,.936),(-.006*s,-.001,.013,1.029),
               (.043*s,.004,.011,.816),(.084*s,.009,.001,.098)],.017,nightsky,k=11,smooth=4)
     with group(skin(.224*s,-.08),(-15,0,42*s)):
-        ball(O,(.034,.01,.014),'be90c8',BLUSH,r=(0,-9*s,1),k=17)
+        ball(O,(.043,.012,.017),'ed9aba',BLUSH,r=(0,-9*s,1),k=17)
     if s==1:
-        with joint('PHP • last little drop',skin(.288,.101),(13,0,51),anim=['jumbo','drop']):
+        with joint('PHP • last little drop',skin(.285,.101),(13,0,51),anim=['jumbo','drop']):
             upright([(-.057,.009,.009,0,-.02),(-.046,.038,.028,0,-.02),
                      (-.017,.042,.029,0,-.02),(.024,.027,.021,-.003,-.02),
                      (.061,.009,.006,-.012,-.02),(.089,.003,.004,-.021,-.02)],'3abbf6',10,finish=GLAZE)
@@ -218,22 +218,77 @@ def cheeks():
         for s in [-1,1]:
             ball((.024*s,.002,.001),(.011,.012,.008),violet,k=11)
     skin=cheek_surface(rings)
-    grin(skin)
+    pivot=skin(.167,-.138)
+    with joint('PHP • crooked smile',pivot,anim=['jumbo','grin']):
+        with group(-vec(pivot)):grin(skin)
+    with joint('PHP • gasp',pivot,(-27,0,33),anim=['jumbo','gasp']):
+        ball((0,-.004,0),(.038,.013,.048),'20163b',BLUSH,k=22)
+        ball((.001,-.014,-.022),(.024,.005,.014),'f4557c',BLUSH,k=16)
     return skin
 
+def fracture():
+    """Twenty curved pieces cut from the same hollow shell.
+
+    Put one pole at the centre of the enamel. Its five great-circle
+    boundaries then project to straight lines through the spiral.
+    """
+    def latitude(angles,heights):
+        return [np.array((cos(radians(a))*sqrt(1-y*y),y,sin(radians(a))*sqrt(1-y*y)))
+                for a,y in zip(angles,heights)]
+    a=latitude([11,78,165,223,301],[-.32,-.38,-.30,-.34,-.37])
+    b=latitude([39,109,199,254,336],[.44,.29,.53,.38,.32])
+    for j in range(5):
+        k=(j+1)%5
+        yield np.array((0.,-1.,0.)),a[j],a[k]
+        yield b[j],a[k],a[j]
+        yield a[k],b[j],b[k]
+        yield np.array((0.,1.,0.)),b[k],b[j]
+
+def porcelain_shell(a,b,c,origin):
+    # A welded rim joins the continuous radial normals to the inner glaze.
+    # Use the very same samples on both sides of every break.
+    n=12
+    points=[];faces=[];at={}
+    for i in range(n+1):
+        for j in range(n+1-i):
+            at[i,j]=len(points)
+            points.append(unit((n-i-j)*a+i*b+j*c))
+            if i+j>0 and j>0 and i>0:
+                faces.append((at[i-1,j-1],at[i,j-1],at[i-1,j]))
+                faces.append((at[i,j-1],at[i,j],at[i-1,j]))
+    for i in range(n):
+        faces.append((at[i,n-1-i],at[i+1,n-1-i],at[i,n-i]))
+    h=len(points)
+    rim=[at[i,0] for i in range(n)]+[at[n-i,i] for i in range(n)]+[at[0,n-i] for i in range(n)]
+    faces+=[(h+k,h+j,h+i) for i,j,k in faces]
+    faces+=[(j,i,h+i,h+j) for i,j in zip(rim,rim[1:]+rim[:1])]
+    surface=np.array(points)
+    verts=np.vstack((surface*r,surface*(r-.031)))-origin
+    colors=[pigment('08354c')]*h+[pigment('24baba')]*h
+    geom(verts,faces,colors,GLAZE,np.vstack((surface,-surface)),kind='Shell',ends=len(rim))
+
 def nova():
-    # The cyan enamel is bent round the lacquered orb, including both
-    # fine tails of the Nova spiral. Its local pivot follows the trunk.
+    # The actual marked pieces tumble and return. There is no replacement
+    # sphere or intact duplicate of the print hiding behind the fragments.
     with joint('Nova • held sphere',(-.038,-.411,-.701),anim=['jumbo','orb'],tag='Laravel Nova'):
-        ball(O,r,'08354c',GLAZE,k=56)
-        def wrap(x,z):
-            return x,-np.sqrt((r+.0023)**2-x*x-z*z),z
-        applique(affinity.scale(outline('Laravel Nova'),.552,.552,origin=(0,0)),wrap,.025,'22efcb')
-        # Brass pinstripe on the back hemisphere and the fill valve.
-        with group((0,.197,0)):
-            hoop(O,.271,.006,'26808b',GLAZE,k=44)
-        disc((0,.335,0),.034,.014,'1e5c73',k=20)
-        disc((0,.343,0),.019,.006,brass,k=16)
+        spiral=affinity.scale(outline('Laravel Nova'),.552,.552,origin=(0,0))
+        for i,(a,b,c) in enumerate(fracture()):
+            pivot=unit(a+b+c)*(r-.045)
+            with joint('Nova • shard %02d'%(i+1),pivot,anim=['jumbo','shard',i]):
+                porcelain_shell(a,b,c,pivot)
+                if i%4==0:
+                    petal=gp.Polygon([(0,0),b[[0,2]],c[[0,2]]])
+                    def wrap(x,z):
+                        return x-pivot[0],-np.sqrt((r+.0024)**2-x*x-z*z)-pivot[1],z-pivot[2]
+                    applique(spiral.intersection(petal),wrap,.018,'22efcb')
+
+def accents():
+    # Paired tapered action lines sit just outside the ear, like the print.
+    with joint('PHP • shiver',(.383,-.232,.267),(0,0,44),anim=['jumbo','shiver']):
+        for i in range(2):
+            path([(.015,-.031,.097+.05*i,.08),(.095,-.016,.086+.046*i,1),
+                  (.158,.004,.035+.054*i,.72),(.174,.013,-.006+.059*i,.07)],
+                 .011,nightsky,INK,k=8,smooth=4)
 
 def streamer():
     with joint('PHP • upturned tail',(0,.605,.141),anim=['jumbo','tail']):
@@ -258,4 +313,5 @@ def elephant():
                 skin=cheeks()
             for s in (-1,1):
                 ear(s);expression(s,skin)
+            accents()
             nova()

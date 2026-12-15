@@ -32,6 +32,16 @@ def check(s):
         finally:m.free()
     eyes=[o for o in pieces if o.get('Channel')=='PHP • eyelid']
     assert len(eyes)==2
+    fragments=[o for o in pieces if o.name.startswith('Nova • shard ')]
+    assert len(fragments)==20
+    for part in fragments:
+        surface,=[o for o in part.children if o.type=='MESH' and 'Shell' in o.name]
+        m=bmesh.new()
+        try:
+            m.from_mesh(surface.data)
+            assert all(e.is_manifold and e.is_contiguous for e in m.edges),surface.name
+            assert all(f.calc_area()>1e-10 for f in m.faces) and m.calc_volume(signed=True)>0,surface.name
+        finally:m.free()
     s.frame_set(1)
     start={o:o.matrix_world.copy() for o in pieces}
     assert min(o.scale.z for o in eyes)>.94
@@ -40,7 +50,7 @@ def check(s):
     def p(o):return o.matrix_world.translation
     for f in range(1,290):
         s.frame_set(f)
-        if f==20:assert max(o.scale.z for o in eyes)<.01
+        if f==s.timeline_markers['Blink'].frame:assert max(o.scale.z for o in eyes)<.01
         grip=obj['PHP • grip'].matrix_world@Vector((0,-.021,.096))
         worst=max(worst,(grip-p(obj['Balloon • keeper'])).length)
         for j,mark in enumerate(marks,1):

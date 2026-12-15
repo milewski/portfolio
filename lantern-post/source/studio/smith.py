@@ -67,6 +67,14 @@ def assemble(k):
                 from duo import fold
                 assert len(batches)==1
                 fold(body,node)
+            if node.get('pinna'):
+                from frankenphp import ear_shapes
+                assert len(batches)==1
+                ear_shapes(body,node)
+            if node.get('limb'):
+                from frankenphp import leg_shapes
+                assert len(batches)==1
+                leg_shapes(body,node)
             if node.get('trumpet'):
                 from parade import call_shapes
                 assert len(batches)==1

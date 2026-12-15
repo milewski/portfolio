@@ -138,7 +138,8 @@ def neck(parent):
               (.442,z+.034),(.431,z-.054),(.042,z-.244),(-.042,z-.244),(-.431,z-.054)]
         contour=[[ (x*r,-.252-.029*j+h,z+(v-z)*r) for x,v in path] for r,h in [
             (.93,.029),(1.,.008),(1.,-.029),(.93,-.047)]]
-        loft(badge,'Stack • layer '+str(j+1),contour,[P.light,P.stream,P.white][j],sub=1,flip=False)
+        # This crest runs towards -Y, opposite the mantle's axial loft.
+        loft(badge,'Stack • layer '+str(j+1),contour,[P.light,P.stream,P.white][j],sub=1,flip=True)
         stroke(badge,'Between layers',[(-.432,-.356,z+.011,.081),(-.334,-.357,z-.044,.924),
                  (0,-.36,z-.191,1.),(.332,-.357,z-.041,.947),(.431,-.355,z+.011,.09)],.032,P.pool,res=3)
     for i in range(8):

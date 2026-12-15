@@ -37,7 +37,8 @@ for(const stem of ['php-balloons','php-balloons-loop'])publish(stem+'.webp','ima
 for(const stem of ['duolingo','duolingo-flight','duolingo-flight@2x'])publish(stem+'.png','image/png');
 for(const stem of ['duolingo','duolingo-loop'])publish(stem+'.webp','image/webp');
 publish('digital-haven.png','image/png');
-publish('digital-haven.glb','model/gltf-binary');
+for(const name of ['digital-haven','digital-realm','promenade','mini-me','orbit','print-shop'])
+  publish(name+'.glb','model/gltf-binary');
 publish('unsloth.glb','model/gltf-binary');
 for(const stem of ['unsloth','unsloth-loop'])publish(stem+'.webp','image/webp');
 for(const pose of ['','-puzzled','-warning','-angry'])publish('unsloth'+pose+'.png','image/png');

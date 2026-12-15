@@ -68,10 +68,10 @@ try{
   await drag('right',575,457,575,58);
   await drag('left',575,386,575,131);
   const {last:edge}=await read('pan then tilt');
-  assert(edge.aim[2]<.001&&edge.tilt>=17.99&&Math.abs(edge.r-home.r)<.001);
+  assert(edge.aim[1]<home.aim[1]-4&&edge.tilt>=17.99&&Math.abs(edge.r-home.r)<.001);
   await page.keyboard.down('Shift');await drag('left',575,457,575,58);await page.keyboard.up('Shift');
   const {last:again}=await read('pan against limit');
-  assert(Math.hypot(...edge.aim.map((x,i)=>x-again.aim[i]))<.02);
+  assert(Math.abs(edge.aim[1]-again.aim[1])<.02&&again.aim[1]>-15.2,'bounded backward pan '+JSON.stringify([edge,again]));
   await drag('left',1134,228,65,228,38);
   const {shots}=await read('full turn');
   let turn=0,prev=again.yaw;
@@ -80,7 +80,7 @@ try{
   }
   assert(Math.abs(turn)>2*Math.PI,'horizontal turn stopped at '+turn);
   await drag('right',570,79,570,201);
-  assert((await read('release')).last.aim[2]>1);
+  assert((await read('release')).last.aim[1]>again.aim[1]+1,'reversing a drag must release the shore limit');
   await page.keyboard.press('Home');
   await page.waitForTimeout(1080);
   assert(Math.abs((await read('home',3)).last.tilt-home.tilt)<.01);
@@ -101,9 +101,22 @@ try{
 
   await page.evaluate(()=>window.renderTime(5.12,null,[0,0,-9,54,176,-85]));
   const far=(await read('wide replay',4)).last;
-  assert(far.r>53.9&&far.tilt>=17.99&&far.aim[2]<.001);
+  assert(Math.abs(far.r-38)<.001&&far.tilt>=17.99&&far.aim[2]<.001);
   await drag('left',798,80,798,361);
   assert((await read('overhead')).last.tilt>89);
+
+  // A pan over water has a non-zero backwards component in either
+  // direction even after hitting the floor. Also test the old sky escape.
+  await open('x=0&y=-5&z=0&distance=4&tilt=15');
+  await drag('right',770,325,770,185);
+  const wet=(await read('water pan')).last;
+  assert(wet.aim[1]<-5.5&&wet.aim[2]<.001);
+  await drag('right',770,185,770,325);
+  assert((await read('water reverse')).last.aim[1]>wet.aim[1]+.5);
+  await page.mouse.move(1390,56);
+  for(let i=0;i<5;i++)await page.mouse.wheel(0,1393);
+  const distant=(await read('off-centre wheel out',58)).last;
+  assert(distant.r<=38.001&&Math.abs(distant.aim[0])<9&&distant.aim[2]<9,JSON.stringify(distant));
 
   // On a phone, pan with two fingers, pinch, then tilt with one finger.
   await page.setViewportSize({width:420,height:814});await open();
@@ -115,7 +128,7 @@ try{
     await touch('touchEnd',[]);
   }
   await gesture(t=>[[120,650-480*t],[300,650-480*t]]);
-  assert((await read('two-finger pan')).last.aim[2]<.001);
+  assert((await read('two-finger pan')).last.aim[1]<home.aim[1]-3);
   await gesture(t=>[[205,620-480*t]]);
   await read('touch tilt');
   await gesture(t=>[[168-137*t,433],[252+137*t,433]]);

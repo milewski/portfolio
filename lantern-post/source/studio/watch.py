@@ -182,7 +182,9 @@ def filigree(name,par,coords,w,c,loop=False,sides=6):
         a.co=(*p,1.)
     sp.use_cyclic_u = loop
     wire.materials.append(finish(c))
-    return node(name,wire,par,(0,0,0))
+    ob=node(name,wire,par,(0,0,0))
+    if not loop:ob.modifiers.new('Seal end rings','WELD').merge_threshold=.00001
+    return ob
 
 
 def setspin(ob,axis,keys):

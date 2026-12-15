@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {glassWater} from './riverbed.js';
+import {shoreMotion} from './low-water.js';
 const noise=`
   float hash(vec2 p) {
     vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -27,9 +28,12 @@ export function pigments(){
   const u=Object.assign(uniforms,{
     lcd:{value:null},undertow:{value:new T.Vector4()},swarm:{value:0},outbreak:{value:0},keyHit:{value:new T.Vector2(-1,0)},swimmer:{value:new T.Vector4()},dip:{value:0},rush:{value:0},
     time:{value:0},mirror:{value:1},selected:{value:0},dusk:{value:.17},
+    surge:{value:new T.Vector4(0,0,-1,0)},exposed:{value:0},afloat:{value:1},
+    pools:{value:Array.from({length:6},()=>new T.Vector4())},
     courierInverse:{value:new T.Matrix4()},roving:{value:new T.Vector4()},
     marchInverse:{value:new T.Matrix4()},procession:{value:new T.Vector4()},paradeInk:{value:new T.Vector2(-1,-1)},
     watchBase:{value:new T.Vector4()},locks:{value:new T.Vector3(16.45,-16.984,-7.979)},
+    stroll:{value:new T.Vector4()},
     soles:{value:Array.from({length:8},()=>new T.Vector3())},
     sunDir:{value:new T.Vector3()},lightView:{value:new T.Matrix4()},sunMap:{value:null},
     shadowStep:{value:1/2048},reflection:{value:null},bedMap:{value:null},echo:{value:new T.Vector4()},rings:{value:Array.from({length:4},()=>new T.Vector4())},phosphor:{value:new T.Vector3()},size:{value:new T.Vector2()},
@@ -39,6 +43,7 @@ export function pigments(){
   const paint=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,blending:T.NoBlending,
     vertexShader:`
     uniform float time,mirror,outbreak;
+    ${shoreMotion}
     uniform vec2 keyHit;
     attribute vec3 pigment;
     attribute vec4 properties;
@@ -46,10 +51,14 @@ export function pigments(){
     varying vec4 info;
     varying float mist;
     #include <morphtarget_pars_vertex>
+    #include <skinning_pars_vertex>
     void main(){
       vec3 transformed=position,objectNormal=normal;
       #include <morphtarget_vertex>
       #include <morphnormal_vertex>
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <skinning_vertex>
       float s=properties.x;
       float press=0.;
       if(s>=40.){
@@ -65,9 +74,14 @@ export function pigments(){
         objectNormal=normalize(mat3(instanceMatrix)*objectNormal);
       #endif
       vec4 p=modelMatrix*vec4(transformed,1.);
-      localP=transformed;pos=p.xyz;pos.z*=mirror;
+      localP=transformed;pos=p.xyz;pos.z=mirror*p.z+(1.-mirror)*surge.w;
       n=(modelMatrix*vec4(objectNormal,0.)).xyz;n.z*=mirror;
       base=pigment+vec3(.05,.27,.33)*press;info=properties;info.x=s;
+      if(surge.w<0.){
+        float dz=shoreOffset(s);
+        p.z+=mirror*dz;
+        pos.z+=dz;
+      }
       float t=time;mist=1.;
       if(s==2.){
         p.x+=.028*sin(pos.x*2.26+t*1.43989663+pos.z*2.74)*sin(t*.91629786+pos.y*1.9)*clamp(pos.z,.1,3.);
@@ -95,8 +109,10 @@ export function pigments(){
     uniform vec3 sunDir,direction,locks;
     uniform mat4 courierInverse,marchInverse;
     uniform vec4 roving,procession,watchBase,swimmer;
+    uniform vec4 surge;
     uniform vec2 paradeInk;
     uniform vec3 soles[8];
+    uniform vec4 stroll;
     uniform float focus;
     uniform sampler2D sunMap,lcd;
     uniform mat4 lightView;
@@ -117,10 +133,24 @@ export function pigments(){
       return shadow/9.;
     }
     void main(){
-      if(mirror<0.&&pos.z<.001)discard;
-      if(info.x==13. && length(pos.xy)>27. && distance(cameraPosition.xy,pos.xy)<9. && focus>19.)discard;
+      if(mirror<0.&&pos.z<surge.w+.001)discard;
+      if(surge.w< -1.18&&abs(info.x-15.)<.5)discard;
+      // Keep the view of the walking rig clear when a moving courier
+      // crosses right beside the lens. This leaves the depth buffer and
+      // picking correct on the revealed path, including on a phone.
+      if(stroll.w>.5&&mirror>0.&&abs(info.y-stroll.w)>.49){
+        vec3 fromEye=pos-cameraPosition;
+        float along=dot(fromEye,direction);
+        if(along<focus-.071&&pos.z>stroll.z+.021){
+          float radial=length(fromEye-along*direction);
+          float cut=mix(.251,.536,min(1.,along/max(.25,focus)));
+          float alpha=min(smoothstep(cut*.91,cut*1.07,radial),smoothstep(.13,.391,along));
+          alpha=max(alpha,smoothstep(focus-.135,focus-.07,along));
+          if(alpha<1. && alpha<=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
+        }
+      }
       vec3 N=normalize(n);
-      vec3 eye=vec3(cameraPosition.xy,mirror*cameraPosition.z);
+      vec3 eye=vec3(cameraPosition.xy,mirror*cameraPosition.z+(1.-mirror)*surge.w);
       vec3 V=normalize(eye-pos);
       float z=length(eye-pos);
       float s=floor(info.x+.5);
@@ -136,6 +166,11 @@ export function pigments(){
         col*=1.+.076*sin(wave)*max(0.,1.-fwidth(wave)*.42)+.075*(fine-.5);
       }
       if(s==6.)col*=.914+.102*broad+.079*fine;
+      if(surge.w<0.&&pos.z<.056&&(s==6.||s==1.)){
+        // The band along the old waterline stays dark and damp.
+        float wet=1.-smoothstep(-.19,.056,pos.z+.087*(broad-.5));
+        col*=mix(vec3(1.),vec3(.586,.754,.706),wet*smoothstep(0.,.29,-surge.w));
+      }
       if(s==2.)col*=.911+.16*broad;
       float ndl=max(dot(N,sunDir),0.);
       float hemi=.5+.5*N.z;
@@ -290,9 +325,28 @@ export function pigments(){
         c=mix(c,vec3(.763,.945,.896),.17+v*v*.718);
       }
       if(s==9.)c=mix(vec3(.847,.991,.906),c,.46);
+      if(surge.w<0.&&s==6.&&pos.y> -6.2&&pos.z<-.116&&abs(N.z)<.57){
+        // Water-worn masonry below the top four modeled courses. Offset
+        // each row by half a block and let silt collect in the joints.
+        float course=(-pos.z-.176)*3.3;
+        float along=abs(N.x)>abs(N.y)?pos.y:pos.x;
+        vec2 brick=vec2(along*1.312+.5*floor(course),course);
+        vec2 seam=abs(fract(brick)-.5);
+        float age=hash(floor(brick));
+        float mortar=smoothstep(.438,.49,max(seam.x,seam.y));
+        float light=.74+.27*age+.113*fine;
+        vec3 slate=mix(vec3(.328,.333,.301),vec3(.276,.405,.374),broad);
+        vec3 wall=mix(c*1.2,slate*(.48+.58*vis)*mix(1.,.336,dusk),.622);
+        float tone=light*(1.-mortar*.422);
+        c=mix(c,wall*tone,smoothstep(.131,.221,-pos.z)*smoothstep(0.,.297,-surge.w));
+      }
       if(s==12.){c=mix(vec3(.917,.841,.767),vec3(1.,.959,.834),.34+N.z*.378)*mix(1.,.67,dusk);}
       if(s==13.)c=base*(.91+.155*N.z);
       if(s==17.)c=vec3(.21,.205,.25);
+      if(stroll.w>.5&&N.z>.41&&abs(pos.z-stroll.z)<.122){
+        vec2 d=(pos.xy-stroll.xy)*3.23;
+        c*=1.-.251*exp(-dot(d,d))*(1.-smoothstep(.033,.122,abs(pos.z-stroll.z)));
+      }
       // Ground the soft feet on either camber without a screen-space pass.
       // Both patches read the current Blender joints, including during a run.
       vec3 rel=pos-roving.xyz,wake=pos-procession.xyz;
@@ -385,16 +439,19 @@ export function pigments(){
       gl_FragColor=vec4(c,info.y/255.);
     }`
   });
+  paint.defaultAttributeValues.shore=[0];
   const river=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,blending:T.NoBlending,
     vertexShader:`
     varying vec3 pos;
-    void main(){pos=position;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}
+    uniform vec4 surge;
+    void main(){pos=position;pos.z+=surge.w;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}
     `,
     fragmentShader:`
     varying vec3 pos;
-    uniform float time,dusk,windowLight,dip,fog,focus,clarity;
+    uniform float time,dusk,windowLight,dip,fog,focus,clarity,afloat;
     uniform vec3 direction,locks;
     uniform vec4 swimmer,undertow,echo,rings[4];
+    uniform vec4 surge;
     uniform vec2 size;
     uniform sampler2D reflection,sunMap,bedMap;
     uniform mat4 lightView;
@@ -413,11 +470,11 @@ export function pigments(){
       // in front of the chin, then trails into the diverging waves aft.
       vec2 w=q-swimmer.xy;
       float foam=0.,contact=0.;
-      if(abs(w.x+.97)<4.3&&abs(w.y)<2.7){
-        float speed=swimmer.w;
+      if(afloat>.001&&abs(w.x+.97)<4.3&&abs(w.y)<2.7){
+        float speed=swimmer.w*afloat;
         vec2 p=(w-vec2(.244,0.))*vec2(.595,1.064);
         float d=length(p)-1.+.59*swimmer.z+.081*(ripple-.5);
-        contact=1.-smoothstep(.036,.344,abs(d));
+        contact=(1.-smoothstep(.036,.344,abs(d)))*afloat;
         float curl=d*42.-time*4.31969+2.3*ripple2;
         float crest=smoothstep(.53,.98,cos(curl));
         vec2 edge=p/max(.33,length(p));
@@ -433,6 +490,17 @@ export function pigments(){
           distortion.y+=.021*wake*sin(aft*7.3+wave*5.6-7.461282*t);
           foam+=wake*breaker*(.313+.57*crest)*(.2+.8*smoothstep(.02,.676,cos(wave*12.7+ripple*5.16-t*3.01069)));
         }
+      }
+      // A broken white cap races out beyond the three physical splash
+      // crowns. Its displaced reflection decays into a second, softer ring.
+      if(surge.z>=0.&&surge.z<3.7){
+        vec2 radial=q-surge.xy;
+        float r=length(radial),age=surge.z;
+        float v=r-age*(7.11-.643*age)+.19*slope;
+        float a=exp(-8.9*v*v),b=exp(-3.82*(v+1.106)*(v+1.106));
+        float life=(1.-smoothstep(.52,3.7,age))*smoothstep(0.,.16,age);
+        distortion+=radial/max(r,.01)*(.067*a-.032*b)*life;
+        foam+=(a+.437*b)*life*(.45+.776*smoothstep(.13,.71,ripple));
       }
       // An irregular shadow precedes the mantle. Successive pressure
       // rings disturb the reflected town as the arms rise and submerge.

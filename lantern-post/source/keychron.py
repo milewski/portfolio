@@ -9,7 +9,7 @@ def layout():
     # Zero is the left edge of Escape. The lower row is at y=0.
     yield 0,5.47,1,'esc','e35526'
     for j in range(12):yield 2+j+.5*(j//4),5.47,1,'F'+str(j+1),slatekey if 4<=j<8 else coal
-    for j,name in enumerate(['shot','mic','light']):yield 15.32+j,5.47,1,name,slatekey
+    for j,name in enumerate(['shot','mic','light']):yield 15.32+j,5.47,1,name,'e35526' if j==2 else slatekey
     rows=[
         ['~']+list('1234567890-=')+['back'],
         ['tab']+list('QWERTYUIOP[]')+['\\'],
@@ -30,26 +30,35 @@ def layout():
     for x,y,n in [(1,1,'up'),(0,0,'left'),(1,0,'down'),(2,0,'right')]:
         yield 15.32+x,y,1,n,coal
 
-def mark(name,w):
+def mark(name,w,index):
     # These raised pad-printed legends fit the dish rather than a screen texture.
     z=.869
     def line(x,y,u,v,r=.014):
         rod((x,y,z),(u,v,z),r,letters,INK,k=6)
     def typeout(word,size,dy=.069):
-        v,f=paths(word)
-        geom(v,f,letters,INK,p=(0,dy,z),r=(-90,0,0),s=size)
+        # Keep every glyph editable. The surface ID follows its key
+        # through Blender writeback and through the pressed state.
+        with group((0,dy,z),(-90,0,0),size):
+            pin('K8 · '+word,outline(word),letters,128+index)
     if name=='space':line(-.335,.138,.335,.138,.011)
     elif name in ('left','right','down','up','back','enter'):
         with group(O,{'right':0,'left':180,'down':-90,'up':90,'enter':180,'back':180}[name]):
             dx=.263 if w>1 else .101
-            for s in (-1,1):line(dx,.0,dx-.104,.096*s)
-            line(-dx,0,dx,0)
-            if name=='enter':line(-dx,0,-dx,-.132)
+            paths=[[(dx-.104,.096),(dx,0),(dx-.104,-.096)],
+                   [(-dx,-.132),(-dx,0),(dx,0)] if name=='enter' else [(-dx,0),(dx,0)]]
+            arrow=gp.MultiLineString(paths).buffer(.016,quad_segs=3)
+            with group((0,0,z),(-90,0,0)):
+                pin('K8 · '+name,arrow,letters,128+index)
     elif name in ('shot','light','mic'):
         if name=='mic':
             path([(-.132,.046,z),(-.112,-.087,z),(0,-.124,z),(.112,-.087,z),(.132,.046,z)],.016,letters,INK,smooth=3)
             box((0,.044,z),(.106,.212,.02),letters,.01,mode=INK)
             line(0,-.122,0,-.209)
+        elif name=='shot':
+            shot=gp.box(-.22,-.098,.22,.18).difference(gp.box(-.185,-.069,.185,.148))
+            symbol=shot.union(gp.Point(.085,.051).buffer(.049,quad_segs=4))
+            with group((0,0,z),(-90,0,0)):
+                pin('K8 · capture',symbol,letters,128+index)
         else:
             hoop((0,.052,z),.088,.013,letters,INK,turn=(90,0,0),k=14)
             for i in range(8):
@@ -81,9 +90,10 @@ def mark(name,w):
 def k8():
     with joint('Keychron • 87 switches',tag=KEYS) as root:
         with group(scale=PITCH):
+            pitch=float(np.linalg.norm(kit.basis[:,0]))
             # Continuous aluminium rails, a recessed switch plate and side sliders.
             rect=[(-9.51,-3.519),(9.51,-3.519),(9.51,3.519),(-9.51,3.519)]
-            molding(rect,.02,.454,'191d24','242933',.2)
+            molding(rect,.02,.454,'242933','242933',.2)
             for s in (-1,1):
                 box((s*9.346,0,.32),(.315,6.744,.621),'303239',.054,mode=ALLOY)
                 box((0,s*3.377,.281),(18.64,.269,.563),'252932',.069,mode=ALLOY)
@@ -104,13 +114,13 @@ def k8():
                     box((0,0,.4),(w-.046,.962,.074),glow,.022,mode=RGB)
                     start=len(kit.pieces[root])
                     key(w-.068,'',c)
-                    mark(name,w)
+                    mark(name,w,i)
                     # Encode cap identity in unused surface numbers. A single
                     # draw handles all 87 switches and all of their legends.
                     for _,_,attr,_ in kit.pieces[root][start:]:
                         if attr[0,3]==PBT:attr[:,3]=40+i
                         elif attr[0,3]==INK:attr[:,3]=128+i
-                    switches.append([name,x*PITCH,y*PITCH,w*PITCH])
+                    switches.append([name,x*pitch,y*pitch,w*pitch])
             assert len(switches)==87
             kit.nodes[root]['switches']=switches
             for i in range(3):

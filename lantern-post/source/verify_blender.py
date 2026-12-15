@@ -40,7 +40,7 @@ for label,n in [('Composer • cue',2),('FrankenPHP • step',4),('FrankenPHP �
     pieces=[o for o in march.children_recursive if o.get('Channel')==label]
     assert len(pieces)==n and all(o.animation_data.action for o in pieces),label
 assert len([o for o in obs['FrankenPHP • trunk'].children if o.type=='MESH' and o.data.shape_keys and
-            len(o.data.shape_keys.key_blocks)==5])==1
+            len(o.data.shape_keys.key_blocks)==7])==1
 assert obs['Gramophone • mouth'].parent==obs['Gramophone • horn']
 assert len([o for o in s.objects if o.get('Channel')=='Composer • allegro'])==1
 assert len([o for o in owl.children_recursive if o.type=='MESH' and o.data.shape_keys])==2

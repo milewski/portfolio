@@ -59,7 +59,10 @@ class Plate:
             self.dot('ffe3a6',x+r*.229*cos(a),y+r*.229*sin(a),z+.144*r,.009*r,.011*r,8)
         pts=[(-.129,-.008),(-.092,.027),(-.038,-.027),(.09,.104),(.127,.07),(-.038,-.097)]
         self.cut([(a*r,b*r) for a,b in pts],'fff9ce',x,y,z+.202*r,.025*r)
-    def blender(self,col,name,edge=.009):
+    # Stay inside the shortest bevel clearance of each design. Letting
+    # overlap clamp at the exact endpoint collapsed the rim and merged
+    # tiny corners on export, where the paint is packed in 0.1 mm units.
+    def blender(self,col,name,edge=.0067):
         me=b.data.meshes.new(name)
         me.from_pydata(self.v,[],self.f)
         assert not me.validate(verbose=True),name
@@ -91,7 +94,7 @@ def envelope(col):
             u=.33+.129*i
             a.bar('e2b86f',s*u,.736*u-.132,s*(u+.057),.736*(u+.057)-.132,.202,.013,.011)
     a.seal(0,-.036,.197,1.064)
-    return a.blender(col,'The express letter')
+    return a.blender(col,'The express letter',.0012)
 
 def feather(col,s):
     a=Plate()
@@ -111,7 +114,7 @@ def feather(col,s):
         a.bar('eead4e',s*.128,-.047*i,s*(.121+.568*k)*cos(angle),-.047*i+(.121+.568*k)*sin(angle),.088+.062*i,.021,.01)
     a.dot('eba64a',0,0,.271,.129,.06)
     a.dot('ffed98',0,0,.3,.079,.025)
-    return a.blender(col,'Vanes · '+('right' if s>0 else 'left'),.0051)
+    return a.blender(col,'Vanes · '+('right' if s>0 else 'left'),.00225)
 
 def plaster(col):
     a=Plate();brown='753137'
@@ -140,14 +143,14 @@ def plaster(col):
         for p,q in zip(pts,pts[1:]):
             if p and q:a.bar('fff1be',*xy(p),*xy(q),.274,.067,.032)
     a.seal(.98,-.317,.217,1.237)
-    return a.blender(col,'Security patch',.0061)
+    return a.blender(col,'Security patch',.00162)
 
 def star(col):
     a=Plate()
     pts=[((1 if i%2==0 else .516)*cos(i*pi/5+pi/2),(1 if i%2==0 else .516)*sin(i*pi/5+pi/2)) for i in range(10)]
     for colr,dy,sz,z,h in [('c34828',-.061,1.07,0,.119),('ffc328',0,1.031,.101,.113),('ffeb77',.021,.814,.196,.038)]:
         a.cut([(x*sz,y*sz) for x,y in pts],colr,0,dy,z,h)
-    return a.blender(col,'Constellation',.025)
+    return a.blender(col,'Constellation',.017)
 
 def geometry(ob,dg):
     obj=ob.evaluated_get(dg)

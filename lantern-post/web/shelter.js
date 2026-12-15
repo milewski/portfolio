@@ -6,6 +6,7 @@ import {east,west} from './swarm-score.js';
 import {advance} from './action.js';
 import {workshop} from './workbench.js';
 import {isExpress,atShelter,outage} from './express.js';
+import {balloonTrack} from './tailwind.js';
 import {hoof,fitWhiskers} from './saddle.js';
 
 export function doors(world,bank){
@@ -198,7 +199,10 @@ function courier(rig,portal,index,byBone){
 export function shelter({world,rigs,templates}){
   const w=doors(world,west),e=doors(world,east);
   const byBone=new Map(rigs.map(r=>[r.node,r.o.anim]));
-  const animals=rigs.filter(r=>r.o.anim[0]==='courier').map(r=>{
+  // Only the road couriers go through the doors. PHP and all five
+  // balloons keep flying over the canal, including during the cutaway.
+  const apparatus=rigs.filter(r=>isExpress(r.o.anim[0])&&!balloonTrack(r.o.anim));
+  const animals=apparatus.filter(r=>r.o.anim[0]==='courier').map(r=>{
     const id=r.o.anim[1];
     return courier(r,id>=2?e:w,id,byBone);
   });
@@ -206,7 +210,6 @@ export function shelter({world,rigs,templates}){
                  envelope(templates.getObjectByName('Runner 1'),e,1,true)];
   for(const runner of runners){runner.crew.visible=false;world.add(runner.crew)}
   const get=name=>world.getObjectByName(name);
-  const apparatus=rigs.filter(r=>isExpress(r.o.anim[0]));
   const alert=new Set(['bell','sway','flap','signal','vane','peck']);
   const rapid=rigs.filter(r=>alert.has(r.o.anim[0]));
   const keep=rigs.filter(r=>r.o.anim[0]==='maker');

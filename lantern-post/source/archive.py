@@ -15,7 +15,7 @@ CACHE=BASE/'studies'
 MANIFEST=BASE/'SHA256SUMS'
 MODELS=('town','mite','swarm','rush')
 TAKES=('cve','bugs','kraken')
-BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven','unsloth',*('lantern-post-'+n for n in TAKES))
+BLENDS=('lantern-post','paper-mite','compose-kraken','github-ollama','github-ollama-loop','php-balloons','duolingo','composer-frankenphp','signal-watch','digital-haven','unsloth','digital-realm','mini-me','print-shop','orbit','promenade',*('lantern-post-'+n for n in TAKES))
 MEDIA=('lantern-post','lantern-post-drone','lantern-post-concert','lantern-post-duo','lantern-post-march','lantern-post-haven','lantern-post-typing',*('lantern-post-'+n for n in TAKES))
 # Ship the complete code directories, including the early motion studies.
 # Keep local dependencies, backups and personal reference material out.
@@ -30,6 +30,7 @@ def source_files():
 def contents():
     yield from source_files()
     yield CACHE/'zip-check.py'
+    yield CACHE/'topology.json'
     for utility in ('portrait.py','geometry.mjs'):yield CACHE/'balloon-proofs'/utility
     for draft in ('A','B','C'):
         for width in (9,16,32):yield CACHE/'balloon-proofs'/f'escape-{draft}-{width}.jpg'
@@ -47,9 +48,15 @@ def contents():
     for names,extensions in [(BLENDS,('.blend','.glb')),(MEDIA,('.mp4','.mp3'))]:
         for stem in names:
             for ext in extensions:yield BASE/(stem+ext)
-    for album,number in [('portraits',83),('incident-stills',12),('bugs-stills',12),('kraken-stills',12)]:
+    for album,number in [('portraits',99),('incident-stills',12),('bugs-stills',12),('kraken-stills',12)]:
         yield BASE/album/'index.html'
+        # Select the exposure names from the published album. Old proofs
+        # such as the retired fourth-fan angle can stay on the artist's disk.
         images=sorted((BASE/album).glob('[0-9][0-9]-*.png'))
+        if album=='portraits':
+            import re
+            keys=re.findall(r'^\s*\["([0-9]{2}-[a-z0-9-]+)"', (BASE/'web/frames.js').read_text(encoding='utf8'),re.M)
+            images=[BASE/album/(key+'.png') for key in keys]
         if [int(p.name[:2]) for p in images]!=list(range(1,number+1)):
             raise RuntimeError(f'Expected {number} unique prints in {album}')
         yield from images

@@ -6,6 +6,7 @@ import {AnimationMixer,Group,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {parseReel} from './reel.js';
 import {notes} from './nocturne.js';
+import {balloonTime,balloonPeriod,impacts} from './tailwind.js';
 
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url));
 const pos=o=>o.getWorldPosition(new Vector3());
@@ -15,11 +16,11 @@ const words=marks.map(n=>'Balloon • '+n);
 function rig(get){
   const grip=get('PHP • grip'),fan=get('Balloon • keeper');
   const cords=words.map((name,i)=>[get('Balloon • line '+(i+1)),get(name)]);
-  const stats={line:0,grip:0,hook:0,speed:0};
+  const stats={line:0,grip:0,speed:0};
   let previous;
   return {
     stats,
-    check(held,hook,onKey){
+    check(){
       for(const [line,top] of cords){
         const gap=pos(top).distanceTo(pin(line,0,0,1));
         stats.line=Math.max(gap,stats.line);
@@ -28,12 +29,7 @@ function rig(get){
       const keeper=pos(fan);
       if(previous)stats.speed=Math.max(stats.speed,120*previous.distanceTo(keeper));
       previous=keeper;
-      if(held)stats.grip=Math.max(stats.grip,keeper.distanceTo(pin(grip,0,-.021,.096)));
-      else{
-        const gap=keeper.distanceTo(pin(hook,0,-.036,.046));
-        stats.hook=Math.max(stats.hook,gap);
-        if(onKey)assert(gap<.0004,'off the socket at keyed frame');
-      }
+      stats.grip=Math.max(stats.grip,keeper.distanceTo(pin(grip,0,-.021,.096)));
     }
   };
 }
@@ -41,9 +37,6 @@ function report(label,stats){
   console.log(label,Object.entries(stats).map(([k,n])=>k+' '+(k==='speed'?n.toFixed(2)+' m/s':(n*1000).toFixed(3)+' mm')).join(', '));
   assert(stats.speed<11,'jumping ring');
   for(const k of ['line','grip'])assert(stats[k]<.001,k+' disconnected');
-  // Between keys the hook tip describes a circular arc and the ring a
-  // chord. The gap must remain under half the 9 mm wire radius.
-  assert(stats.hook<.004,'hook left its eye');
 }
 
 const {nodes}=JSON.parse(read('studies/mesh.json'));
@@ -63,7 +56,9 @@ const get=name=>groups.find(o=>o.name===name);
 const stage=rig(get);
 const sphere=get('Nova • held sphere'),elephant=get('Express • elePHPant');
 const mount=get('FrankenPHP • mount');
-const swing=get('Festival • clevis'),seat=get('Composer • travelling seat');
+const seat=get('Composer • travelling seat');
+const pieces=groups.filter(o=>o.name.startsWith('Nova • shard '));
+assert.equal(pieces.length,20);
 const organ=Array.from({length:10},(_,i)=>get('Composer • pipe '+(i+1)));
 const valves=organ.map(o=>o.position.z);
 const actors=Array.from(active,id=>[groups[id],tracks.get(id)]).filter(([,t])=>t);
@@ -76,11 +71,12 @@ function show(f){
 }
 show(0);
 const first=actors.map(([o])=>o.matrixWorld.clone());
-let bottom=10,apex=0,before=0,after=0,grounded=0;
+const assembled=pieces.map(o=>o.position.clone());
+let bottom=10,apex=0,grounded=0;
 for(let k=0;k<=48*120;k++){
   const t=k/120;
   show(k*.5);
-  stage.check(t>=23.878&&t<=35.696,swing,k%2===0);
+  stage.check();
   if(t>23.01&&t<36.0){
     assert(pos(seat).distanceTo(new Vector3(3.04,3.242,3.532-.038*Math.exp(-(((t-23.05)/.094)**2))))<.0016,'organ seat at '+t);
     grounded++;
@@ -88,18 +84,34 @@ for(let k=0;k<=48*120;k++){
   if(t<21.8||t>37.1)assert(pos(seat).distanceTo(pin(mount,0,.201,.594))<.0016,'out of the saddle at '+t);
   const altitude=pos(sphere).z-.335;
   bottom=Math.min(bottom,altitude);
-  if(altitude<0){
-    if(!before)before=t;
-    after=t;
+  assert(pos(elephant).z>1.6,'PHP touched the road at '+t);
+  if(impacts.every(at=>Math.abs(t-at)>2.2)){
+    assert(sphere.position.distanceTo(new Vector3(-.038,-.411,-.701))<.0004,'loose grip');
+    for(const [j,o] of pieces.entries())assert(o.position.distanceTo(assembled[j])<.0003,'open seam');
   }
   apex=Math.max(apex,pos(elephant).z);
 }
 for(const [i,[o]] of actors.entries())
   assert(o.matrixWorld.elements.every((v,j)=>Math.abs(v-first[i].elements[j])<.00035),o.name+' open seam');
 report('Village',stage.stats);
-console.log('Orb',bottom.toFixed(4),'m, water from',before.toFixed(3),'to',after.toFixed(3),'s');
-assert(grounded>1500&&apex>4.97&&apex<5.13);
-assert(bottom>-.05&&bottom<-.016&&before>30.73&&after<30.91);
+assert(grounded>1500&&apex>2.9&&apex<3.5);
+assert(bottom>-.007&&bottom<-.002);
+for(const [i,at] of impacts.entries()){
+  const runtime=[12.8,30.8][i];
+  assert(Math.abs(balloonTime(runtime)-at)<.0001);
+  assert(Math.abs(balloonTime(runtime+balloonPeriod)-at)<.0001);
+  assert(Math.abs(balloonTime(runtime+48)-at)>1);
+  const samples=[-.6,-.4,-.2,0].map(delta=>{show((at+delta)*60);return pos(sphere).z});
+  for(let n=1;n<3;n++){
+    const gravity=(samples[n-1]+samples[n+1]-2*samples[n])/.04;
+    assert(Math.abs(gravity+9.81)<.05,'ballistic acceleration '+gravity);
+  }
+  assert(pos(elephant).z-pos(sphere).z>1.85);
+  show((at+.412)*60);
+  const scattered=pieces.filter((o,j)=>o.position.distanceTo(assembled[j])>.24);
+  assert(scattered.length>=17,'incomplete shatter at '+at);
+  console.log('Nova',runtime,'s,',samples[0].toFixed(2),'m to impact,',scattered.length,'fragments in flight');
+}
 assert.equal(new Set(notes.map(n=>n.key)).size,10);
 for(const n of notes){
   show(n.time*60);
@@ -136,7 +148,7 @@ mixer.clipAction(clip).play();
 for(let k=0;k<=576;k++){
   mixer.setTime(k/120);
   scene.updateMatrixWorld();
-  portrait.check(true);
-  if(k===38)assert(eyes.every(o=>o.scale.z<.01));
+  portrait.check();
+  if(k===340)assert(eyes.every(o=>o.scale.z<.01));
 }
 report('Transparent glTF',portrait.stats);

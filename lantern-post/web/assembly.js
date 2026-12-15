@@ -2,14 +2,16 @@
 // Units are metres, +Z up. A single pose drives the forks and the cargo.
 import {Vector3,Quaternion,Euler} from 'three';
 import {open,platform,autonomous} from './aviation.js';
+import {revolutions} from './rotor.js';
 import {quay,port,pickup,mat,bench,bay} from './lanes.js';
+import {droneDepth,movePrinter} from './u1.js';
 const {sin,cos,PI,max,min,floor,hypot,atan2}=Math,tau=2*PI;
 const clamp=x=>min(1,max(0,x)),mix=(a,b,k)=>a+(b-a)*k;
 const smooth=(t,a,b)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
 const gate=(t,a,b,c,d)=>smooth(t,a,b)-smooth(t,c,d);
 const vector=()=>new Vector3();
 const deg=PI/180,e=new Euler(),q=new Quaternion(),nose=vector();
-const hotEnd=1.567+.859*1.217,u1=1.567+.859*.788,desk=1.064+.818+.028;
+const hotEnd=1.567+.859*1.217-.0007,u1=1.567+.859*.788,desk=1.064+.818+.028;
 const frame=vector(),rotation=new Quaternion(),carriage={};
 const cartContact=.351;
 // Seat the two tines under the locating ribs, then lift vertically before
@@ -22,7 +24,10 @@ export function dock(t,cart){
   const behind=east?gate(t,6.969,7.16,7.917,8.439):gate(t,22.629,23.068,23.844,24.096);
   const engage=east?smooth(t,6.87,6.969):1-smooth(t,24.096,24.178);
   const seated=palletHeight-quay+.031;
-  const dist=mix(cartContact,east?2.055:1.927,reach);
+  // The unloaded slide has a short parking stroke. Nest the tips before
+  // RabbitMQ pivots past the desk corner, then return to travel length.
+  const tuck=gate(t,24.949,25.58,26.538,27.226);
+  const dist=mix(cartContact,east?2.055:1.927,reach)-.069*tuck;
   const z=mix(.821,seated,lift)+.119*behind-.007*lift*(1-engage);
   Object.assign(carriage,{z,dist});
   if(t<6.969){
@@ -61,7 +66,7 @@ function surface(t){
 const rotor=[[-.268,-.224],[.268,-.224],[.268,.224],[-.268,.224]];
 const top=[0,.031,.063,.101,.131,.159];
 function cycle(t){
-  const z=clamp((t-.173)/5.226)*21;
+  const z=droneDepth(t)*21;
   const i=floor(z),u=z-i;
   return [i,u];
 }
@@ -76,7 +81,7 @@ function layerDepth(t){
   return top[j+2]+.002;
 }
 function nozzle(t){
-  const [i,k]=cycle(t),move=1-smooth(t,5.398,5.693)+smooth(t,47.662,48);
+  const [i,k]=cycle(t);
   function trace(j,v){
     if(j<1||!((j-1)%5))return [.049*sin(tau*v),.201*sin(tau*v)];
     const s=(j-2)%5,A=rotor[s];
@@ -85,26 +90,26 @@ function nozzle(t){
   }
   const [x,y]=trace(i,min(1,k*1.266)),[a,b]=trace(i+1,0);
   const v=smooth(k,.791,1);
-  // -90 degrees on the U1. Local machine dimensions are scaled in Blender.
-  nose.x=mix(-.478,mix(y,b,v)/.859,move)*.859;
-  nose.y=mix(.117,-mix(x,a,v)/.859,move)*.859;
+  // Turn the guard's local axes -90 degrees into the U1 gantry space.
+  nose.x=mix(y,b,v);
+  nose.y=-mix(x,a,v);
 }
 export function printing(t,task,a,b,node,p,home){
-  node.quaternion.copy(home);
-  if(task==='bed')node.position.z=surface(t)-1.051+.004295;
-  if(task==='spool'){
-    const v=clamp((t-.173)/5.226),turn=2*PI*clamp(4*v-a);
-    node.rotateX(b*turn);
-  }
-  if(task==='tool'||task==='gantry'){
+  if(task==='bed'){
+    node.quaternion.copy(home);
+    node.position.z=surface(t)-1.051+.004295;
+  }else{
     nozzle(t);
-    node.position.set(task==='tool'?nose.x:0,nose.y,0).applyQuaternion(home);
-    node.position.z=p.z;
+    movePrinter(t,nose,task,a,b,node,p,home);
   }
 }
 export const benchBasis=new Quaternion().setFromEuler(e.set(0,0,9*deg));
 const working=vector().set(bench[0],bench[1],1.064+.818).add(vector().set(-.38,.116,0).applyQuaternion(benchBasis));
 const zaxis=new Vector3(0,0,1);
+export function propeller(node,arg,t){
+  const dir=arg%2?1:-1;
+  node.quaternion.setFromAxisAngle(zaxis,dir*tau*revolutions(t)+arg*.937);
+}
 export function craft(t,kind,arg,node,p,home,tools){
   node.quaternion.copy(home);
   if(kind==='frame'){
@@ -127,15 +132,8 @@ export function craft(t,kind,arg,node,p,home,tools){
       node.quaternion.copy(benchBasis).multiply(tools.seat);
     }
   }else if(kind==='prop'){
-    const seconds=turnTime(t);
-    const dir=arg%2?1:-1;
-    node.quaternion.setFromAxisAngle(zaxis,dir*tau*seconds+arg*.937);
+    propeller(node,arg,t);
   }else if(kind==='link'){
     node.scale.setScalar(.0001+.9999*gate(t,27.489,27.57,46.418,46.519)*(.7+.29*cos(t*19)));
   }
-}
-function turnTime(t){
-  const span=(x,n)=>x<=0?0:x>=n?x-.5*n:x*x*x/(n*n)*(1-.5*x/n);
-  // 8.5 turns/s. Three blades per rotor, alternating handedness.
-  return (span(t-29.831,1.252)-span(t-44.136,1.284))*119/(44.136-29.831+.016);
 }

@@ -1,0 +1,60 @@
+.print-ride #console,.print-ride #tip,.plate #toyRide{display:none!important}
+.print-ride #picture,.print-ride #picture:active{cursor:default}
+#toyRide{position:fixed;inset:0;z-index:2;pointer-events:none;user-select:none;color:#f5ecdf;--edge:max(16px,env(safe-area-inset-top));--bottom:max(19px,env(safe-area-inset-bottom))}
+#toyRide::before{content:"";position:absolute;inset:0;opacity:var(--burn,0);background:radial-gradient(ellipse at 50% 52%,#fffefa 7%,#f9e4bb 28%,#96d7f4 67%,#5d81aa)}
+#toyRide .glass,#toyRide button{display:flex;align-items:center;gap:7px;pointer-events:auto;white-space:nowrap}
+#toyRide .glass{border-radius:32px}
+#toyRide button{color:inherit;font-size:13px;touch-action:manipulation}
+#toyRide button:is(:hover,:focus-visible){color:#ffdf9a}
+#toyNav,#toyRadio,#toyLaunch,#toyBeacon{position:absolute}
+#toyNav{top:var(--edge);left:max(16px,env(safe-area-inset-left));padding:6px 6px 6px 13px}
+#toyBadge{width:32px;height:32px;color:#f3c27a;margin-right:3px}
+#toyNav strong,#toyNav span{display:block}
+#toyName{font:600 16px/1.28 Georgia,serif;color:#ffda99}
+#toyStatus{font:540 12px/1.42 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#toyNav .split{margin-left:6px}
+#toyRide kbd{display:inline-block;font-size:11px;text-align:center;color:#ffdf9f;background:#ffffff09;border-color:#ffe8b94a;box-shadow:inset 0 -1px #f3d49944;padding:2px 5px}
+#toyRadio,#toyLaunch{left:50%;transform:translateX(-50%);bottom:var(--bottom);padding:6px 8px 6px 18px;font-size:13px}
+#toyRide #toyRadio{gap:15px}
+#toyRadio>span{display:flex;gap:5px;align-items:center}
+#toyRadio button{font-weight:600}
+#toyHome,#toyRide #toySkipBuild{color:#ffda99}
+#toyTrack{width:clamp(96px,19vw,327px);height:5px;border-radius:5px;background:#efe1bf33;overflow:hidden}
+#toyTrack i{display:block;transform:scaleX(0);transform-origin:left;width:100%;height:100%;background:linear-gradient(90deg,#f9a358,#ffda8e)}
+#toyBeacon{right:max(16px,env(safe-area-inset-right));top:var(--edge);padding:8px 15px;height:51px}
+#toyBeacon svg{height:24px;width:24px;color:#ffd37c}
+#toyRide #toyBeacon[aria-pressed="true"]{color:#94f7da;border-color:#8ce7d8b8}
+#toyTouch{display:none}
+#toyRide[data-space] .glass{background:linear-gradient(165deg,#10233eed,#091629ec);border-color:#a9dafe55}
+#toyRide[data-space] #toyBadge{color:#97dedf}
+@media(pointer:coarse),(max-width:920px){
+  #toyRide #toyRadio>span,#toyRadio>.split,#toyRide kbd{display:none}
+  #toyRide #toyRadio{gap:3px;padding:4px 8px;bottom:calc(var(--bottom) + 65px)}
+  #toyTouch{display:flex;position:absolute;bottom:var(--bottom);left:18px;right:18px;justify-content:space-between}
+  #toyTouch .glass{gap:3px;padding:3px}
+  #toyTouch button{touch-action:none;-webkit-touch-callout:none;min-width:48px;height:47px;color:#ffdb9a;font:600 26px/1 system-ui}
+  #toyTouch button.pressed{color:#283445;background:#ffda99}
+}
+@media(max-width:615px){
+  #toyNav{top:10px;left:50%;transform:translateX(-50%);padding:4px 5px 4px 12px}
+  #toyBadge{height:25px;width:25px}
+  #toyName{font-size:15px}
+  #toyStatus{font-size:11px}
+  #toyRide #toyBeacon{left:50%;right:auto;transform:translateX(-50%);top:65px;height:36px}
+  #toyRide #toyBeacon svg{width:20px;height:20px}
+  #toyTouch{left:7px;right:7px}
+  #toyTouch button{min-width:clamp(40px,11vw,49px)}
+}
+@media(max-height:464px) and (min-width:615px){
+  #toyRide #toyRadio{bottom:var(--bottom)}
+  #toyRide[data-space] #toyRadio{bottom:calc(var(--bottom) + 61px)}
+}
+
+#toyRide #toyReentry{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(var(--edge) + 62px);height:43px;padding:6px 16px;font-weight:690;color:#ffe8be;border-color:#f6c373b3;background:linear-gradient(165deg,#573827f2,#2b2030eb)}
+#toyRide #toyReentry svg{width:22px;height:22px;color:#ffb35d}
+#toyRide #toyReentry:hover,#toyRide #toyReentry:focus-visible{background:#854d26}
+@media(max-width:615px){
+  #toyRide #toyBeacon{left:7px;right:auto;transform:none;font-size:11px;padding:6px 9px;gap:5px}
+  #toyRide #toyReentry{right:7px;top:65px;height:36px;padding:6px 10px;font-size:12px}
+}
+@media(max-width:361px){#toyRide #toyBeacon svg,#toyRide #toyReentry svg{display:none}}

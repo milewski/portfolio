@@ -54,12 +54,10 @@ export function skipper(world,rigs){
     for(const {node} of brow)node.scale.z=mix(node.scale.z,1.103-.786*bell(t,7.618,.064),worry);
     for(const {node,o,p} of signal){
       const side=o.anim[1],panic=sin(t*16.263+side*1.577);
-      node.position.z+=.14*wind+.054*run*(1+panic);
-      node.position.x=p.x*(1-.122*worry);
-      const out=side===1?.82:.47;
-      node.rotateZ(side*.373*worry);
-      node.rotateX(.148*wind+.221*panic*run);
-      node.rotateY(side*(out*1.197*wind+.271*panic*run));
+      node.position.z+=.056*wind+.023*run*(1+panic);
+      node.rotateZ(side*.11*worry);
+      node.rotateX(.106*wind+.09*panic*run);
+      node.rotateY(side*(.248*wind+.117*panic*run));
     }
     sloth.rotateZ(1.152*gate(t,5.961,6.712,12.415,13.09));
     const startled=gate(t,10.836,11.549,16.619,17.644);

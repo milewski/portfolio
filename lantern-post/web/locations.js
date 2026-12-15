@@ -2,7 +2,11 @@
 // actual object they belong to. An orbit, a jump to a camera or a scrub
 // can change distance but never causes missed notes to pile up.
 import {levelAt} from './spatial.js';
+import {promenadeSound} from './promenade-sound.js';
+import {toysSound} from './toys-sound.js';
+import {realmSound} from './realm-sound.js';
 import {notes} from './nocturne.js';
+import {balloonTime,impacts} from './tailwind.js';
 import {contacts} from './contacts.js';
 import {ease,gate} from './incident-score.js';
 import {readyAt} from './freight.js';
@@ -20,7 +24,7 @@ const portals=[
 
 const receiptNotes=[81,85,86,90,93,98];
 export function locations({sources:src,head,listen,havenMarks},bus){
-  let prev=-1,stamp='',flight='',roll=0;
+  let prev=-1,stamp='',flight='',roll=0,domain='village';
   const marks=new Map(),tracks=new Map();
   const sync=contacts(src,one,head.measure);
   const wing=src.sky.obj.getObjectByName('Duo • wing 1');
@@ -184,7 +188,8 @@ export function locations({sources:src,head,listen,havenMarks},bus){
       bed('cable',name,.131*v,.568+.54*v,6.816,'work',0,name);
     }
     bed('mill','mill',.143,.941,7.714);
-    bed('cooling','fan',.174,.993+.061*cos(t*.71),3.86);
+    // The front intake runs a little slower than the card's three fans.
+    bed('cooling','intake',.076,.694+.026*cos(t*.71),3.12,'work',0,'case-fan');
     own(3.418,'tick','fan',.101,.631,3.919);
     own(27.197,'tick','fan',.112,.793,3.67);
   }
@@ -231,6 +236,9 @@ export function locations({sources:src,head,listen,havenMarks},bus){
     const f=boat.freight,load=f.time,pressClock=f.beltTime;
     const dock=strip('dock',load),press=strip('press',pressClock);
     keyboard(boat);
+    // Follow the same six releases as the rollers, even if a visitor
+    // pauses the delivery clock to play with Unsloth's keyboard.
+    bed('cooling','fan',.119+.038*f.press.lift,.989+.145*f.press.lift,3.82);
     bed('belt','belt',.036+.153*f.press.light,.725+.315*f.press.lift,5.448);
     const travel=load>=0&&load<28.78?gate(f.v,.051,.354,4.553,4.787):0;
     bed('pulley','winch',.174*travel,.673+.42*sin(f.v*PI/4.8),6.36);
@@ -257,12 +265,24 @@ export function locations({sources:src,head,listen,havenMarks},bus){
     }
     bed('paddling','whale',.29*boat.speed*(1-boat.hidden),.724+.311*boat.speed,8.64,'water',0,'current');
   }
-  function traffic(t,cartTime){
+  function traffic(t,cartTime,elapsed){
     const crew=strip('crew',t);
     crew(3.733,'bleat','llamaHead',.172,.973,7.743);
     crew(28.654,'bleat','llamaHead',.172,1.138);
-    crew(10.157,'trunk','phpHead',.191,.802,7.286);
-    crew(40.619,'trunk','phpHead',.19,.918,7.419);
+    const sky=strip('sky',balloonTime(elapsed));
+    for(const at of [8.041,10.297,15.231,21.46,24.353,27.264,29.827,30.911,32.607,34.262])
+      sky(at,'taffeta','balloon',.102+.043*cos(3.21*at),.993+.19*sin(9.124*at),5.819);
+    sky(23.79,'shackle','rigging',.151,1.147,6.13);
+    sky(33.22,'trunk','phpHead',.127,.89,7.253);
+    for(const at of impacts){
+      sky(at-.677,'trunk','phpHead',.183,1.19,7.28);
+      sky(at,'glass','nova',.319,1.389,8.14);
+      sky(at+.031,'flick0','nova',.163,.869,6.96,'water');
+      sky(at+.081,'glass','nova',.109,1.891,6.45);
+      sky(at+.164,'drops2','nova',.102,1.247,5.88,'water');
+      sky(at+1.139,'hemp','rigging',.117,1.212,6.36);
+      sky(at+1.822,'shackle','rigging',.121,1.34,6.13);
+    }
     // Start the air just before the five trunk lifts. The G above the
     // ninth bar's bass is a quiet reply, leaving the melody to the pipes.
     crew(6.776,'marchCall','trunk',.144,1,6.48);
@@ -271,27 +291,12 @@ export function locations({sources:src,head,listen,havenMarks},bus){
     crew(31.083,'marchEcho','trunk',.065,1,5.24);
     crew(43.314,'marchBreath1','trunk',.089,1,4.12);
     if(t>21.5&&t<38.2){
-      // The music stays on the bridge. Rope, breath and cloth come with
-      // the elephant when it crosses toward the listener.
+      // Composer stays on the bridge while PHP drifts over the mill race.
       for(const {time,sample,rate,level} of notes)crew(time,sample,'organ',level,rate,8.73);
       crew(22.176,'marchSaddle0','saddle',.112,1,4.23,'steps');
       crew(22.972,'wood','organ',.169,.837,6.17);
       for(const at of [22.997,23.954,34.854,35.858])
         crew(at,'escapement','organ',.102,.96+.052*cos(5*at),5.97);
-      crew(23.79,'shackle','rigging',.151,1.147,6.13);
-      crew(24.136,'hemp','rigging',.12,1.094,6.36);
-      crew(24.491,'trunk','phpHead',.179,1.132,7.153);
-      for(const at of [24.353,25.451,27.264,29.827,30.911,32.607,34.262])
-        crew(at,'taffeta','balloon',.102+.043*cos(3.21*at),.993+.19*sin(9.124*at),5.819);
-      crew(26.821,'hemp','rigging',.079,.87,5.031);
-      crew(30.089,'brass','phpHead',.149,1.28,6.73);
-      crew(30.769,'flick0','nova',.163,.869,6.96,'water');
-      crew(30.934,'drops2','nova',.102,1.247,5.88,'water');
-      crew(31.214,'hemp','rigging',.134,1.212,6.36);
-      crew(33.22,'trunk','phpHead',.127,.89,7.253);
-      crew(35.251,'wood','phpHead',.136,.757,6.23);
-      crew(35.301,'creak2','redBridge',.146,.956,6.182,'steps');
-      crew(35.685,'shackle','rigging',.139,.904,6.13);
       crew(36.773,'marchSaddle1','saddle',.151,1,4.84,'steps');
     }
     // Only RabbitMQ follows the manual pilot's delivery clock.
@@ -323,7 +328,25 @@ export function locations({sources:src,head,listen,havenMarks},bus){
       fire(at,'flux'+(i%2),'tool',.361+.043*sin(11*i),.921+.093*cos(i),6.532);
     }
     for(const at of [2.515,6.392,9.654,12.788])fire(at,'servo','bench',.094,1.156,4.68);
-    for(const at of [3.626,7.15,10.671,13.397,16.457,17.011,26.727,28.865,29.761,46.583])
+    // Read the cradle's moving socket. The servo peaks in mid-swing
+    // and falls silent while Ferris is holding the transmitter.
+    const cradle=src.cradle;
+    if(cradle){
+      const load=clamp(cradle.speed/2.52);
+      const socket=cradle.obj.position;
+      const last=cradle.lastSocket??=socket.clone();
+      // Smoothed velocity controls the motor pitch. Use actual socket
+      // displacement for the two latches so the filter cannot delay them.
+      const moving=trigger&&last.distanceToSquared(socket)>.0000001;
+      last.copy(socket);
+      if(moving)bed('lift','cradle',.116*load,.913+.343*load,4.38,'work',0,'radio-hoist');
+      if(trigger&&cradle.moving!=null&&cradle.moving!==moving){
+        if(moving)one('switch','cradle',.092,1.243,4.61);
+        else one('stop','cradle',.117,1.162,4.72);
+      }
+      cradle.moving=trigger?moving:null;
+    }
+    for(const at of [3.626,7.15,10.671,13.397,16.457,17.011,26.727])
       fire(at,'switch','bench',.163,1.047+.171*cos(at*.58),5.716);
     fire(18.217,'peep','bench',.099,1.29,4.724);
     fire(26.572,'board','bench',.327,.973,8.785);
@@ -355,7 +378,7 @@ export function locations({sources:src,head,listen,havenMarks},bus){
     const arc=mode==='free'&&pilot.camera==='map'?17.53:8.926;
     if(mode!==flight){
       if(mode==='launch')bus.hit('arm','air',.231,-.094,1.2);
-      else if(mode==='free')bus.hit('sync','air',.101,.085,1.146);
+      else if(mode==='free'&&!pilot.realm)bus.hit('sync','air',.101,.085,1.146);
       else if(mode==='home')bus.hit('home','air',.193,.124,1.291);
       flight=mode;
     }
@@ -370,14 +393,30 @@ export function locations({sources:src,head,listen,havenMarks},bus){
   }
   function update(seconds,camera,range,dusk,day,boat,post,express,incident,radio){
     const mode=radio?.mode||'';
-    const context=incident||mode||'village';
+    const next=radio?.realm?'realm':radio?.space?'orbit':'village';
+    const context=next!=='village'?next:(!radio?.ambient&&radio?.toy)||incident||mode||(radio?.walk?'walk':'village');
     const dt=prev<0?0:max(0,seconds-prev);
     if(dt<.024&&context===stamp&&prev>=0)return;
+    // A real crossing retires the previous room's decays. Pausing or
+    // skipping a frame within it must not replay a gate or hide a rotor.
+    const crossing=next!==domain;
+    if(crossing&&prev>=0)bus.quiet?.();
     if(!bus.frame(seconds,incident?1:0))return;
+    domain=next;
     const discontinuity=stamp!==context||dt>.333||prev<0;
     now=seconds;trigger=!discontinuity;
-    listen(camera,range,dt,discontinuity);
+    listen(camera,range,dt,discontinuity,domain!=='village');
     bus.listen?.(head,src);
+    if(radio?.realm){
+      realmSound(bus,head,radio.realm,discontinuity,src,crossing);
+      rotor(wrap(express,48),radio,mode,dt);
+      bus.close();prev=seconds;stamp=context;return;
+    }
+    if(radio?.toy){
+      toysSound(bus,head,radio,discontinuity,src);
+      if(radio.space){bus.close();prev=seconds;stamp=context;return}
+    }
+    if(radio?.riders)promenadeSound(bus,head,radio.riders,express,discontinuity,src);
     if(latch)watch();
     wildlife(now,dusk);
     haven(now,incident,boat?.lap);
@@ -385,7 +424,8 @@ export function locations({sources:src,head,listen,havenMarks},bus){
     const continuing=trigger&&prevDay!=null&&abs(day-prevDay)<.41;
     marks.set('day',day);
     sync.water(now,continuing,day);
-    sync.feet(now,continuing);
+    sync.feet(now,continuing,incident?-1:wrap(express,48));
+    sync.walk(continuing,radio?.walk);
     const bite=strip('bite',day,12);
     bite(2.679,'dip','fishing',.251,1.067,4.468,'water');
     bite(3.141,'flick1','fishing',.174,1.272,4.471,'water');
@@ -398,7 +438,7 @@ export function locations({sources:src,head,listen,havenMarks},bus){
       port(boat);
       const t=wrap(express,48);
       const override=mode==='home'||mode==='free';
-      traffic(t,override?radio.cart:t);
+      traffic(t,override?radio.cart:t,express);
       if(!override)workshop(t);
       rotor(t,radio,mode,dt);
     }

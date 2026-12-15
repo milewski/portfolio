@@ -1,0 +1,2457 @@
+{
+  "blender": "5.2.3 LTS",
+  "summary": {
+    "files": 28,
+    "objects": 57983,
+    "faces": 17386953,
+    "keys": 14998138,
+    "channels": 71524,
+    "actions": 10400,
+    "shape_keys": 691,
+    "bones": 1485,
+    "skin_vertices": 161120,
+    "closed_shells": 224521,
+    "open_shells": 277124,
+    "fast_turns_within_shots": 0,
+    "reblocks_at_camera_cuts": 17,
+    "faults": 0,
+    "review": 0
+  },
+  "files": [
+    {
+      "file": "compose-kraken.blend",
+      "frame": 328,
+      "objects": {
+        "EMPTY": 20,
+        "MESH": 84,
+        "CURVE": 39,
+        "LIGHT": 5,
+        "ARMATURE": 1,
+        "CAMERA": 3
+      },
+      "modifiers": {
+        "SUBSURF": 76,
+        "ARMATURE": 8,
+        "WELD": 33
+      },
+      "cages": {
+        "vertices": 64790,
+        "edges": 122888,
+        "faces": 59107,
+        "triangles": 0,
+        "quads": 58098,
+        "ngons": 1009,
+        "shells": 516,
+        "closed_shells": 493,
+        "open_shells": 23,
+        "samples": 84
+      },
+      "evaluated": {
+        "vertices": 162625,
+        "edges": 319282,
+        "faces": 157732,
+        "triangles": 396,
+        "quads": 156456,
+        "ngons": 880,
+        "shells": 555,
+        "closed_shells": 532,
+        "open_shells": 23,
+        "samples": 123
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 488,
+        "bound_meshes": 8,
+        "skin_vertices": 51232,
+        "max_influences": 4
+      },
+      "animation": {
+        "counts": {
+          "actions": 17,
+          "channels": 3475,
+          "keys": 2234425,
+          "bezier": 2234425,
+          "complete_rotations": 488
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "skin markings": {
+          "samples": 44,
+          "boundary_edges": 1056
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 200
+        }
+      }
+    },
+    {
+      "file": "composer-frankenphp.blend",
+      "frame": 1,
+      "objects": {
+        "MESH": 57,
+        "CURVE": 45,
+        "EMPTY": 37,
+        "LIGHT": 4,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 39,
+        "SUBSURF": 22
+      },
+      "cages": {
+        "vertices": 32810,
+        "edges": 64285,
+        "faces": 31888,
+        "triangles": 976,
+        "quads": 30768,
+        "ngons": 144,
+        "shells": 216,
+        "closed_shells": 198,
+        "open_shells": 18,
+        "samples": 57
+      },
+      "evaluated": {
+        "vertices": 136108,
+        "edges": 272118,
+        "faces": 136605,
+        "triangles": 4178,
+        "quads": 132283,
+        "ngons": 144,
+        "shells": 361,
+        "closed_shells": 343,
+        "open_shells": 18,
+        "samples": 102
+      },
+      "shapes": {
+        "objects": 7,
+        "keys": 47
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 33,
+          "channels": 160,
+          "keys": 15077,
+          "bezier": 15077,
+          "complete_rotations": 20
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "garment panels": {
+          "samples": 1,
+          "boundary_edges": 112
+        },
+        "applique": {
+          "samples": 1,
+          "boundary_edges": 402
+        },
+        "display and glazing": {
+          "samples": 1,
+          "boundary_edges": 308
+        }
+      }
+    },
+    {
+      "file": "digital-haven.blend",
+      "frame": 1,
+      "objects": {
+        "MESH": 4298,
+        "CURVE": 198,
+        "LIGHT": 4,
+        "CAMERA": 3,
+        "EMPTY": 105
+      },
+      "modifiers": {
+        "WELD": 179,
+        "BEVEL": 401,
+        "WEIGHTED_NORMAL": 401,
+        "NODES": 6
+      },
+      "cages": {
+        "vertices": 103960,
+        "edges": 181829,
+        "faces": 87640,
+        "triangles": 0,
+        "quads": 84745,
+        "ngons": 2895,
+        "shells": 4946,
+        "closed_shells": 4945,
+        "open_shells": 1,
+        "samples": 4298
+      },
+      "evaluated": {
+        "vertices": 135054,
+        "edges": 243680,
+        "faces": 118750,
+        "triangles": 1792,
+        "quads": 114063,
+        "ngons": 2895,
+        "shells": 5150,
+        "closed_shells": 5137,
+        "open_shells": 13,
+        "samples": 4496
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 56,
+          "channels": 419,
+          "keys": 42237,
+          "bezier": 461,
+          "linear": 41776,
+          "complete_rotations": 46
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "printed artwork": {
+          "samples": 6,
+          "boundary_edges": 1054
+        },
+        "optical insert": {
+          "samples": 1,
+          "boundary_edges": 88
+        },
+        "inward sky": {
+          "samples": 1,
+          "inward_shells": 1
+        }
+      }
+    },
+    {
+      "file": "digital-realm.blend",
+      "frame": 1,
+      "objects": {
+        "MESH": 8103,
+        "CURVE": 711,
+        "LIGHT": 9,
+        "EMPTY": 217,
+        "CAMERA": 4
+      },
+      "modifiers": {
+        "WELD": 550,
+        "BEVEL": 226,
+        "WEIGHTED_NORMAL": 226,
+        "SUBSURF": 798
+      },
+      "cages": {
+        "vertices": 222464,
+        "edges": 390712,
+        "faces": 183684,
+        "triangles": 0,
+        "quads": 177070,
+        "ngons": 6614,
+        "shells": 8103,
+        "closed_shells": 8103,
+        "open_shells": 0,
+        "samples": 8103
+      },
+      "evaluated": {
+        "vertices": 312442,
+        "edges": 572126,
+        "faces": 276220,
+        "triangles": 2756,
+        "quads": 268026,
+        "ngons": 5438,
+        "shells": 8814,
+        "closed_shells": 8814,
+        "open_shells": 0,
+        "samples": 8814
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 45,
+          "channels": 181,
+          "keys": 10533,
+          "linear": 1956,
+          "complete_rotations": 43,
+          "bezier": 8577
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {}
+    },
+    {
+      "file": "duolingo.blend",
+      "frame": 1,
+      "objects": {
+        "CAMERA": 1,
+        "LIGHT": 4,
+        "EMPTY": 21,
+        "MESH": 26,
+        "CURVE": 7
+      },
+      "modifiers": {
+        "WELD": 7,
+        "SUBSURF": 12
+      },
+      "cages": {
+        "vertices": 13306,
+        "edges": 28004,
+        "faces": 14896,
+        "triangles": 4074,
+        "quads": 10822,
+        "ngons": 0,
+        "shells": 100,
+        "closed_shells": 98,
+        "open_shells": 2,
+        "samples": 26
+      },
+      "evaluated": {
+        "vertices": 54280,
+        "edges": 109978,
+        "faces": 55912,
+        "triangles": 4190,
+        "quads": 51722,
+        "ngons": 0,
+        "shells": 108,
+        "closed_shells": 106,
+        "open_shells": 2,
+        "samples": 33
+      },
+      "shapes": {
+        "objects": 2,
+        "keys": 6
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 23,
+          "channels": 82,
+          "keys": 5920,
+          "bezier": 5920,
+          "sparse_rotations": 2,
+          "complete_rotations": 13
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "applique": {
+          "samples": 1,
+          "boundary_edges": 498
+        }
+      }
+    },
+    {
+      "file": "github-ollama-loop.blend",
+      "frame": 1,
+      "objects": {
+        "CURVE": 41,
+        "EMPTY": 41,
+        "MESH": 39,
+        "LIGHT": 4,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "NODES": 7,
+        "WELD": 18,
+        "SUBSURF": 20
+      },
+      "cages": {
+        "vertices": 17016,
+        "edges": 32818,
+        "faces": 16300,
+        "triangles": 0,
+        "quads": 16252,
+        "ngons": 48,
+        "shells": 249,
+        "closed_shells": 249,
+        "open_shells": 0,
+        "samples": 39
+      },
+      "evaluated": {
+        "vertices": 118786,
+        "edges": 237462,
+        "faces": 119361,
+        "triangles": 7442,
+        "quads": 111871,
+        "ngons": 48,
+        "shells": 421,
+        "closed_shells": 405,
+        "open_shells": 16,
+        "samples": 80
+      },
+      "shapes": {
+        "objects": 1,
+        "keys": 4
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 37,
+          "channels": 136,
+          "keys": 13571,
+          "bezier": 13571,
+          "sparse_rotations": 8,
+          "complete_rotations": 20
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "printed artwork": {
+          "samples": 7,
+          "boundary_edges": 4486
+        }
+      }
+    },
+    {
+      "file": "github-ollama.blend",
+      "frame": 2463,
+      "objects": {
+        "CURVE": 41,
+        "EMPTY": 41,
+        "MESH": 39,
+        "LIGHT": 4,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "NODES": 7,
+        "WELD": 18,
+        "SUBSURF": 20
+      },
+      "cages": {
+        "vertices": 17016,
+        "edges": 32818,
+        "faces": 16300,
+        "triangles": 0,
+        "quads": 16252,
+        "ngons": 48,
+        "shells": 249,
+        "closed_shells": 249,
+        "open_shells": 0,
+        "samples": 39
+      },
+      "evaluated": {
+        "vertices": 118786,
+        "edges": 237462,
+        "faces": 119361,
+        "triangles": 7442,
+        "quads": 111871,
+        "ngons": 48,
+        "shells": 421,
+        "closed_shells": 405,
+        "open_shells": 16,
+        "samples": 80
+      },
+      "shapes": {
+        "objects": 1,
+        "keys": 4
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 37,
+          "channels": 138,
+          "keys": 107619,
+          "bezier": 107619,
+          "sparse_rotations": 8,
+          "complete_rotations": 20
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "printed artwork": {
+          "samples": 7,
+          "boundary_edges": 4486
+        }
+      }
+    },
+    {
+      "file": "lantern-post-bugs.blend",
+      "frame": 263,
+      "objects": {
+        "MESH": 2913,
+        "CURVE": 1129,
+        "LIGHT": 29,
+        "EMPTY": 1588,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 591,
+        "SUBSURF": 93,
+        "NODES": 389
+      },
+      "cages": {
+        "vertices": 1894092,
+        "edges": 3390485,
+        "faces": 1582717,
+        "triangles": 38932,
+        "quads": 1532879,
+        "ngons": 10906,
+        "shells": 64724,
+        "closed_shells": 25935,
+        "open_shells": 38789,
+        "samples": 2027
+      },
+      "evaluated": {
+        "vertices": 2446270,
+        "edges": 4497762,
+        "faces": 2141619,
+        "triangles": 137544,
+        "quads": 1993169,
+        "ngons": 10906,
+        "shells": 67799,
+        "closed_shells": 27852,
+        "open_shells": 39947,
+        "samples": 3149
+      },
+      "shapes": {
+        "objects": 13,
+        "keys": 66
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 1668,
+          "channels": 11234,
+          "keys": 1875414,
+          "bezier": 1875414,
+          "sparse_rotations": 204,
+          "complete_rotations": 858,
+          "turns_near_zero_scale": 205,
+          "turns_camera_cut": 17,
+          "turns_camera": 6
+        },
+        "issues": [],
+        "cut_frames": [
+          37.0,
+          38.0,
+          39.0,
+          40.0,
+          41.0,
+          42.0,
+          45.0,
+          46.0,
+          47.0,
+          48.0,
+          49.0,
+          50.0,
+          51.0,
+          52.0,
+          55.0,
+          56.0,
+          57.0,
+          58.0,
+          59.0,
+          60.0,
+          61.0,
+          62.0,
+          63.0,
+          192.0,
+          462.0,
+          542.0,
+          758.0,
+          844.0,
+          1155.0,
+          1371.0,
+          1649.0,
+          1826.0,
+          1971.0,
+          2162.0,
+          2249.0,
+          2343.0,
+          2344.0,
+          2345.0,
+          2346.0,
+          2347.0,
+          2348.0,
+          2349.0,
+          2350.0,
+          2353.0,
+          2354.0,
+          2355.0,
+          2356.0,
+          2357.0,
+          2358.0,
+          2359.0,
+          2360.0,
+          2363.0,
+          2364.0,
+          2365.0,
+          2366.0,
+          2367.0,
+          2368.0
+        ],
+        "fast_turns": [
+          {
+            "action": "Express • Ollama · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 192.0,
+            "category": "camera_cut",
+            "degrees": 149.0
+          },
+          {
+            "action": "Express • RabbitMQ · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 192.0,
+            "category": "camera_cut",
+            "degrees": 107.0
+          },
+          {
+            "action": "Express • RabbitMQ · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 172.6
+          },
+          {
+            "action": "Ferris • loupe support.001 · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 95.7
+          },
+          {
+            "action": "Ferris • radio boom · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 180.0
+          },
+          {
+            "action": "Ferris • radio boom.001 · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 180.0
+          },
+          {
+            "action": "Filament spool.001 · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 192.0,
+            "category": "camera_cut",
+            "degrees": 130.1
+          },
+          {
+            "action": "FrankenPHP • parade · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 192.0,
+            "category": "camera_cut",
+            "degrees": 179.3
+          },
+          {
+            "action": "Hangar • shutters · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 100.8
+          },
+          {
+            "action": "Hangar • shutters.001 · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 100.8
+          },
+          {
+            "action": "Harbour camera · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 1155.0,
+            "category": "camera",
+            "degrees": 108.6
+          },
+          {
+            "action": "Harbour camera · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 1371.0,
+            "category": "camera",
+            "degrees": 97.4
+          },
+          {
+            "action": "Harbour camera · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 1649.0,
+            "category": "camera",
+            "degrees": 117.4
+          },
+          {
+            "action": "Harbour camera · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 1971.0,
+            "category": "camera",
+            "degrees": 97.8
+          },
+          {
+            "action": "Harbour camera · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 2162.0,
+            "category": "camera",
+            "degrees": 112.3
+          },
+          {
+            "action": "Harbour camera · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera",
+            "degrees": 105.0
+          },
+          {
+            "action": "Kite • flight deck · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 108.7
+          },
+          {
+            "action": "Mona • whiskers · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2162.0,
+            "category": "camera_cut",
+            "degrees": 101.7
+          },
+          {
+            "action": "RabbitMQ • direction board · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 192.0,
+            "category": "camera_cut",
+            "degrees": 106.4
+          },
+          {
+            "action": "RabbitMQ • direction board · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2162.0,
+            "category": "camera_cut",
+            "degrees": 99.3
+          },
+          {
+            "action": "RabbitMQ • direction board · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 174.1
+          },
+          {
+            "action": "U1 • centrifugal fan · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 192.0,
+            "category": "camera_cut",
+            "degrees": 129.2
+          },
+          {
+            "action": "U1 • centrifugal fan · Uncaught exceptions",
+            "path": "rotation_quaternion",
+            "frame": 2249.0,
+            "category": "camera_cut",
+            "degrees": 129.6
+          }
+        ]
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 389,
+          "boundary_edges": 77558
+        },
+        "optical effect": {
+          "samples": 3,
+          "boundary_edges": 12
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "inlay": {
+          "samples": 9,
+          "boundary_edges": 9071
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        }
+      }
+    },
+    {
+      "file": "lantern-post-cve.blend",
+      "frame": 408,
+      "objects": {
+        "MESH": 3165,
+        "CURVE": 1012,
+        "LIGHT": 32,
+        "EMPTY": 1349,
+        "CAMERA": 2
+      },
+      "modifiers": {
+        "WELD": 618,
+        "SUBSURF": 93,
+        "BEVEL": 11,
+        "NODES": 249
+      },
+      "cages": {
+        "vertices": 1989764,
+        "edges": 3569849,
+        "faces": 1668246,
+        "triangles": 39700,
+        "quads": 1616154,
+        "ngons": 12392,
+        "shells": 65651,
+        "closed_shells": 26848,
+        "open_shells": 38803,
+        "samples": 2121
+      },
+      "evaluated": {
+        "vertices": 2625013,
+        "edges": 4846953,
+        "faces": 2313630,
+        "triangles": 108869,
+        "quads": 2192339,
+        "ngons": 12422,
+        "shells": 68243,
+        "closed_shells": 28799,
+        "open_shells": 39444,
+        "samples": 3133
+      },
+      "shapes": {
+        "objects": 15,
+        "keys": 80
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 1850,
+          "channels": 9891,
+          "keys": 1442241,
+          "bezier": 1442241,
+          "sparse_rotations": 469,
+          "complete_rotations": 564,
+          "turns_near_zero_scale": 90
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "inlay": {
+          "samples": 10,
+          "boundary_edges": 9257
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "paper effect": {
+          "samples": 5,
+          "boundary_edges": 5234
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 249,
+          "boundary_edges": 41661
+        },
+        "optical effect": {
+          "samples": 5,
+          "boundary_edges": 20
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 448
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        }
+      }
+    },
+    {
+      "file": "lantern-post-kraken.blend",
+      "frame": 550,
+      "objects": {
+        "EMPTY": 1101,
+        "MESH": 3076,
+        "CURVE": 829,
+        "LIGHT": 34,
+        "ARMATURE": 1,
+        "CAMERA": 3
+      },
+      "modifiers": {
+        "SUBSURF": 174,
+        "WELD": 429,
+        "ARMATURE": 8,
+        "NODES": 256
+      },
+      "cages": {
+        "vertices": 1975946,
+        "edges": 3546938,
+        "faces": 1657692,
+        "triangles": 38818,
+        "quads": 1606973,
+        "ngons": 11901,
+        "shells": 64926,
+        "closed_shells": 26109,
+        "open_shells": 38817,
+        "samples": 2072
+      },
+      "evaluated": {
+        "vertices": 2590160,
+        "edges": 4779276,
+        "faces": 2278994,
+        "triangles": 100903,
+        "quads": 2166319,
+        "ngons": 11772,
+        "shells": 67351,
+        "closed_shells": 27880,
+        "open_shells": 39471,
+        "samples": 2906
+      },
+      "shapes": {
+        "objects": 18,
+        "keys": 143
+      },
+      "rig": {
+        "bones": 488,
+        "bound_meshes": 8,
+        "skin_vertices": 51232,
+        "max_influences": 4
+      },
+      "animation": {
+        "counts": {
+          "actions": 1697,
+          "channels": 14528,
+          "keys": 3090202,
+          "bezier": 3085969,
+          "sparse_rotations": 167,
+          "complete_rotations": 732,
+          "constant": 4056,
+          "linear": 177,
+          "turns_near_zero_scale": 72
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "skin markings": {
+          "samples": 44,
+          "boundary_edges": 1056
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 256,
+          "boundary_edges": 42869
+        },
+        "optical effect": {
+          "samples": 3,
+          "boundary_edges": 12
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "inlay": {
+          "samples": 9,
+          "boundary_edges": 9071
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "paper effect": {
+          "samples": 7,
+          "boundary_edges": 7794
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 200
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        }
+      }
+    },
+    {
+      "file": "lantern-post.blend",
+      "frame": 307,
+      "objects": {
+        "CAMERA": 24,
+        "MESH": 2801,
+        "CURVE": 786,
+        "LIGHT": 29,
+        "EMPTY": 972
+      },
+      "modifiers": {
+        "WELD": 381,
+        "BEVEL": 76,
+        "WEIGHTED_NORMAL": 76,
+        "SUBSURF": 93,
+        "NODES": 249
+      },
+      "cages": {
+        "vertices": 1906685,
+        "edges": 3413075,
+        "faces": 1593059,
+        "triangles": 38946,
+        "quads": 1542981,
+        "ngons": 11132,
+        "shells": 64921,
+        "closed_shells": 26131,
+        "open_shells": 38790,
+        "samples": 2499
+      },
+      "evaluated": {
+        "vertices": 2419422,
+        "edges": 4441640,
+        "faces": 2111842,
+        "triangles": 98609,
+        "quads": 2002101,
+        "ngons": 11132,
+        "shells": 67232,
+        "closed_shells": 27801,
+        "open_shells": 39431,
+        "samples": 3285
+      },
+      "shapes": {
+        "objects": 13,
+        "keys": 66
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 1068,
+          "channels": 5314,
+          "keys": 1395544,
+          "bezier": 1395544,
+          "complete_rotations": 275,
+          "sparse_rotations": 184,
+          "turns_near_zero_scale": 137,
+          "turns_camera": 5
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": [
+          {
+            "action": "First flight · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 792.0,
+            "category": "camera",
+            "degrees": 104.0
+          },
+          {
+            "action": "First flight · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 969.0,
+            "category": "camera",
+            "degrees": 176.7
+          },
+          {
+            "action": "Six boxes before dark · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 545.0,
+            "category": "camera",
+            "degrees": 105.7
+          },
+          {
+            "action": "Six boxes before dark · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 698.0,
+            "category": "camera",
+            "degrees": 105.2
+          },
+          {
+            "action": "Six boxes before dark · Tracking",
+            "path": "rotation_quaternion",
+            "frame": 816.0,
+            "category": "camera",
+            "degrees": 176.5
+          }
+        ]
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 249,
+          "boundary_edges": 41661
+        },
+        "optical effect": {
+          "samples": 3,
+          "boundary_edges": 12
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "inlay": {
+          "samples": 9,
+          "boundary_edges": 9071
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        },
+        "optical insert": {
+          "samples": 1,
+          "boundary_edges": 128
+        }
+      }
+    },
+    {
+      "file": "mini-me.blend",
+      "frame": 1,
+      "objects": {
+        "LIGHT": 3,
+        "MESH": 31,
+        "CURVE": 22,
+        "CAMERA": 1,
+        "EMPTY": 1,
+        "ARMATURE": 1
+      },
+      "modifiers": {
+        "ARMATURE": 28,
+        "WELD": 22,
+        "SUBSURF": 17
+      },
+      "cages": {
+        "vertices": 9332,
+        "edges": 17964,
+        "faces": 8894,
+        "triangles": 0,
+        "quads": 8856,
+        "ngons": 38,
+        "shells": 131,
+        "closed_shells": 131,
+        "open_shells": 0,
+        "samples": 31
+      },
+      "evaluated": {
+        "vertices": 73378,
+        "edges": 146142,
+        "faces": 73106,
+        "triangles": 492,
+        "quads": 72576,
+        "ngons": 38,
+        "shells": 171,
+        "closed_shells": 171,
+        "open_shells": 0,
+        "samples": 53
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 21,
+        "bound_meshes": 28,
+        "skin_vertices": 7424,
+        "max_influences": 2
+      },
+      "animation": {
+        "counts": {
+          "actions": 1,
+          "channels": 69,
+          "keys": 10359,
+          "bezier": 10359,
+          "sparse_rotations": 6,
+          "complete_rotations": 10
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {}
+    },
+    {
+      "file": "orbit.blend",
+      "frame": 1,
+      "objects": {
+        "MESH": 4850,
+        "EMPTY": 25,
+        "CAMERA": 1,
+        "CURVE": 16,
+        "LIGHT": 3
+      },
+      "modifiers": {
+        "BEVEL": 84,
+        "WEIGHTED_NORMAL": 84,
+        "WELD": 16
+      },
+      "cages": {
+        "vertices": 240626,
+        "edges": 443606,
+        "faces": 212660,
+        "triangles": 54,
+        "quads": 206024,
+        "ngons": 6582,
+        "shells": 4850,
+        "closed_shells": 4850,
+        "open_shells": 0,
+        "samples": 4850
+      },
+      "evaluated": {
+        "vertices": 245826,
+        "edges": 453974,
+        "faces": 217860,
+        "triangles": 118,
+        "quads": 211160,
+        "ngons": 6582,
+        "shells": 4866,
+        "closed_shells": 4866,
+        "open_shells": 0,
+        "samples": 4866
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 15,
+          "channels": 89,
+          "keys": 2072,
+          "linear": 1109,
+          "complete_rotations": 14,
+          "bezier": 963
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {}
+    },
+    {
+      "file": "paper-mite.blend",
+      "frame": 406,
+      "objects": {
+        "LIGHT": 3,
+        "CURVE": 74,
+        "MESH": 64,
+        "EMPTY": 40,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 73
+      },
+      "cages": {
+        "vertices": 52428,
+        "edges": 103360,
+        "faces": 51198,
+        "triangles": 174,
+        "quads": 50952,
+        "ngons": 72,
+        "shells": 139,
+        "closed_shells": 130,
+        "open_shells": 9,
+        "samples": 64
+      },
+      "evaluated": {
+        "vertices": 97398,
+        "edges": 194610,
+        "faces": 97694,
+        "triangles": 3658,
+        "quads": 93964,
+        "ngons": 72,
+        "shells": 257,
+        "closed_shells": 248,
+        "open_shells": 9,
+        "samples": 138
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 40,
+          "channels": 185,
+          "keys": 35464,
+          "bezier": 35464,
+          "sparse_rotations": 9,
+          "complete_rotations": 25,
+          "turns_near_zero_scale": 3
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "inlay": {
+          "samples": 1,
+          "boundary_edges": 186
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 448
+        }
+      }
+    },
+    {
+      "file": "php-balloons.blend",
+      "frame": 1,
+      "objects": {
+        "CAMERA": 1,
+        "EMPTY": 62,
+        "LIGHT": 4,
+        "MESH": 73,
+        "CURVE": 32
+      },
+      "modifiers": {
+        "WELD": 24,
+        "SUBSURF": 16
+      },
+      "cages": {
+        "vertices": 18488,
+        "edges": 40478,
+        "faces": 22248,
+        "triangles": 11032,
+        "quads": 11204,
+        "ngons": 12,
+        "shells": 151,
+        "closed_shells": 122,
+        "open_shells": 29,
+        "samples": 73
+      },
+      "evaluated": {
+        "vertices": 69254,
+        "edges": 142078,
+        "faces": 73148,
+        "triangles": 11432,
+        "quads": 61704,
+        "ngons": 12,
+        "shells": 196,
+        "closed_shells": 167,
+        "open_shells": 29,
+        "samples": 105
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 33,
+          "channels": 152,
+          "keys": 10657,
+          "bezier": 10657,
+          "complete_rotations": 19,
+          "sparse_rotations": 6
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "applique": {
+          "samples": 12,
+          "boundary_edges": 2852
+        }
+      }
+    },
+    {
+      "file": "print-shop.blend",
+      "frame": 1,
+      "objects": {
+        "MESH": 1300,
+        "EMPTY": 143,
+        "CURVE": 40,
+        "CAMERA": 1,
+        "LIGHT": 3
+      },
+      "modifiers": {
+        "BEVEL": 211,
+        "WEIGHTED_NORMAL": 211,
+        "WELD": 40,
+        "SUBSURF": 1
+      },
+      "cages": {
+        "vertices": 47523,
+        "edges": 85121,
+        "faces": 40130,
+        "triangles": 2,
+        "quads": 38844,
+        "ngons": 1284,
+        "shells": 1300,
+        "closed_shells": 1300,
+        "open_shells": 0,
+        "samples": 1300
+      },
+      "evaluated": {
+        "vertices": 62005,
+        "edges": 114077,
+        "faces": 54684,
+        "triangles": 274,
+        "quads": 53128,
+        "ngons": 1282,
+        "shells": 1340,
+        "closed_shells": 1340,
+        "open_shells": 0,
+        "samples": 1340
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 119,
+          "channels": 801,
+          "keys": 12699,
+          "bezier": 9825,
+          "complete_rotations": 75,
+          "linear": 2874
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {}
+    },
+    {
+      "file": "promenade.blend",
+      "frame": 1,
+      "objects": {
+        "EMPTY": 100,
+        "CAMERA": 10,
+        "MESH": 253,
+        "LIGHT": 11,
+        "CURVE": 122
+      },
+      "modifiers": {
+        "WELD": 91,
+        "SUBSURF": 13,
+        "NODES": 17
+      },
+      "cages": {
+        "vertices": 109776,
+        "edges": 198683,
+        "faces": 94795,
+        "triangles": 2760,
+        "quads": 89161,
+        "ngons": 2874,
+        "shells": 2944,
+        "closed_shells": 2944,
+        "open_shells": 0,
+        "samples": 253
+      },
+      "evaluated": {
+        "vertices": 156796,
+        "edges": 292819,
+        "faces": 142187,
+        "triangles": 6224,
+        "quads": 133089,
+        "ngons": 2874,
+        "shells": 3151,
+        "closed_shells": 3077,
+        "open_shells": 74,
+        "samples": 375
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 88,
+          "channels": 271,
+          "keys": 142048,
+          "bezier": 142048,
+          "sparse_rotations": 32,
+          "complete_rotations": 37
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "printed artwork": {
+          "samples": 17,
+          "boundary_edges": 2168
+        }
+      }
+    },
+    {
+      "file": "signal-watch.blend",
+      "frame": 96,
+      "objects": {
+        "MESH": 532,
+        "CURVE": 35,
+        "EMPTY": 8,
+        "LIGHT": 3,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "BEVEL": 76,
+        "WEIGHTED_NORMAL": 76,
+        "WELD": 17
+      },
+      "cages": {
+        "vertices": 35353,
+        "edges": 66564,
+        "faces": 32226,
+        "triangles": 128,
+        "quads": 31826,
+        "ngons": 272,
+        "shells": 532,
+        "closed_shells": 531,
+        "open_shells": 1,
+        "samples": 532
+      },
+      "evaluated": {
+        "vertices": 43145,
+        "edges": 82148,
+        "faces": 40052,
+        "triangles": 264,
+        "quads": 39516,
+        "ngons": 272,
+        "shells": 567,
+        "closed_shells": 566,
+        "open_shells": 1,
+        "samples": 567
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 3,
+          "channels": 12,
+          "keys": 476,
+          "bezier": 476,
+          "complete_rotations": 3
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "optical insert": {
+          "samples": 1,
+          "boundary_edges": 128
+        }
+      }
+    },
+    {
+      "file": "studies/studio/cve.motion.blend",
+      "frame": 774,
+      "objects": {
+        "MESH": 2739,
+        "CURVE": 938,
+        "LIGHT": 29,
+        "EMPTY": 1308,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 545,
+        "SUBSURF": 93,
+        "NODES": 249
+      },
+      "cages": {
+        "vertices": 1908160,
+        "edges": 3415077,
+        "faces": 1594252,
+        "triangles": 39518,
+        "quads": 1542962,
+        "ngons": 11772,
+        "shells": 65230,
+        "closed_shells": 26440,
+        "open_shells": 38790,
+        "samples": 2047
+      },
+      "evaluated": {
+        "vertices": 2439073,
+        "edges": 4480820,
+        "faces": 2132365,
+        "triangles": 102145,
+        "quads": 2018448,
+        "ngons": 11772,
+        "shells": 67689,
+        "closed_shells": 28258,
+        "open_shells": 39431,
+        "samples": 2980
+      },
+      "shapes": {
+        "objects": 13,
+        "keys": 66
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 1447,
+          "channels": 6674,
+          "keys": 1243814,
+          "bezier": 1243814,
+          "sparse_rotations": 386,
+          "complete_rotations": 314,
+          "turns_near_zero_scale": 87
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 249,
+          "boundary_edges": 41661
+        },
+        "optical effect": {
+          "samples": 4,
+          "boundary_edges": 16
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "inlay": {
+          "samples": 9,
+          "boundary_edges": 9071
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        }
+      }
+    },
+    {
+      "file": "studies/studio/kraken.motion.blend",
+      "frame": 550,
+      "objects": {
+        "MESH": 2269,
+        "CURVE": 751,
+        "LIGHT": 29,
+        "EMPTY": 964,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 364,
+        "SUBSURF": 93,
+        "NODES": 249
+      },
+      "cages": {
+        "vertices": 1871332,
+        "edges": 3346511,
+        "faces": 1560833,
+        "triangles": 38818,
+        "quads": 1511155,
+        "ngons": 10860,
+        "shells": 64389,
+        "closed_shells": 25600,
+        "open_shells": 38789,
+        "samples": 1967
+      },
+      "evaluated": {
+        "vertices": 2376277,
+        "edges": 4359492,
+        "faces": 2071790,
+        "triangles": 98345,
+        "quads": 1962585,
+        "ngons": 10860,
+        "shells": 66665,
+        "closed_shells": 27235,
+        "open_shells": 39430,
+        "samples": 2718
+      },
+      "shapes": {
+        "objects": 13,
+        "keys": 66
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 984,
+          "channels": 4891,
+          "keys": 668947,
+          "bezier": 668947,
+          "sparse_rotations": 168,
+          "complete_rotations": 239,
+          "turns_near_zero_scale": 72
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 249,
+          "boundary_edges": 41661
+        },
+        "optical effect": {
+          "samples": 3,
+          "boundary_edges": 12
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "inlay": {
+          "samples": 9,
+          "boundary_edges": 9071
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        }
+      }
+    },
+    {
+      "file": "studies/studio/mite.model.blend",
+      "frame": 1,
+      "objects": {
+        "LIGHT": 3,
+        "CURVE": 74,
+        "MESH": 64,
+        "EMPTY": 40,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 73
+      },
+      "cages": {
+        "vertices": 52428,
+        "edges": 103360,
+        "faces": 51198,
+        "triangles": 174,
+        "quads": 50952,
+        "ngons": 72,
+        "shells": 139,
+        "closed_shells": 130,
+        "open_shells": 9,
+        "samples": 64
+      },
+      "evaluated": {
+        "vertices": 97398,
+        "edges": 194610,
+        "faces": 97694,
+        "triangles": 3658,
+        "quads": 93964,
+        "ngons": 72,
+        "shells": 257,
+        "closed_shells": 248,
+        "open_shells": 9,
+        "samples": 138
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 0
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "inlay": {
+          "samples": 1,
+          "boundary_edges": 186
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 448
+        }
+      }
+    },
+    {
+      "file": "studies/studio/postmark.blend",
+      "frame": 847,
+      "objects": {
+        "LIGHT": 3,
+        "CURVE": 74,
+        "MESH": 424,
+        "EMPTY": 41,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 73,
+        "BEVEL": 11
+      },
+      "cages": {
+        "vertices": 63684,
+        "edges": 120240,
+        "faces": 57380,
+        "triangles": 182,
+        "quads": 56578,
+        "ngons": 620,
+        "shells": 419,
+        "closed_shells": 408,
+        "open_shells": 11,
+        "samples": 72
+      },
+      "evaluated": {
+        "vertices": 168020,
+        "edges": 331601,
+        "faces": 164651,
+        "triangles": 6724,
+        "quads": 157277,
+        "ngons": 650,
+        "shells": 552,
+        "closed_shells": 541,
+        "open_shells": 11,
+        "samples": 151
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 400,
+          "channels": 3204,
+          "keys": 197597,
+          "bezier": 197597,
+          "sparse_rotations": 83,
+          "complete_rotations": 250,
+          "turns_near_zero_scale": 3
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "inlay": {
+          "samples": 1,
+          "boundary_edges": 186
+        },
+        "optical effect": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "paper effect": {
+          "samples": 1,
+          "boundary_edges": 18
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 448
+        }
+      }
+    },
+    {
+      "file": "studies/studio/rush.model.blend",
+      "frame": 1,
+      "objects": {
+        "LIGHT": 3,
+        "EMPTY": 78,
+        "CURVE": 53,
+        "MESH": 79,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 52
+      },
+      "cages": {
+        "vertices": 36824,
+        "edges": 68562,
+        "faces": 33418,
+        "triangles": 700,
+        "quads": 31806,
+        "ngons": 912,
+        "shells": 840,
+        "closed_shells": 840,
+        "open_shells": 0,
+        "samples": 79
+      },
+      "evaluated": {
+        "vertices": 44256,
+        "edges": 83634,
+        "faces": 41162,
+        "triangles": 1532,
+        "quads": 38718,
+        "ngons": 912,
+        "shells": 894,
+        "closed_shells": 894,
+        "open_shells": 0,
+        "samples": 132
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 0
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {}
+    },
+    {
+      "file": "studies/studio/swarm.model.blend",
+      "frame": 1,
+      "objects": {
+        "LIGHT": 3,
+        "EMPTY": 19,
+        "CURVE": 22,
+        "MESH": 22,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "NODES": 13,
+        "WELD": 6
+      },
+      "cages": {
+        "vertices": 13078,
+        "edges": 25005,
+        "faces": 12427,
+        "triangles": 104,
+        "quads": 12285,
+        "ngons": 38,
+        "shells": 250,
+        "closed_shells": 250,
+        "open_shells": 0,
+        "samples": 22
+      },
+      "evaluated": {
+        "vertices": 19460,
+        "edges": 37638,
+        "faces": 18747,
+        "triangles": 4746,
+        "quads": 13963,
+        "ngons": 38,
+        "shells": 336,
+        "closed_shells": 265,
+        "open_shells": 71,
+        "samples": 44
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 0
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "printed artwork": {
+          "samples": 13,
+          "boundary_edges": 4628
+        }
+      }
+    },
+    {
+      "file": "studies/studio/town.model.blend",
+      "frame": 1,
+      "objects": {
+        "MESH": 1964,
+        "CURVE": 751,
+        "LIGHT": 29,
+        "EMPTY": 964,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 364,
+        "SUBSURF": 93,
+        "NODES": 249
+      },
+      "cages": {
+        "vertices": 1871320,
+        "edges": 3346499,
+        "faces": 1560830,
+        "triangles": 38818,
+        "quads": 1511152,
+        "ngons": 10860,
+        "shells": 64386,
+        "closed_shells": 25600,
+        "open_shells": 38786,
+        "samples": 1964
+      },
+      "evaluated": {
+        "vertices": 2376265,
+        "edges": 4359480,
+        "faces": 2071787,
+        "triangles": 98345,
+        "quads": 1962582,
+        "ngons": 10860,
+        "shells": 66662,
+        "closed_shells": 27235,
+        "open_shells": 39427,
+        "samples": 2715
+      },
+      "shapes": {
+        "objects": 13,
+        "keys": 66
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 0
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "water plane": {
+          "samples": 1,
+          "boundary_edges": 4
+        },
+        "garment panels": {
+          "samples": 2,
+          "boundary_edges": 564
+        },
+        "applique": {
+          "samples": 19,
+          "boundary_edges": 6446
+        },
+        "foliage": {
+          "samples": 81,
+          "boundary_edges": 382617
+        },
+        "printed artwork": {
+          "samples": 249,
+          "boundary_edges": 41661
+        },
+        "display and glazing": {
+          "samples": 4,
+          "boundary_edges": 896
+        },
+        "inlay": {
+          "samples": 9,
+          "boundary_edges": 9071
+        },
+        "terrain": {
+          "samples": 4,
+          "boundary_edges": 3136
+        },
+        "planking": {
+          "samples": 1,
+          "boundary_edges": 60
+        },
+        "articulated color seam": {
+          "samples": 6,
+          "boundary_edges": 3096
+        },
+        "flared brass panels": {
+          "samples": 1,
+          "boundary_edges": 800
+        }
+      }
+    },
+    {
+      "file": "studies/theatre/actor.blend",
+      "frame": 328,
+      "objects": {
+        "EMPTY": 20,
+        "MESH": 84,
+        "CURVE": 39,
+        "LIGHT": 5,
+        "ARMATURE": 1,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "SUBSURF": 76,
+        "ARMATURE": 8,
+        "WELD": 33
+      },
+      "cages": {
+        "vertices": 64790,
+        "edges": 122888,
+        "faces": 59107,
+        "triangles": 0,
+        "quads": 58098,
+        "ngons": 1009,
+        "shells": 516,
+        "closed_shells": 493,
+        "open_shells": 23,
+        "samples": 84
+      },
+      "evaluated": {
+        "vertices": 162625,
+        "edges": 319282,
+        "faces": 157732,
+        "triangles": 396,
+        "quads": 156456,
+        "ngons": 880,
+        "shells": 555,
+        "closed_shells": 532,
+        "open_shells": 23,
+        "samples": 123
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 488,
+        "bound_meshes": 8,
+        "skin_vertices": 51232,
+        "max_influences": 4
+      },
+      "animation": {
+        "counts": {
+          "actions": 17,
+          "channels": 3475,
+          "keys": 2234425,
+          "bezier": 2234425,
+          "complete_rotations": 488
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "skin markings": {
+          "samples": 44,
+          "boundary_edges": 1056
+        },
+        "open mouth lining": {
+          "samples": 2,
+          "boundary_edges": 200
+        }
+      }
+    },
+    {
+      "file": "studies/theatre/sheets.blend",
+      "frame": 552,
+      "objects": {
+        "MESH": 651,
+        "EMPTY": 31,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "SUBSURF": 5
+      },
+      "cages": {
+        "vertices": 39824,
+        "edges": 77539,
+        "faces": 37752,
+        "triangles": 0,
+        "quads": 37720,
+        "ngons": 32,
+        "shells": 21,
+        "closed_shells": 16,
+        "open_shells": 5,
+        "samples": 21
+      },
+      "evaluated": {
+        "vertices": 40554,
+        "edges": 78979,
+        "faces": 38472,
+        "triangles": 0,
+        "quads": 38440,
+        "ngons": 32,
+        "shells": 26,
+        "closed_shells": 21,
+        "open_shells": 5,
+        "samples": 26
+      },
+      "shapes": {
+        "objects": 5,
+        "keys": 77
+      },
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 679,
+          "channels": 6012,
+          "keys": 169487,
+          "bezier": 169274,
+          "constant": 36,
+          "linear": 177
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "paper effect": {
+          "samples": 7,
+          "boundary_edges": 7794
+        }
+      }
+    },
+    {
+      "file": "unsloth.blend",
+      "frame": 57,
+      "objects": {
+        "MESH": 210,
+        "LIGHT": 3,
+        "EMPTY": 107,
+        "CURVE": 80,
+        "CAMERA": 1
+      },
+      "modifiers": {
+        "WELD": 33,
+        "NODES": 44
+      },
+      "cages": {
+        "vertices": 55897,
+        "edges": 104824,
+        "faces": 50251,
+        "triangles": 8199,
+        "quads": 41462,
+        "ngons": 590,
+        "shells": 762,
+        "closed_shells": 605,
+        "open_shells": 157,
+        "samples": 210
+      },
+      "evaluated": {
+        "vertices": 69090,
+        "edges": 131172,
+        "faces": 63796,
+        "triangles": 13272,
+        "quads": 49934,
+        "ngons": 590,
+        "shells": 1006,
+        "closed_shells": 783,
+        "open_shells": 223,
+        "samples": 290
+      },
+      "shapes": {},
+      "rig": {
+        "bones": 0
+      },
+      "animation": {
+        "counts": {
+          "actions": 43,
+          "channels": 131,
+          "keys": 37310,
+          "bezier": 37310,
+          "complete_rotations": 10,
+          "sparse_rotations": 6
+        },
+        "issues": [],
+        "cut_frames": [],
+        "fast_turns": []
+      },
+      "findings": [],
+      "open_surfaces_and_sky": {
+        "printed artwork": {
+          "samples": 44,
+          "boundary_edges": 3589
+        },
+        "display and glazing": {
+          "samples": 3,
+          "boundary_edges": 588
+        },
+        "inlay": {
+          "samples": 4,
+          "boundary_edges": 8801
+        }
+      }
+    }
+  ]
+}

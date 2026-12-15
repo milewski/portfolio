@@ -136,24 +136,22 @@ try{
   await wait(()=>soundStatus().recent.some(f=>f.label==='marchEcho'));
   const answer=(await show()).recent;
   assert(answer.some(f=>f.from==='organ')&&!answer.some(f=>/^march[0-3]$/.test(f.from)),'Organ response while standing');
-  await open('view=24&t=19.6');
-  await wait(()=>soundStatus().recent.some(f=>f.label.startsWith('phpBoard')));
-  const lead=(await show()).recent.filter(f=>f.label.startsWith('phpBoard')).at(-1);
-  console.log('Foot contact',lead.label,lead.xyz.map(v=>+v.toFixed(3)),lead.value.toFixed(3));
-  assert(lead.value>.065);
+  await open('view=24&t=12.1');
+  await wait(()=>soundStatus().recent.some(f=>f.from==='nova'&&f.label==='glass'));
+  const lead=(await show()).recent.filter(f=>f.from==='nova'&&f.label==='glass')[0];
+  console.log('Broken spiral',lead.xyz.map(v=>+v.toFixed(3)),lead.value.toFixed(3));
+  assert(lead.value>0);
   const mic=(await show()).stage.listener.mic;
   await p.waitForTimeout(611);
   const follow=(await show()).stage.listener;
   assert(Math.hypot(...mic.map((x,i)=>x-follow.mic[i]))>.17,'Listener must follow the courier camera');
-  // The crossing pauses at 22 seconds while Composer walks to the organ.
-  // During lift-off we should hear silk and rigging, with no phantom steps.
+  // Follow the silk and rigging even when Composer is playing elsewhere.
   await open('view=24&t=22.75');
   await wait(()=>soundStatus().recent.some(f=>f.label==='shackle'));
-  await wait(()=>soundStatus().recent.some(f=>f.from==='organ'));
   await wait(()=>soundStatus().recent.some(f=>f.label==='taffeta'));
   const lifted=(await show()).recent;
-  assert(!lifted.some(f=>/^(?:php|march)(Board|Stone)/.test(f.label)));
-  console.log('Lift-off',lifted.filter(f=>['organ','rigging','balloon'].includes(f.from)).map(f=>f.label));
+  assert(!lifted.some(f=>/^php(Board|Stone)/.test(f.label)));
+  console.log('Drift',lifted.filter(f=>['rigging','balloon'].includes(f.from)).map(f=>f.label));
   await open('view=24&t=29.9');
   await wait(()=>soundStatus().recent.some(f=>f.from==='nova'&&f.label==='flick0'));
   async function walkBack(near){

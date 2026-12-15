@@ -61,7 +61,7 @@ def arrivals():
         motion=read(row)[::stride]
         bulb=fan+motion[:,:3]+Rotation.from_quat(motion[:,3:7]).apply([0,0,radius*1.321])
         flying.append((bulb,radius*1.165,57.))
-    # During the exchange the jib is right between the two bridges.
+    # The organ jib sits between the bridges.
     hinge=Rotation.from_quat(cars['Festival • swivel'][::stride,3:7])
     tilt=Rotation.from_quat(cars['Festival • lowering arm'][::stride,3:7])
     rod=(hinge*tilt).apply([0,0,.946])
@@ -162,12 +162,13 @@ def shot(i,title,radius,height):
         centre+=east[:,None]*[.111,.626,.145]+west[:,None]*[-.784,-.064,.077]
     arm=np.full(len(centre),radius)
     if i==2:
-        # Pull back for the hand-off, rising to hold both the five envelopes
-        # and the spiral orb. Close in again after the conductor boards.
-        music=beat(20.393,22.582,36.311,38.619)
-        sky=beat(23.739,25.471,34.384,35.639)
-        centre+=(music-sky)[:,None]*[.407,.322,.511]+sky[:,None]*[-.371,-.127,.465]
-        arm+=music*1.138-sky*.263
+        # Hold the printed fan and the dangling sphere together, then tilt
+        # down to make room for the impact before the spiral slips free.
+        fall=sum(beat(k-1.309,k-.147,k+1.349,k+2.295) for k in (7.8,30.8))
+        centre+=[-.278,-.147,.491]
+        centre[:,2]+=(2.886-centre[:,2])*fall
+        centre[:,1]-=.621*fall
+        arm+=.873+2.67*fall
     aim=centre[::stride]
     forward=Rotation.from_quat(body[::stride,3:7]).apply([0,-1,0])
     az,el=np.deg2rad(np.meshgrid(np.arange(-180.,180.,7.5),np.arange(16.,84.,6.)))
@@ -201,12 +202,11 @@ def shot(i,title,radius,height):
         score+=9.*beat(20.36,22.365,24.867,26.182)[::stride,None]*direction(68,34)
         score+=7.*beat(25.112,26.221,27.405,29.22)[::stride,None]*direction(35,44)
     if i==2:
-        score+=17.*beat(1.456,2.863,6.424,7.864)[::stride,None]*direction(-21,46)
-        score+=9.*(beat(12.47,13.297,15.523,16.768)+beat(43.231,44.936,46.32,47.741))[::stride,None]*direction(71,20)
-        score+=29.*beat(19.62,21.462,23.988,25.042)[::stride,None]*direction(-9,15)
-        score+=37.*beat(23.975,25.682,33.184,35.481)[::stride,None]*direction(1,12)
-        score+=21.*beat(33.875,35.111,36.581,38.83)[::stride,None]*direction(-11,16)
-        score+=7.*beat(37.373,38.31,39.445,40.31)[::stride,None]*direction(-18,21)
+        # Stay on the audience side of both the spiral and the lettering.
+        score+=31.*direction(0,12)
+        score+=18.*beat(9.23,11.74,14.48,18.01)[::stride,None]*direction(23,17)
+        score+=23.*beat(19.62,21.462,23.988,25.042)[::stride,None]*direction(-15,17)
+        score+=24.*beat(34.6,36.11,38.32,41.2)[::stride,None]*direction(-24,23)
     # Penalise skimming corners, especially with the edge of the lens.
     near=gaussian_filter(obstruction.reshape(n,*el.shape),(.65,.60,.61),mode=('wrap','nearest','wrap')).reshape(n,-1)
     cost=score+.415*obstruction+.278*near+clear*.554
@@ -272,6 +272,13 @@ def follow_duo():
     pan,el,arm=CubicSpline(marks[:,0],marks[:,1:],bc_type='periodic')(t).T
     a,b=np.deg2rad([pan,el])
     f=np.column_stack((np.sin(a)*np.cos(b),-np.cos(a)*np.cos(b),np.sin(b)))
+    # Lift the eye over the south promenade's lanterns, keeping the aim
+    # on Duo. Bake the same curve into the reel and the travelling mic.
+    offset=arm[:,None]*f
+    lift=np.clip((-(offset[:,1]+centre[:,1])-13.1)/1.31,0,1)
+    offset[:,2]+=lift*lift*(3-2*lift)*np.maximum(0,4.71-centre[:,2]-offset[:,2])
+    arm=np.linalg.norm(offset,axis=1)
+    f=unit(offset)
     side=unit(np.cross([0,0,1.],f))
     k=block(centre,(arm[:,None]*f)[:,None]).ravel()
     risk=t[k>=37]
@@ -318,9 +325,10 @@ def follow_march():
       [15.158,107,29,4.891],[16.295,114,15.18,4.656],[16.827,122,7.34,4.392],
       [17.047,123.6,9.09,4.411],[17.638,124.7,33.26,4.887],[18.52,126,31.7,5.04],
       [19.382,143,53,4.996],[20.39,201,62,4.93],[21.407,276,45,5.22],
-      [22.414,338,33,6.342],[23.612,395,40.8,6.642],[24.66,387,34.5,6.531],
-      [26.54,365,25,6.134],[28.88,345,26,5.84],[31.073,319,21.7,5.834],
-      [32.046,323,23.45,5.933],[33.67,359,31,6.26],[35.503,394.1,40.7,6.646],[36.248,389.5,37.2,6.592],
+      [22.414,326,34,6.342],[23.612,345.5,32.8,6.312],[24.66,353,30.5,6.023],
+      # Keep the lens east of the balloon flight lane during the solo.
+      [26.54,366,23,5.8],[28.88,367,21,5.752],[31.073,332,21.7,5.834],
+      [32.046,319,23.45,5.933],[33.67,329,29,5.961],[35.503,346,34.7,6.389],[36.248,345.5,34.2,6.438],
       [37.951,309,24,4.978],[39.017,305,15,4.79],[39.713,292,23,4.875],
       [40.26,259,38,5.004],[40.886,234,39,5.142],[41.776,232,30,5.23],
       [42.309,222,57,5.126],[42.97,173,77.5,5.032],[43.53,127,70,4.921],

@@ -34,28 +34,38 @@ def traefik():
                     r=.382+.026*sin(pi*t)
                     rows.append([(side*r*sin(a),-r*cos(a),.297+.505*t+.036*sin(a)**2+.022*cos(5*a)*(t-.79)+max(t-.5,0)*(.082-.161*cos(a))) for a in np.linspace(inside,pi,21)])
                 grid(rows[::side],c,CLOTH if c==coat else 0)
-            with joint('Traefik • paddle',(.337*side,-.081,.664),anim=['baton',side]):
-                path([(-.06*side,.022,.014),(.07*side,-.103,-.031),(.105*side,-.225,-.008)],.075,teal,smooth=3,k=10)
-                with group((.123*side,-.251,.0),(8,side*23,0)):
-                    cyl((0,0,.013),.04,.243,ink,k=12)
-                    cyl((0,0,.116),.048,.034,slate)
-                    cyl((0,0,.313),.036,.361,'d9f15e',EMIT,k=14)
-                    ball((0,0,.493),.036,'e7f76d',EMIT)
-                    ball((.001,.019,-.002),(.081,.077,.084),skin)
-                    ball((-.037*side,-.035,.032),(.047,.034,.041),skin)
-                    for j in [-1,1]:ball((.027*side,-.031,j*.022-.01),(.043,.034,.021),skin)
-        with joint('Traefik • watch the load',(0,0,.745),anim=['marshalHead']):
+            with joint('Traefik • paddle',(.317*side,-.188,.632),anim=['baton',side]):
+                # Forward-set elbows keep the signalling plane outside the face
+                # even at the top of a wave. Each wand, glove and cuff is one
+                # rigid assembly, with its rotation centred on the shoulder.
+                path([(-.031*side,.024,.007,1.03),(.066*side,-.065,-.034),
+                      (.096*side,-.146,-.032,.92),(.087*side,-.235,-.009,.84),
+                      (.082*side,-.293,.018,.78)],.077,teal,smooth=4,k=14)
+                with group((.082*side,-.305,.025),(22,side*12,0)):
+                    cyl((0,0,.005),.034,.229,'22243b',k=18)
+                    cyl((0,0,-.104),.039,.023,pad,k=18)
+                    cyl((0,0,.102),.045,.04,slate,k=18)
+                    cyl((0,0,.127),.039,.014,brass,METAL,k=18)
+                    cyl((0,0,.284),.032,.303,'d9f15e',EMIT,k=18)
+                    ball((0,0,.435),(.032,.032,.026),'eeff96',EMIT,k=16)
+                    path([(-.012,-.029,.158),(-.012,-.029,.41)],.004,'fffde5',INK,k=6)
+                    ball((.001,.014,-.002),(.074,.068,.079),skin,k=18)
+                    ball((-.039*side,-.034,.034),(.043,.031,.035),skin,k=16)
+                    for j in [-1,0,1]:
+                        ball((.022*side,-.034,j*.032-.009),(.044,.028,.019),skin,k=14)
+        with joint('Traefik • watch the load',(0,0,.792),anim=['marshalHead']):
             profile(O,[(-.138,.295),(-.09,.36),(.02,.367),(.207,.361),(.291,.341),(.354,.304),(.409,.237),(.452,.118),(.463,.006)],teal,k=32)
             path([(-.394,0,.231),(-.352,.006,.431),(-.208,.011,.509),(0,.011,.524),(.208,.011,.509),(.352,.006,.431),(.394,0,.231)],.017,pad,k=9,smooth=5)
-            # Convex wraparound glass with the eyes inset ahead of the rim.
-            for z in [.101,.355]:
-                path([(.376*sin(a),-.387*cos(a)-.008,z-.015*sin(a)**2) for a in np.linspace(-1.23,1.23,22)],.012,'8adfea')
-            ball((0,-.245,.182),(.353,.184,.144),'9bdeed',k=24)
+            # A fitted mask with temples terminating in the ear cups.
+            # No wire is routed across the eyes, brow or muzzle.
+            ball((0,-.242,.218),(.354,.166,.165),'84dbeb',k=32)
             for i in [-1,1]:
+                path([(.268*i,-.282,.284),(.314*i,-.237,.287),
+                      (.362*i,-.164,.261)],.017,'276480',smooth=4,k=10)
                 with group((i*.353,-.05,.287),(0,i*17,0)):
                     for x,w,r,h,c in [(0,.12,.166,.157,cuff),(.043,.105,.15,.149,pad),(.091,.076,.126,.116,'53505a'),(.156,.023,.043,.046,'e44229')]:
                         ball((i*x,0,0),(w,r,h),c,k=18)
-                with joint('Traefik • eyelids',(.145*i,-.366,.237),i*17,anim=['blink',1.361]):
+                with joint('Traefik • eyelids',(.145*i,-.366,.239),i*17,anim=['blink',1.361]):
                     ball(O,(.126,.078,.119),'fffdf1',k=22)
                     ball((.011,-.072,.001),(.045,.027,.051),'16182d',k=18)
                     ball((.001,-.098,.02),(.014,.005,.014),'fffceb',INK,k=10)
@@ -76,7 +86,7 @@ def blade(rows,hue,edge):
     u=unit(np.cross(vec(edge),t))
     v=np.cross(t,u)
     s=np.linspace(0,tau,18,endpoint=False)[:,None]
-    grid(p[:,None,:]+u[:,None,:]*a[:,3,None,None]*np.cos(s)+v[:,None,:]*a[:,4,None,None]*np.sin(s),hue,0,True)
+    grid(p[:,None,:]+u[:,None,:]*a[:,3,None,None]*np.cos(s)+v[:,None,:]*a[:,4,None,None]*np.sin(s),hue,0,True,cap=True)
 
 
 

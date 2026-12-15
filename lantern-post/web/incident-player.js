@@ -81,7 +81,7 @@ export function player({ui,clock,speed,mark,resetDelta,world}){
   for(const type of ['pointerup','pointercancel'])addEventListener(type,release,true);
   addEventListener('blur',()=>release());
   function begin(at=0,pause=false,kind=story){
-    if(clock.flight?.active)return;
+    if(clock.flight?.active||clock.excursion?.active)return;
     release();
     select(kind);
     if(!active()){
@@ -117,7 +117,7 @@ export function player({ui,clock,speed,mark,resetDelta,world}){
   function onChange(){resetDelta();sound();status()}
   function visible(){resetDelta();sound()}
   function tick(dt){
-    if(document.hidden||clock.flight?.active)return cve();
+    if(document.hidden||clock.flight?.active||clock.excursion?.active)return cve();
     if(!clock.paused&&!welcome){
       if(active()){
         let next=age+dt*speed.value;
@@ -155,7 +155,7 @@ export function player({ui,clock,speed,mark,resetDelta,world}){
   addEventListener('pageshow',visible);
   addEventListener('pagehide',()=>score.sync(-1,false,1));
   addEventListener('keydown',e=>{
-    if(clock.flight?.active||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input:not(#seek),textarea,[contenteditable]'))return;
+    if(clock.flight?.active||clock.excursion?.active||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input:not(#seek),textarea,[contenteditable]'))return;
     const key=e.key.toLowerCase();
     const consume=()=>{e.stopImmediatePropagation();e.preventDefault()};
     if(active()&&!drag&&['arrowleft','arrowright'].includes(key)){

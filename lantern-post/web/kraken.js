@@ -4,12 +4,8 @@ import {plate} from './plate.js';
 import {stageHeight} from './ink-score.js';
 import {gate,step,sin,cos,bell} from './incident-score.js';
 
-export async function binary(id) {
-  const el=document.getElementById(id);
-  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(el.textContent):Uint8Array.from(atob(el.textContent),c=>c.charCodeAt(0));
-  el.remove();
-  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-}
+import {unpack as binary} from './cargo.js';
+export {binary};
 export async function ink(world,rigs,paint,u,paper) {
   const loader=new GLTFLoader(),stage=new T.Scene(),eye=new T.OrthographicCamera(-10,10,6,-6,.1,68);
   const output=new T.WebGLRenderTarget(2,2,{depthBuffer:false});

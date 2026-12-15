@@ -57,6 +57,9 @@ def rim():
         for j in range(14):
             x=s*rng(4.17,13.807);y=-4.13+.17*(13-abs(x))
             if abs(x)<5.4:y+=.741
+            # The former sorting-room threshold is now the lift path.
+            # Keep its flowers along the outside wall of the arch.
+            if x< -12.11:x,y=-15.38,y+.11
             if rand()<.62:
                 for k in range(3):grass((x+rng(-.14,.14),y+rng(-.253,.31),.643 if x>9.07 or -7<x<-4.7 else 1.051),rng(.156,.403),k==0)
     for j in range(7):

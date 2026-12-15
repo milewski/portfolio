@@ -21,6 +21,11 @@ def check(s):
     assert sorted(obj['Socket'] for obj in receivers)==list(range(6))
     assert len({o['Language'] for o in receivers})==6
     for box in receivers:
+        solids=[o for o in box.children if o.type=='MESH']
+        ink=[o for o in box.children if o.type=='CURVE']
+        assert solids and ink and all(o.data.color_attributes.get('Paint') for o in solids),box.name
+        assert all(m.get('Circuit')==13 for o in solids+ink for m in o.data.materials),box.name
+        assert all(o.library is None and o.data.library is None for o in solids+ink),box.name
         first,last=box['Collect'],box['Accept']
         assert 38<first<39.5 and 41<last<43
         s.frame_set(1+round(first*30))
@@ -37,9 +42,9 @@ def check(s):
     mesh=bmesh.new()
     try:
         for obj in s.objects:
-            # The transparent projection sheet has an open perimeter. Crate
-            # panels retain split label vertices from the village bake.
-            if obj.type!='MESH' or obj==glass or obj.data.color_attributes.get('Labels'):continue
+            # Only the transparent aperture has an open perimeter. The native
+            # cargo panels now undergo the same check as the city solids.
+            if obj.type!='MESH' or obj==glass:continue
             mesh.clear()
             mesh.from_mesh(obj.data)
             assert mesh.faces and all(edge.is_manifold and edge.is_contiguous for edge in mesh.edges),obj.name

@@ -1,3 +1,4 @@
+import {cargo} from './cargo.js';
 import {dub,loadTape} from './dub.js';
 import {locations} from './locations.js';
 import {ear} from './ear.js';
@@ -65,8 +66,7 @@ export function soundtrack(world){
   }
   async function decode(id){
     const el=$(id==='cve'?'score':'score-'+id);
-    const text=el.textContent;
-    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(text):Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+    const bytes=await cargo(el);
     scores.set(id,await ctx.decodeAudioData(bytes.buffer));
     el.remove();reconcile();
   }

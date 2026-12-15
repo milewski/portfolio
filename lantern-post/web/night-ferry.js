@@ -28,10 +28,10 @@ export function nightFerry(t){
     camera=tween([x+.32,y-.033,1.336,7.794,13.82,15.591],
                  [x-.138,y+.217,1.564,9.677,-29.42,30.215],30.843,35.411);
   }else if(t<41.683){
-    // Chase the stern through the threshold. The final ease lets the
-    // viewer see the delivery without a cut at the hidden swimmer reset.
-    camera=tween([16.45,-7.979,1.906,13.743,-84.277,9.345],
-                 [16.45,-7.979,1.894,2.415,-90.691,4.614],34.36,41.77);
+    // Follow the stern under the raised span before it descends. The
+    // short hold on the portal covers the turn onto the return route.
+    camera=tween([16.45,-7.979,1.906,13.743,-84.277,6.525],
+                 [16.45,-7.979,1.894,2.415,-90.691,4.614],34.36,40.08);
   }else{
     const returning=[-16.984,-7.979,1.737,7.402,86.899,6.83];
     camera=tween(returning,whaleCamera(t,16/9),41.563,43.081);

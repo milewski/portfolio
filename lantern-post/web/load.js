@@ -1,9 +1,8 @@
+import {unpack} from './cargo.js';
 import * as T from 'three';
 
 export async function loadWorld(paint,source='baggage'){
-  const blob=document.getElementById(source);
-  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(blob.textContent):Uint8Array.from(atob(blob.textContent),c=>c.charCodeAt(0));blob.remove();
-  const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const data=await unpack(source);
   const len=new Uint32Array(data,0,1)[0],start=(len+7)&~3;
   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,len)));
   const world=new T.Group(),rigs=[],objects=[];

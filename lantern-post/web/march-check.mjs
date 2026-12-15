@@ -30,7 +30,7 @@ assert.equal(new Set(feet.map(f=>f.parent)).size,4);
 assert(feet.every(f=>f.parent.name==='FrankenPHP • instep'&&f.parent.parent===root));
 assert.equal(seat.parent,root);
 assert(seat.getObjectById(get('Composer • allegro').id));
-assert.equal(trunk.weights.length,4);
+assert.equal(trunk.weights.length,6);
 
 const calls=[[6.45,7.46,.85,1],[16.134,17.936,.48,.64],[21.86,22.66,.35,.6],[30.79,31.89,.85,1],[43.08,43.98,.35,.6]];
 const peaks=calls.map(()=>0),organ=new Vector3(3.04,3.242,3.532);

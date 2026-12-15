@@ -315,7 +315,9 @@ def foreground():
                 lamp(O,1.14,'ffb54b',.868)
         random.setstate(prior)
         for j in range(21):
-            x=side*(rng(15.933,18.321) if side>0 else rng(13,18));y=rng(-5.335,-3.97)
+            # Leave the new west landing and lift free of foliage. Draw
+            # the same number of samples so the distant islands stay put.
+            x=side*(rng(15.933,18.321) if side>0 else rng(16.94,19.62));y=rng(-5.335,-3.97)
             rock((x,y,-.052),(1.176,.991,1.122),'526758')
             shrub((x,y,.711),rng(.482,.933),dusk,.722)
     for i in range(135):

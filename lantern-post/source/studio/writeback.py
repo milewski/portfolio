@@ -92,8 +92,8 @@ def facets(ob,idx,desc,deps):
     no=unit(no@normal)
     cols=labels(ob,mesh,refs)
     deltas=[]
-    if desc.get('feathers') or desc.get('trumpet'):
-        # Keep the live subdivision on the owl's wing and the trunk. Evaluate
+    if desc.get('targets') and not use_base and ob.type=='MESH' and ob.data.shape_keys:
+        # Preserve live subdivision on every posed control cage. Evaluate
         # each key through that same modifier, preserving the limit surface
         # and the vertex order in both the glTF and the packed viewer.
         assert not use_base and len(mesh.vertices)==len(refs)

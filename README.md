@@ -1,6 +1,6 @@
 # Lantern Post
 
-[Village guide and controls](lantern-post/README.md) · [Blender models](lantern-post/README.md#work-in-blender) · [Films and artwork](lantern-post/README.md#finished-media)
+[Play Lantern Post](https://milewski-lantern-post.rafael250098.chatgpt.site) · [Village guide and controls](lantern-post/README.md) · [Blender models](lantern-post/README.md#work-in-blender) · [Films and artwork](lantern-post/README.md#finished-media)
 
 ![Lantern Post, a workshop village on two sides of a canal](lantern-post/lantern-post-banner.png)
 
@@ -21,6 +21,12 @@ At the far end of the canal, the red bridge opens onto Digital Haven. Look throu
 ![Composer conducts a parade on FrankenPHP above the harbour](lantern-post/composer-frankenphp-parade.png)
 
 [The Brass Parade](lantern-post/README.md#the-brass-parade) · [Blender project](lantern-post/composer-frankenphp.blend) · [Animated GLB](lantern-post/composer-frankenphp.glb) · [48-second film](lantern-post/lantern-post-march.mp4) · [Study album](lantern-post/march-studies/)
+
+### Take the controls
+
+[Walk the promenade](https://milewski-lantern-post.rafael250098.chatgpt.site/?walk) · [Fly through a portal](https://milewski-lantern-post.rafael250098.chatgpt.site/?gate=west) · [Visit the design studio](https://milewski-lantern-post.rafael250098.chatgpt.site/?view=36) · [Launch the rocket](https://milewski-lantern-post.rafael250098.chatgpt.site/?toy=rocket)
+
+Choose a build at the Snapmaker U1, follow RabbitMQ to Ferris’s electronics bench and take the controls. In orbit, survey seven ports or press **R** to splash down in the village. The lake slowly fills back up around the stranded boats.
 
 ### Local preview
 

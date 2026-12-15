@@ -41,7 +41,8 @@ try{
   await open();
   await menu.click();
   const stops=p.locator('#stops button'),cargo=stops.nth(28);
-  assert.equal(await stops.count(),34);
+  assert.equal(await stops.count(),37);
+  for(const [n,label] of ['Promenade','Mini Me','Design quay'].entries())assert.equal((await stops.nth(34+n).textContent()).trim(),label);
   assert.match(await stops.nth(32).textContent(),/^Digital Haven/);
   assert.match(await stops.nth(33).textContent(),/^Return gate/);
   assert.equal(await cargo.getAttribute('aria-current'),'true');
@@ -68,7 +69,7 @@ try{
   assert.equal(await p.locator('#where').innerText(),'Raspberry Pi');
   await p.keyboard.press('ArrowRight');await settle();
   assert.equal(await p.locator('#where').innerText(),'Concert organ');
-  for(const name of ['Digital Haven','Return gate','Lantern Post']){
+  for(const name of ['Digital Haven','Return gate','Promenade','Mini Me','Design quay','Lantern Post']){
     await p.keyboard.press('ArrowRight');await settle();
     assert.equal(await p.locator('#where').innerText(),name);
   }

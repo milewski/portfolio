@@ -15,11 +15,12 @@ export function direction(cam){
     const stage=cam.aspect;
     const wide=ease(stage,1.87,3.21);
     const narrow=1-ease(stage,.57,1.634);
-    const close=1-.104*wide;
-    const tilt=rad(20.207-2.517*opening+0.519*push-2.373*narrow);
+    const close=1-.026*wide;
+    const tilt=rad(20.207-2.517*opening+0.519*push+4.15*narrow-.45*wide);
     const yaw=rad(-1.41+.983*opening+1.867*push*sin(.86*t-.322));
     // Compose the two quays just inside the outer edges on 16:9. The tear
-    // stays tall on a 32:9, with the sides of the town as extra breathing room.
+    // remains centred on 32:9. The permanent road must stay above the
+    // bottom edge. On phones we look over the trees by the weather desk.
     const dist=(31.112+4.543*opening-.736*push+8.264*narrow)*close;
     const vfov=35.43+4.59*narrow+1.544*wide+2.987*narrow*opening;
     point.set(.312*push*sin(1.608*t-.191),-.317-.551*opening,2.663+.231*opening);

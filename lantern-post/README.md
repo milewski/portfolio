@@ -1,10 +1,21 @@
 # Lantern Post
 
+[Play in a browser](https://milewski-lantern-post.rafael250098.chatgpt.site) · [Walk the promenade](https://milewski-lantern-post.rafael250098.chatgpt.site/?walk) · [Pilot a rocket](https://milewski-lantern-post.rafael250098.chatgpt.site/?toy=rocket) · [Fly inside a portal](https://milewski-lantern-post.rafael250098.chatgpt.site/?realm) · [Visit Design quay](https://milewski-lantern-post.rafael250098.chatgpt.site/?view=36)
+
 [Open the village](lantern-post.html) · [Type with Unsloth](lantern-post.html?view=18&type) · [Visit Digital Haven](lantern-post.html?view=32&t=36.5) · [Join the parade](lantern-post.html?view=8&t=15.4) · [Follow Duo](lantern-post.html?view=29&t=4.7) · [Fly with PHP](lantern-post.html?view=24&t=20.6) · [Ride with Octocat and Ollama](lantern-post.html?view=22&t=2.6) · [Find the lost cargo](lantern-post.html?view=28) · [Listen to the canal](lantern-post.html?ambience) · [Watch the drone build](lantern-post.html?build) · [Take the controls](lantern-post.html?fly) · [Browse the portraits](portraits/index.html)
 
 ![Lantern Post at dusk](lantern-post-banner.png)
 
 On the west quay, Unsloth types on a split Moonlander and the code on the curved LG display becomes cargo. On the east quay, a Snapmaker U1 prints a drone. RabbitMQ brings the new frame across the red bridge to Ferris, who solders and inspects an ESP32, seats the board and launches the aircraft. You can follow the delivery all the way to the landing pad.
+
+## Routes to try
+
+- [Walk as Mini Me](http://localhost:4788/?walk). Leave the bench with **WASD** or the arrow keys. **G** opens the walking routes, **Space** waves, **C** switches cameras and **H** walks back to the bench. Watch the Ele.me and Meituan riders cross the lifting promenade.
+- [Visit the printer](http://localhost:4788/?view=21). The Snapmaker U1 parks one head and collects another from its four docks as the colour changes. Choose a [prototype car](http://localhost:4788/?toy=car), [toy ship](http://localhost:4788/?toy=ship) or [rocket](http://localhost:4788/?toy=rocket) to follow RabbitMQ to Ferris’s workbench. **Space** skips to the controls. **W/S** sets the throttle, **A/D** steers, **C** cycles views and **H** restarts the ride.
+- [Go straight to orbit](http://localhost:4788/?toy=rocket&ride=1). Survey seven ports around the miniature planet. **G** follows the next beacon. Use **Q** to descend and **E** to climb. Press **R** or choose **Splash down** to return through the atmosphere. Watch the canal empty and slowly refill.
+- [Fly through the west lock](http://localhost:4788/?gate=west) or [start in the digital city](http://localhost:4788/?realm). During drone flight, **G** guides you to the nearest gate or back to the village. **Esc** ends a walk or a ride.
+- [Explore the east lock studio](http://localhost:4788/?view=36). Look for a Figma prototype lamp, a Photoshop instant camera, an Illustrator pen nib, an After Effects projector and an InDesign spread beside the 27-inch Intel Retina 5K iMac. The three MX Master mice are a 2S, a 3 and a 4. Across the canal, the [west quay PC](http://localhost:4788/?photo=96) puts the ROG Astral RTX 5090 and Crosshair X870E Extreme together at Unsloth’s desk.
+- [Inspect the KiCad mill](http://localhost:4788/?photo=98) and [meet Traefik](http://localhost:4788/?photo=2). Press **Space** to resume a paused photograph.
 
 ## Preview on your computer
 
@@ -120,7 +131,7 @@ The short loop lasts four seconds. In Blender, render frames 1–240 at 60 fps. 
 
 ![The PHP elephant holding Nova beneath five balloons above the canal](php-balloons-canal.png)
 
-Composer jumps from FrankenPHP’s saddle to the bridge organ. A brass arm lowers a ring into the blue elePHPant’s tail tuft. Five balloons lift the elephant over the canal, where the Nova ball brushes the water and sends a ripple past the mill. The blue performer returns to the bridge as Composer climbs back aboard FrankenPHP. Press **S** to hear the pipes, the catch, the strain on the cords and the splash. The organ stays on the bridge as the camera follows the flight.
+The blue elePHPant drifts past the organ on an independent 37-second flight. Watch the tip of its trunk as the Nova sphere slips, drops and shatters into 20 pieces. The balloons carry PHP back around for another attempt. Composer and FrankenPHP follow their own 48-second parade, so the two performances meet at different moments on each pass. Press **S** to hear the pipes, the strain on the cords and the splash.
 
 Pause on [the five balloons](http://localhost:4788/?photo=64). Hover or tap each one. From the top left across the crown are **Laravel Horizon**, **Laravel** and **Filament**. The lower pair are **Laravel Telescope** and **Laravel Pulse**. The spiral ball is **Laravel Nova**. Press **Space** to resume the moving shot or drag to orbit.
 
@@ -205,7 +216,7 @@ Scroll over a detail to move towards its visible surface. Hover or tap a marked 
 | **Y** | Join Duo’s 48-second flight |
 | `[` · `]` | Digital Haven · Return gate |
 | **Enter** · **Escape** | At either arch, look inside · Step back |
-| **Left** · **Right** | Cycle through 34 views, including the two portals, four walking routes, the flight and four water close-ups |
+| **Left** · **Right** | Cycle through 37 views, including both portals, the promenade, Mini Me and Design quay |
 | **Enter** · **Esc** | Type at the Unsloth or Moonlander stop · Release the keyboard |
 | **Space** · **L** | Pause or resume · Cycle dusk, night and day |
 | **S** · **N** | Toggle sound · Sound settings |
@@ -260,7 +271,7 @@ Use `?seed=0` to match the film and Blender manifest. Other nonzero integer seed
 
 [Profile banner, 2164 × 727](lantern-post-banner.png) · [Double size, 4328 × 1454](lantern-post-banner@2x.png) · [Closer crop](lantern-post-banner-close.png) · [Full village](lantern-post.png) · [Ultrawide, 5120 × 1440](lantern-post-ultrawide.png) · [Transparent Kraken](compose-kraken.png)
 
-All ten films are 1920 × 1080 at 60 frames per second with stereo sound. The 83 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The five harbour photographs open *Night Ferry*. The Unsloth and Moonlander portraits open *Hands Off!*. The drone build, the balloon flight and Duo have their own films.
+All ten films are 1920 × 1080 at 60 frames per second with stereo sound. The 99 village photographs and 36 encounter stills are individual PNG files. In a gallery, select the picture to open the full resolution file, use the arrow keys to browse and select **Open in 3D** to return to that moment. **Film** opens the performance shown in each portrait. Composer, FrankenPHP and the bridge organ lead to *The Brass Parade*. The five harbour photographs open *Night Ferry*. The Unsloth and Moonlander portraits open *Hands Off!*. The drone build, the balloon flight and Duo have their own films.
 
 | Film | Duration | Audio | Stills |
 | --- | --- | --- | --- |
@@ -283,6 +294,11 @@ Start with [lantern-post.blend](lantern-post.blend). The camera opens on the pro
 | --- | --- | --- |
 | [Hands Off!](unsloth.blend) | [GLB](unsloth.glb) | Unsloth, articulated paws and eyes, seated legs, stool, Moonlander, display and three reactions |
 | [Digital Haven](digital-haven.blend) | [GLB](digital-haven.glb) | Canal gateway, twilight city, gardens, koi, transit and keyed cargo transfer |
+| [Promenade](promenade.blend) | [GLB](promenade.glb) | Lifting spans, couriers, original crossing characters and the emergency route |
+| [Mini Me](mini-me.blend) | [GLB](mini-me.glb) | The seated visitor and walking actions |
+| [Print shop](print-shop.blend) | [GLB](print-shop.glb) | Remote control car, ship, rocket and bench assembly |
+| [Orbit](orbit.blend) | [GLB](orbit.glb) | Miniature planet and survey flight |
+| [Digital city](digital-realm.blend) | [GLB](digital-realm.glb) | The world beyond the canal portals |
 | [Village](lantern-post.blend) | [GLB](lantern-post.glb) | Both quays, characters, electronics, freight run, sunken cargo, printer delivery and first flight |
 | [The Brass Parade](composer-frankenphp.blend) | [GLB](composer-frankenphp.glb) | FrankenPHP and Composer, moving trunk, ears, saddle, chain, feet, bow and baton |
 | [Air Mail](duolingo.blend) | [GLB](duolingo.glb) | One owl, deforming wings, blinking eyes, beak, feet and schoolbag with moving zip pulls |
@@ -298,6 +314,15 @@ Start with [lantern-post.blend](lantern-post.blend). The camera opens on the pro
 In the CVE and Kraken files, switch between the two scenes in Blender’s scene selector. Use **Render Image** from the paper stage for the assembled shot. The compositor maps the second scene’s moving harbour onto the torn sheets. For a quick viewport preview, the sheets use a still. Standard glTF readers get this printed still on the stage and the moving harbour in a separate scene. Blender’s compositor and the interactive viewer combine the two in motion.
 
 ### Where to edit
+
+The Blender files contain editable models and animation. The Python sources build and bake those assets. Three.js handles player input, camera controls, sound, water, interactions and timing in the browser. [The audit report](studies/topology.json) covers the production and intermediate Blender files, including repeated meshes across editions.
+
+- The [printer](source/u1.py) and [tool changes](web/u1.js) share the rack positions. See [the courier handoff](web/toys-delivery.js), [orbital flight](web/toys-orbit.js) and [the splash and recovery](web/toys-impact.js) for the interactive builds.
+- The [workstation](source/workstation.py), [design tools](source/design_quay.py), [mice](source/mx_master.py) and [waterwheel](source/millrace.py) live in the village master.
+- [Promenade traffic](web/promenade.js), [walking controls](web/walker.js) and [the drone gates](web/realm-port.js) coordinate movement between the different parts of town.
+- [The balloon clock](web/tailwind.js) maps the saved performance onto the independent flight. [Camera blocking](source/dolly.py) defines the five follow cameras, including clearance over the promenade.
+- Run `node web/share.mjs studies/site-preview` in a fresh output directory to build the static website from the standalone HTML. `node web/share-check.mjs studies/site-preview --proof` checks the initial scene and the digital city.
+
 
 - The [model master](studies/studio/town.model.blend) contains editable meshes, curves, lettering, named pivots and paint. Keep the parent pivots and their `Part` numbers when changing a prop. Add new detail beneath the corresponding pivot. Use the `Paint` point colour attribute or the viewport material colour. The browser copy is triangulated on export. Fine lettering and small mechanical details also contain triangles in the source.
 - The [Blender source](source/blender.py) builds the rest poses. [Workshop](source/avionics.py), [drone](source/copter.py), [streets](source/lanes.py), [waterfront](source/moby.py), [hardware](source/silicon.py) and [Kraken](source/maelstrom/) have separate source files. [Writeback](source/studio/writeback.py) reads the evaluated Blender meshes into the lighting and export pipeline.
@@ -411,6 +436,10 @@ To check the sound alone, run `node web/contact-sound.mjs` for animation contact
 Performance reports for the [village](studies/pacing.json), [CVE](studies/incident-pacing.json), [bugs](studies/bugs-pacing.json) and [Kraken](studies/kraken-pacing.json) include the browser’s GPU identification, render dimensions and measured frame times. These are measurements from the development machine. For a local measurement, run `node web/performance.mjs` and `node web/incident-performance.mjs --all` after setup. Use **D** in the interactive scene for live readings.
 
 ## Design references and credits
+
+- The U1’s removable heads and cooling intakes follow Snapmaker’s [replacement guide](https://wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/toolhead_replacement_guide) and [fan reference](https://wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/part_cooling_fan_cannot_rotate).
+- The design desk draws on the [Intel iMac specifications](https://support.apple.com/en-us/111913), Logitech’s [MX Master 2S](https://www.logitech.com/content/dam/logitech/en/sustainability/pdf/resources/sustainability-report2018-report-screen-single-page.pdf#page=39), [MX Master 3](https://www.logitech.com/content/dam/logitech/en/business/pdf/mx-master-3-for-business-data-sheet-w11.pdf) and [MX Master 4](https://www.logitech.com/content/dam/logitech/en/business/pdf/mx-master-4-business-datasheet.pdf), [Figma’s brand guide](https://www.figma.com/using-the-figma-brand/) and [Adobe’s Creative Cloud guide](https://www.adobe.com/cc-shared/assets/pdf/business/proedition/fy22q3-cc-stock-stock-xy-en-ccproeditionsolutionsguide.pdf#page=4).
+
 
 - The green owl, blue schoolbag and the three separate Chinese stickers are based on the supplied Duolingo drawing. The stickers are on the post office wall.
 - The elePHPant, the swirl and the five balloon emblems follow the supplied PHP drawing. The pink three-bar mark identifies Filament. The tea room has a Livewire sign and the Beacon Hill parcels carry Inertia and Symfony. These replace signs that would have repeated the balloon and Nova marks.

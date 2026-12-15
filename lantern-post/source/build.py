@@ -139,7 +139,26 @@ def typing_film():
     node('stamp-sound','typing')
     node('film','typing')
 
+# The five editable side scenes have independent native takes. A normal
+# export reads edits from disk. Restoring a model is a separate operation.
+EXTRAS={
+    'promenade':('promenade',()),
+    'print-shop':('toys',('shop',)),
+    'orbit':('toys',('orbit',)),
+    'digital-realm':('realm',()),
+    'mini-me':('mini_stage',()),
+}
+
+def extras(draft=False):
+    for name,(script,flags) in EXTRAS.items():
+        if draft:studio('studio/'+script,*flags)
+        else:studio('studio/'+script,'export',file=name+'.blend')
+
+def topology():
+    studio('studio/topology','--sources','--strict','--report','studies/topology.json')
+
 def export():
+    extras()
     typing()
     watch_export()
     haven_export()
@@ -191,6 +210,15 @@ def verify():
     studio('verify_watch',file='signal-watch.blend')
     node('watch-fit')
     studio('verify_haven',file='digital-haven.blend')
+    studio('studio/promenade_check',file='promenade.blend')
+    studio('studio/workstation_check',file=MASTER['town'])
+    studio('verify_design_quay',file=model('town'))
+    for script in ('bridge-sound','u1-test','low-water-check','ferris-check','rotor-test','keeper-check','toys-test','realm-test'):
+        node(script)
+    node('promenade-check','--lanes')
+    node('footpaths-test','--geometry','--sweep')
+    node('toys-clearance')
+    topology()
     for script in ('typing-check','typing-sound','editor-check','haven-check','haven-sound','lock-camera-check'):
         node(script)
     for script in ('validate','verify-glb','verify-saddle','verify-greeting','verify-duo','verify-march','march-check','duo-airspace','ride-studies-check','verify-mite','flight-test','freight-check','walk-check',
@@ -200,12 +228,13 @@ def verify():
     node('ride-studies-check','--duo')
     node('ride-studies-check','--march')
 
+    node('clearance',60,'only=marshal|flukes|hoist|crane')
     for flags in ((),('typing',)):
         node('clearance',60,*flags,'only=stool|ultragear')
     # Rehearse the actual saved reactions off their original marks. The
     # first scare catches the riders mid-stride, the second a full deck.
     node('clearance',60,'incident=0','live','only=whiskers|cheeks|hoist|siblings|lastPair|ducklings|wildlife')
-    node('clearance',60,'incident=35.5','live','only=hoist|flukes|crane')
+    node('clearance',60,'incident=35.5','live','only=marshal|hoist|flukes|crane')
     # Check the grip and baton on the organ stage and during the return
     # to the saddle, with a different contact phase in each emergency.
     node('clearance',120,'incident=42','live','only=festival gesture|festival baton|march boots|march arms')
@@ -213,7 +242,7 @@ def verify():
     node('clearance',120,'bugs=5.108','lens','full')
 
 def test_viewer():
-    for script in ('check','wide','watch-check','portal-check','character-check','typing-player','playback','incident-check','incident-transport'):
+    for script in ('check','wide','watch-check','portal-check','character-check','typing-player','walk-player','toys-check','realm-check','playback','incident-check','incident-transport'):
         node(script)
     node('incident-auto','--ambience')
 
@@ -221,6 +250,7 @@ def contacts():
     for args in ((),('incident=42',),('kraken=3.26',)):
         node('clearance',60,*args)
     node('clearance',30,'airspace')
+    node('clearance',30,'promenade')
     node('clearance',60,'ears','only=march')
 
 def viewer():
@@ -230,6 +260,9 @@ def full():
     audio()
     sculpt()
     sea()
+    studio('studio/watch')
+    studio('studio/haven')
+    extras(draft=True)
     actions()
     export()
     viewer()
@@ -239,6 +272,7 @@ def full():
     node('media-check')
 
 TASKS={
+    'extras':extras,'restore-extras':lambda:extras(draft=True),'topology':topology,
     'setup':setup,'viewer':viewer,'audio':audio,'models':sculpt,'sea':sea,
     'actions':actions,'saddle':saddle,'greeting':greeting,'balloons':balloons,'duo':duo,'march':march,'export':export,'pictures':pictures,'films':films,
     'verify':verify,'test-viewer':test_viewer,'contacts':contacts,'full':full,

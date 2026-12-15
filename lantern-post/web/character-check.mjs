@@ -30,7 +30,7 @@ try{
    await move(719,428,label);
  };
  await open(0,5.108);
- await move(169,563,'T3 Code');await move(1204,465,'Snapmaker U1');await move(393,716,'Docker');
+ await move(169,563,'T3 Code');await move(1204,465,'Snapmaker U1  ·  Choose a print');await move(393,716,'Docker');
  await move(356,528,'Rust · Ferris  ·  Click to fly');await move(1088,470,'Raspberry Pi');await move(277,557,'Unsloth');
  await move(277,562,'ZSA Moonlander');
  await page.mouse.dblclick(277,562);await wait(1100);
@@ -40,8 +40,13 @@ try{
  await move(583,277,'Traefik');await move(745,597,'Docker');await move(759,460,'Docker');
  await focus(751,593,'Docker',1969);
  await open(2,4.38);
- await move(773,316,'GitHub');await move(842,342,'Ollama');await move(671,598,'Go');await move(410,334,'Node.js');
+ await move(773,316,'GitHub');await move(842,342,'Ollama');await move(671,598,'PHP');await move(410,334,'Node.js');
  await focus(773,316,'GitHub',1400);
+ // PHP now crosses ahead of the canoe. Pick Go at a clear part
+ // of the independent flight rather than testing through the elephant.
+ await page.goto(base+'?photo=10');
+ await page.waitForSelector('html[data-ready=true]',{timeout:19000});
+ await move(686,382,'Go');
  await open(2,18.58);await move(753,318,'RabbitMQ');
  await focus(753,318,'RabbitMQ',1181);
  await open(5,2.9);await move(1047,410,'PostgreSQL');

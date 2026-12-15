@@ -3,12 +3,13 @@ import {loadWorld} from './load.js';
 import {album} from './frames.js';
 import {pigments,finish} from './pigment.js';
 import {riverbed} from './riverbed.js';
+import {lowWater,canalLag,shoreShadows} from './low-water.js';
 import {performanceDesk,motionLibrary} from './reel.js';
 import {seedFreight} from './freight.js';
 import {terminal} from './editor.js';
 import {typing} from './typing-live.js';
 import {atmosphere} from './air.js';
-import {angleFor,VillageOrbit} from './lens.js';
+import {angleFor,VillageOrbit,canopy} from './lens.js';
 import {guide} from './trip.js';
 import {haven,readHaven} from './haven.js';
 import {readWatch,watch} from './watch.js';
@@ -19,7 +20,16 @@ import {direction} from './incident-camera.js';
 import {cues,villageDelta,fastForward} from './incident-score.js';
 import {alarm} from './alarm.js';
 
-import {ink} from './kraken.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {ink,binary} from './kraken.js';
+import {promenade} from './promenade.js';
+import {westTerrace} from './walker.js';
+import {caseGlass} from './case-glass.js';
+import {createToys,readToys} from './toys.js';
+
+async function native(id){
+  return new GLTFLoader().parseAsync(await binary(id),'');
+}
 import {inkCamera,inkCues} from './ink-score.js';
 import {swarmCamera} from './swarm-score.js';
 
@@ -44,8 +54,9 @@ async function start(){
   const {paint,river,u,submerged}=pigments();
   const typeCode=terminal(u);
   seedFreight(num('seed',has('frame')||has('portrait')?0:crypto.getRandomValues(new Uint32Array(1))[0]||1));
-  const [town,motions,rush,swarm,timepiece,harbor]=await Promise.all([
-    loadWorld(paint),motionLibrary(),loadWorld(paint,'towpath'),loadWorld(paint,'bugs'),readWatch(),readHaven()
+  const [town,motions,rush,swarm,timepiece,harbor,lineFile,toysFile,visitorFile,walkSpace]=await Promise.all([
+    loadWorld(paint),motionLibrary(),loadWorld(paint,'towpath'),loadWorld(paint,'bugs'),readWatch(),readHaven(),
+    native('promenade'),readToys(),native('walker'),has('frame')?null:binary('walkSpace')
   ]);
   const {world,rigs,names,objects}=town;
   const desk=performanceDesk(town,motions,{rush,swarm},paint,u);
@@ -54,12 +65,15 @@ async function start(){
   cam.up.set(0,0,1);
   const orbit=new VillageOrbit(cam,canvas);
   orbit.enableDamping=true;orbit.dampingFactor=.162;orbit.rotateSpeed=.52;orbit.zoomToCursor=false;
-  orbit.minDistance=.82;orbit.maxDistance=54;
+  orbit.minDistance=.82;orbit.maxDistance=38;
+  orbit.screenSpacePanning=false;
+  if(!has('frame'))orbit.ceiling=canopy(world);
   const sun=new T.OrthographicCamera(-22,22,22,-22,.1,89);sun.up.set(0,0,1);
   const handheld=matchMedia('(pointer:coarse)').matches;
   const w=software?1024:handheld?2048:3072;
   const shadow=new T.WebGLRenderTarget(w,w,{depthTexture:new T.DepthTexture(w,w)});
   const depth=new T.MeshDepthMaterial({side:T.DoubleSide});
+  shoreShadows(depth,u);
   u.sunMap.value=shadow.depthTexture;u.shadowStep.value=1/w;
   const target=new T.WebGLRenderTarget(2,2,{depthTexture:new T.DepthTexture(2,2),minFilter:T.NearestFilter,magFilter:T.NearestFilter});
   const refl=new T.WebGLRenderTarget(2,2);
@@ -115,6 +129,12 @@ async function start(){
       normal=Math.min(101,Math.atan(Math.tan(rad(normal)*.5)*1.108/cam.aspect)*360/Math.PI);
     // The camera sits inside the travelling load's swept path. Use a
     // wider lens here so the crane never crosses the sloth's face or hands.
+    if(framing.balloon){
+      // Make room for both the highest knot and the last falling shard
+      // without changing the approach to the elephant's close-up.
+      const fit=1+.08*T.MathUtils.smoothstep(distance,6.19,8.86);
+      normal=Math.atan(Math.tan(rad(normal)*.5)*fit)*360/Math.PI;
+    }
     if(framing.keys){
       const controls=1+.22*(1-T.MathUtils.smoothstep(innerHeight,336,654));
       const fit=1.465*Math.max(controls,1.297/cam.aspect);
@@ -163,14 +183,23 @@ async function start(){
   let last=performance.now(),frame=0;
   const locks=haven(harbor,{world,names,u,paint,handheld,software});
   const keepsake=watch(timepiece,{world,names,u,paint,params,clock,mark:()=>changed=true});
+  const line=promenade(lineFile,{world,names,paint});
+  caseGlass(world,u);
   const ui=has('frame')?null:guide({renderer,cam,world,keepsake,keyboard,locks,dolly:motions.dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark:()=>changed=true,resize,clock});
   orbit.addEventListener('change',()=>{changed=true});
   const show=ui&&player({clock,world,ui,speed:u.speed,mark:()=>changed=true,resetDelta:()=>last=performance.now()});
   if(show){eventTime=show.time;bugTime=show.bugs??-1;inkTime=show.ink??-1;window.incidentStatus=show.inspect}
   const tour=cinema(cam,world);
   let stepDelta=1/60;
-  const pilot=ui&&flight({cam,world,clock,ui,show,params,mark:()=>changed=true,speed:u.speed,cinema:tour});
+  const pilot=ui&&flight({cam,world,clock,locks,ui,show,params,mark:()=>changed=true,speed:u.speed,cinema:tour});
   clock.flight=pilot;
+  const toys=createToys({toysFile,world,cam,rigs,paint,names,clock,ui,mark:()=>changed=true,speed:u.speed,show,params});
+  const walker=westTerrace(visitorFile,{renderer,target,walkSpace,world,cam,line,paint,names,clock,ui,mark:()=>changed=true,show,params});
+  const traffic={drone:null},villageRadio={},droneAnchor=world.getObjectByName('Kite • printed guards');
+  const excursion=clock.excursion={
+    get active(){return toys.active||walker.active},
+    start(kind){return kind==='walk'?walker.start():toys.start(kind)}
+  };
   u.paradeInk.value.set(names.indexOf('FrankenPHP'),names.indexOf('Composer'));
   // Cache joints once. The grade pivots on both carriers affect the real
   // sole positions, including pitch at the bridge abutments.
@@ -193,6 +222,7 @@ async function start(){
   const hooves=contact('Express • Ollama','Hoof',u.courierInverse.value,u.roving.value,0,-.044,-.517);
   const soles=contact('FrankenPHP • parade','FrankenPHP • step',u.marchInverse.value,u.procession.value,4,-.018,-.53);
   function groundContact(){hooves();soles()}
+  const tide=lowWater(town,u);
   bottom=riverbed(world,u,submerged);
   bottom.resize(target.width,target.height);
   function draw(force=false,visitor=null){
@@ -202,17 +232,30 @@ async function start(){
     let {eye,range}=act?direct(eventTime,orbit.target):bugTime>=0?chase(bugTime,orbit.target):squall?ocean(squall,orbit.target):{eye:cam,range:cam.position.distanceTo(orbit.target)};
     const story=act?cues(eventTime):null;
     const sceneTime=squall?squall.scene:clock.t+(act?villageDelta(eventTime):Math.max(0,bugTime));
-    kraken.restore();
+    tide.reset();kraken.restore();
     const phase=clock.phase;
     // The short film replays real visitor input at a fixed frame rate.
     if(visitor)keyboard.key(visitor);
     const typeDelta=visitor!==null?1/60:clock.paused?0:stepDelta*u.speed.value;
-    const cut=keyboard.prepare(typeDelta,!act&&!squall&&bugTime<0&&!pilot?.active&&!show?.invited);
-    const whale=desk.animate(sceneTime,clock.dispatch,squall,eventTime,bugTime,eye.aspect,phase,pilot?.binding());
+    const cut=keyboard.prepare(typeDelta,!act&&!squall&&bugTime<0&&!pilot?.active&&!excursion.active&&!show?.invited);
+    const impact=act||squall||bugTime>=0?null:toys.impact();
+    const lag=clock.paused?0:canalLag(impact,toys.active)*(toys.active?1:u.speed.value);
+    const whale=desk.animate(sceneTime,clock.dispatch,squall,eventTime,bugTime,eye.aspect,phase,pilot?.binding(),lag);
     keyboard.play(whale,cut,typeDelta);
     kraken.perform(squall,whale);
     groundContact();
+    // Apply live drone controls before the bridge measures clearance.
+    // Both walkers and vehicles then use the current deck height.
     if(pilot?.active)({eye,range}=pilot.direct(stepDelta));
+    traffic.drone=pilot?.active&&!pilot.levels()?.realm?droneAnchor.position:null;
+    traffic.walker=walker.radio?.position??null;traffic.dt=stepDelta;
+    line.tick(sceneTime+phase,eventTime,eye.aspect,whale,traffic);
+    toys.sync(sceneTime+phase,!act&&!squall&&bugTime<0&&!pilot?.active);
+    tide.fit(impact,whale,impact?toys.boatPosition():null);
+    walker.sync(sceneTime+phase);
+    let spaceScene;
+    if(toys.active)({eye,range,spaceScene}=toys.direct(stepDelta));
+    else if(walker.active)({eye,range}=walker.direct(stepDelta));
     else if(!ui&&has('build')&&!act&&bugTime<0&&!squall)({eye,range}=tour.tour((sceneTime+phase)%48));
     keepsake.sync();
     typeCode(whale,bugTime);
@@ -226,37 +269,48 @@ async function start(){
     u.up.value.setFromMatrixColumn(eye.matrixWorld,1);
     skies(u.time.value);
     renderer.info.reset();
-    locks.render(renderer,eye,whale);
-    if(force||frame%(handheld?5:3)===0){
-      const angle=rad(u.azimuth.value);
-      u.sunDir.value.set(Math.sin(angle),-.642,Math.cos(angle)).normalize();
-      sun.position.copy(u.sunDir.value).multiplyScalar(42);sun.lookAt(0,0,0);sun.updateMatrixWorld();
-      u.lightView.value.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);
-      renderer.setRenderTarget(shadow);scene.overrideMaterial=depth;water.visible=false;
-      renderer.render(scene,sun);scene.overrideMaterial=null;water.visible=true;
-      bottom.shadow(renderer,sun,depth);
-    }
-    if(force||changed||frame%(handheld?3:2)===0){
-      renderer.setRenderTarget(refl);renderer.setClearColor(0xb8c6cd,0);water.visible=false;
-      u.mirror.value=-1;world.scale.z=-1;renderer.render(scene,eye);world.scale.z=1;u.mirror.value=1;water.visible=true;
-    }
-    bottom.draw(renderer,eye,paint.wireframe);
-    renderer.setRenderTarget(target);renderer.setClearColor(0x000000,0);
-    renderer.render(scene,eye);
-    const downsample=target.width>canvas.width*1.124;
-    const split=!underlay&&inkTime>1.51&&inkTime<23.26,tear=!underlay&&eventTime>=0;
-    renderer.setRenderTarget(downsample||tear||split?paper:null);
-    renderer.render(post.scene,post.camera);
-    if(tear)surprise.draw(renderer,eventTime,downsample);
-    if(split)kraken.draw(renderer,squall,downsample);
-    if(downsample){
-      resolve.uniforms.sheet.value=tear?surprise.output.texture:split?kraken.output.texture:paper.texture;
-      renderer.setRenderTarget(null);renderer.render(composite,compositeCam);
+    if(spaceScene){
+      renderer.setRenderTarget(null);renderer.render(spaceScene,eye);
+    }else if(!pilot?.renderRealm(renderer,eye,target)){
+      locks.render(renderer,eye,whale);
+      if(force||frame%(handheld?5:3)===0){
+        const angle=rad(u.azimuth.value);
+        u.sunDir.value.set(Math.sin(angle),-.642,Math.cos(angle)).normalize();
+        sun.position.copy(u.sunDir.value).multiplyScalar(42);sun.lookAt(0,0,0);sun.updateMatrixWorld();
+        u.lightView.value.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);
+        renderer.setRenderTarget(shadow);scene.overrideMaterial=depth;water.visible=false;
+        renderer.render(scene,sun);scene.overrideMaterial=null;water.visible=true;
+        bottom.shadow(renderer,sun,depth);
+      }
+      if(force||changed||frame%(handheld?3:2)===0){
+        renderer.setRenderTarget(refl);renderer.setClearColor(0xb8c6cd,0);water.visible=false;
+        u.mirror.value=-1;world.scale.z=-1;world.position.z=2*u.surge.value.w;
+        renderer.render(scene,eye);
+        world.scale.z=1;world.position.z=0;u.mirror.value=1;water.visible=true;
+      }
+      bottom.draw(renderer,eye,paint.wireframe);
+      renderer.setRenderTarget(target);renderer.setClearColor(0x000000,0);
+      renderer.render(scene,eye);
+      bottom.expose(renderer,eye);
+      const downsample=target.width>canvas.width*1.124;
+      const split=!underlay&&inkTime>1.51&&inkTime<23.26,tear=!underlay&&eventTime>=0;
+      renderer.setRenderTarget(downsample||tear||split?paper:null);
+      renderer.render(post.scene,post.camera);
+      if(tear)surprise.draw(renderer,eventTime,downsample);
+      if(split)kraken.draw(renderer,squall,downsample);
+      if(downsample){
+        resolve.uniforms.sheet.value=tear?surprise.output.texture:split?kraken.output.texture:paper.texture;
+        renderer.setRenderTarget(null);renderer.render(composite,compositeCam);
+      }
     }
     if(show){
       if(clock.paused||show.invited||document.hidden)show.silence();
-      else show.room(eye,range,u.dusk.value,sceneTime+phase,whale,sceneTime+clock.dispatch,
-        sceneTime+phase+(act?fastForward(eventTime):0),act?'cve':squall?'kraken':bugTime>=0?'bugs':'',pilot.levels());
+      else{
+        const radio=pilot.levels()??toys.levels()??villageRadio;
+        radio.riders=line.riders;radio.walk=walker.radio;
+        show.room(eye,range,u.dusk.value,sceneTime+phase,whale,sceneTime+clock.dispatch,
+          sceneTime+phase+(act?fastForward(eventTime):0),act?'cve':squall?'kraken':bugTime>=0?'bugs':'',radio);
+      }
     }
     changed=false;frame++;
   }
@@ -274,16 +328,17 @@ async function start(){
   const tick=(now)=>{
     const dt=Math.max(0,Math.min(.1,(now-last)*.001));last=now;
     eventTime=show.tick(dt);bugTime=show.bugs??-1;inkTime=show.ink??-1;
-    stepDelta=dt;pilot.tick(dt);
-    keepsake.tick(dt,!show.locked&&!pilot.active);
-    if(!pilot.active)ui.updateCamera(now);
+    stepDelta=dt;pilot.tick(dt);toys.tick(dt);walker.tick(dt);
+    const exploring=pilot.active||excursion.active;
+    keepsake.tick(dt,!show.locked&&!exploring);
+    if(!exploring)ui.updateCamera(now);
     if((!clock.paused&&!show.invited)||changed||ui.dev.open){
       const began=performance.now();ui.dev.start();
       draw(clock.paused&&changed);
       ui.dev.frame(now,began,ui.verts,clock.paused?'Paused':'Live');
     }
     if(clock.paused||document.hidden||show.invited)show.silence();
-    if(!show.locked&&!pilot.active)ui.pick(now);
+    if(!show.locked&&!exploring)ui.pick(now);
     if(!show.invited)adapt(now);
     requestAnimationFrame(tick);
   };
@@ -321,11 +376,19 @@ async function start(){
   draw(true);
   if(pilot){
     window.droneStatus=pilot.inspect;pilot.open();pilot.tick(0);
-    if(pilot.active)draw(true);
+    window.toyStatus=toys.inspect;toys.open();toys.tick(0);
+    window.walkStatus=walker.inspect;walker.open();walker.tick(0);
+    if(pilot.active||excursion.active)draw(true);
     else ui.attachPortrait();
   }
   last=performance.now();
   document.documentElement.dataset.ready='true';$('loading').hidden=true;
   if(!has('frame'))requestAnimationFrame(tick);
 }
-start().catch(e=>{console.error(e);$('loading').textContent=e.message});
+start().catch(e=>{
+  console.error(e);
+  const cover=$('loading'),explain=document.createElement('span'),retry=document.createElement('button');
+  explain.textContent=/WebGL/i.test(e.message)?'This village needs a browser with WebGL 2 enabled.':e.message;
+  retry.textContent='Try again';retry.onclick=()=>location.reload();
+  cover.replaceChildren(explain,retry);
+});

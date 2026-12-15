@@ -254,12 +254,12 @@ export async function swarm(world,rigs,paint,u,templates,read=loadWorld){
       wheel.scale.setScalar(1-.99998*lose);
       for(let j=0;j<3;j++){
         const k=gate(u,.82+j*.194,1.213+j*.197,2.605+j*.147,3.186+j*.104);
-        draw(phantom,j,4.864+.136*j,-3.575+.412*j,1.326+.313*j+.162*sin(u*5.743+j)*k,k,
-          -.79+.141*cos(u*6.361+j),.047*j,(1-2*(j%2))*4.134*u);
+        draw(phantom,j,4.64+.136*j,-4.37+.412*j,1.327+.313*j+.162*sin(u*5.743+j)*k,k,
+          -.663+.141*cos(u*6.361+j),.047*j,(1-2*(j%2))*4.134*u);
       }
       for(let i=0;i<74;i++){
         const [a,b,d,e,r]=random[i],v=(a+u*.522)%1;
-        draw(fragments[i%2],500+i,4.856+1.986*(b-.5)-v*(.419+d*.61),-3.661+1.944*(e-.679),
+        draw(fragments[i%2],500+i,4.64+1.986*(b-.5)-v*(.419+d*.61),-4.456+1.944*(e-.679),
           .311+v*3.392,.194*sin(v*PI)*(.383+r)*lose,.1*u,v*3.11,0);
       }
     }

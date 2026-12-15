@@ -16,8 +16,8 @@ export function terrain(samples){
     return lerp(lerp(samples[k],samples[k+1],a-i),lerp(samples[k+401],samples[k+402],a-i),b-j)/16;
   };
 }
-export function aircraft(floor){
-  const p=V(),velocity=V(),wanted=V(),heading=new Quaternion(),stick=V(),attitude=new Euler(),origin=V(),look=V();
+export function aircraft(floor,constrain=null){
+  const p=V(),beforeStep=V(),velocity=V(),wanted=V(),heading=new Quaternion(),stick=V(),attitude=new Euler(),origin=V(),look=V();
   let yaw=0,turn=0,altitude=0,clock=0,reach=0,rise=0,barrier=false;
   function reset(x,y,z,bearing=0){
     p.set(x,y,z);velocity.set(0,0,0);stick.set(0,0,0);
@@ -25,6 +25,7 @@ export function aircraft(floor){
     p.z=altitude;attitude.set(0,0,PI-yaw,'ZYX');heading.setFromEuler(attitude);
   }
   function step(dt,axis){
+    if(constrain)beforeStep.copy(p);
     const right=axis.strafe,forward=axis.forward;
     const aim=max(1,Math.hypot(right,forward));
     const k=1-exp(-dt*9),w=1-exp(-dt*5.91);
@@ -51,6 +52,9 @@ export function aircraft(floor){
     }
     const goal=max(altitude,level);
     p.z=max(low,p.z+(goal-p.z)*(1-exp(-dt*(goal>p.z?9:4.35))));
+    // The moving spans have a second navigable layer beneath their decks.
+    // Resolve it per substep to keep a fast crossing independent of refresh.
+    if(constrain&&constrain(p,velocity,beforeStep,dt)){barrier=true;altitude=p.z}
     rise=level>altitude+.18?1:0;
     stick.set(lerp(stick.x,right/aim,w),lerp(stick.y,forward/aim,w),lerp(stick.z,axis.lift,w));
     attitude.set(-.185*stick.y+.015*sin(3.317*clock),-.214*stick.x+.121*turn+.012*cos(3.343*clock),PI-yaw,'ZYX');

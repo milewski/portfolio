@@ -1,4 +1,5 @@
 from outskirts import *
+from millrace import wheel
 def clocktower():
     with joint('Bell & packet exchange',(-8.111,7.842,1.057),12):
         box((0,0,3.23),(3.458,3.145,6.46),'d88e53',.107,mode=STONE)
@@ -51,7 +52,7 @@ def clocktower():
     point('Clock tower',(-8.106,6.55,6.194))
 def mill():
     with group((8.281,8.692,1.031),-7):
-        with joint('Copper sail mill'):
+        with joint('Copper sail mill',tag='Windmill'):
             cyl((0,0,2.541),1.776,5.13,'efd3a4',STONE,24,end=1.187)
             for z,w in [(1.321,1.741),(2.871,1.503),(3.897,1.418),(5.021,1.383)]:
                 cyl((0,0,z),w,.139,paint,WOOD,24)
@@ -65,7 +66,7 @@ def mill():
             cyl((0,0,6.841),.071,.862,brass)
             ball((0,0,7.211),.15,brass,METAL)
             disc((0,-1.388,4.629),.187,1.171,umber)
-            with joint('Windmill sails',(0,-1.992,4.636),anim=['spin',1,-2,1.107],tag='Rust'):
+            with joint('Windmill sails',(0,-1.992,4.636),anim=['spin',1,-2,1.107]):
                 for i in range(4):
                     with group(O,(0,i*90,0)):
                         box((0,0,1.674),(.13,.137,3.427),umber,.018,mode=WOOD)
@@ -83,28 +84,6 @@ def mill():
                 disc((0,-.354,0),.154,.094,brass,METAL,24)
                 disc((0,-.402,0),.081,.028,iron,METAL,8)
         point('Windmill',(0,-2,4.635))
-def wheel():
-    with group((4.866,-3.543,1.327),-46):
-        with joint('Sluice'):
-            for i in [-1,1]:
-                rod((0,i*.603,-1.401),(0,i*.603,.101),.133,umber,WOOD)
-                beam((0,i*.603,.021),(1.014,i*.603,-1.323),.147,.139,paint)
-                disc((0,.62*i,0),.226,.162,brass,METAL)
-            with joint('Mill race',anim=['spin',1,3,.2],tag='KiCad'):
-                for sign in [-1,1]:
-                    hoop((0,.397*sign,0),1.211,.132,umber,WOOD,k=36)
-                    hoop((0,.474*sign,0),1.211,.054,oak,WOOD,k=36)
-                    hoop((0,.416*sign,0),.861,.06,maple,WOOD,k=36)
-                for j in range(16):
-                    with group(O,(0,22.5*j,0)):
-                        box((0,0,1.265),(.274,1.011,.102),oak,.017,mode=WOOD)
-                        if not j%2:box((0,0,.614),(.137,.113,1.232),paint,.02,mode=WOOD)
-                        disc((0,-.525,1.223),.057,.066,brass,METAL,k=8)
-                disc(O,.143,1.722,umber,WOOD)
-            for i in range(28):
-                a=rng(-.61,.606)
-                ball((a,rng(-.67,.583),-1.286),(.178,.151,rng(.056,.159)),'e1f5df',FOAM,k=8)
-            logo('KiCad',(0,-.878,0),.277,ivory)
 def township():
     clocktower()
     mill()

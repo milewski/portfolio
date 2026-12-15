@@ -25,7 +25,7 @@ export function riverbed(world,uniforms,material){
       target.setSize(Math.max(1,Math.round(a*scale)),Math.max(1,Math.round(b*scale)));
     },
     shadow(renderer,light,depth){
-      if(uniforms.clarity.value<=0)return;
+      if(uniforms.clarity.value<=0&&uniforms.surge.value.w>=0)return;
       const clear=renderer.autoClear;
       renderer.autoClear=false;
       scene.overrideMaterial=depth;
@@ -34,19 +34,31 @@ export function riverbed(world,uniforms,material){
       scene.overrideMaterial=material;
     },
     draw(renderer,eye,wire){
-      uniforms.echo.value.set(front.parent.position.x,front.parent.position.y,front.scale.x,front.scale.z);
+      const level=uniforms.surge.value.w;
+      material.wireframe=wire;
+      uniforms.echo.value.set(front.parent.position.x,front.parent.position.y,front.scale.x,front.scale.z*front.parent.scale.x);
       if(uniforms.clarity.value<=0)return;
       // Each lead bead gets one ripple. Read the keyed pose, including
       // paused shots and reverse seeks, instead of running a second clock.
       for(let i=0;i<plumes.length;i++){
         const p=plumes[i].position;
-        const rise=T.MathUtils.clamp((p.z+.115)/.097,0,1);
+        const rise=T.MathUtils.clamp((p.z+.115-level)/.097,0,1);
         uniforms.rings.value[i].set(p.x,p.y,.018+rise*.199,Math.sin(Math.PI*rise));
       }
-      material.wireframe=wire;
       renderer.setRenderTarget(target);
       renderer.setClearColor(0,0);
       renderer.render(scene,eye);
+    },
+    expose(renderer,eye){
+      if(uniforms.surge.value.w>=0)return;
+      // Use the town's real depth buffer and original picking IDs for
+      // everything above the moving surface, even with clarity turned off.
+      const clear=renderer.autoClear;
+      renderer.autoClear=false;
+      uniforms.exposed.value=1;
+      renderer.render(scene,eye);
+      uniforms.exposed.value=0;
+      renderer.autoClear=clear;
     }
   };
 }
@@ -55,6 +67,8 @@ export function glassWater(u,noise){
   return new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,blending:T.NoBlending,
     vertexShader:`
       uniform vec3 direction;
+      uniform vec4 surge;
+      uniform float exposed;
       attribute vec3 pigment;
       attribute vec4 properties;
       varying vec3 base,n,pos;
@@ -69,13 +83,15 @@ export function glassWater(u,noise){
         // a shared compression for the whole bed so even very thin printed
         // details stay on the plane of their cover, at any viewing angle.
         float c=max(.17,abs(direction.z));
-        p.z=min(0.,p.z)*c*inversesqrt(.7777778+c*c);
+        if(exposed<.5)p.z=surge.w+min(0.,p.z-surge.w)*c*inversesqrt(.7777778+c*c);
         gl_Position=projectionMatrix*viewMatrix*p;
       }`,
     fragmentShader:`
       uniform sampler2D sunMap;
       uniform mat4 lightView;
       uniform vec3 sunDir,phosphor;
+      uniform vec4 surge,pools[6];
+      uniform float exposed;
       uniform float shadowStep;
       uniform float time,dusk,sunlight,windowLight,fill,wire;
       varying vec3 base,n,pos;
@@ -93,8 +109,27 @@ export function glassWater(u,noise){
         return (1.-smoothstep(.016,.206+min(.16,.31*fwidth(k)),k))*(.55+.45*cos(a+b));
       }
 
+      // Distances to the two nearest grains define an irregular network
+      // of small shrinkage cracks. Keep their edges soft under minification.
+      float cracks(vec2 p){
+        p+=.093*vec2(sin(5.81*p.y),cos(6.37*p.x));
+        vec2 cell=floor(p),f=fract(p);
+        float a=8.,b=8.;
+        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+          vec2 off=vec2(float(i),float(j));
+          vec2 seed=cell+off;
+          vec2 d=off+.12+.76*vec2(hash(seed),hash(seed+vec2(173.,42.)))-f;
+          float r=dot(d,d);
+          b=min(b,max(a,r));a=min(a,r);
+        }
+        float aa=min(.187,length(fwidth(p)));
+        return (1.-smoothstep(.004,.042+aa,b-a))*(1.-smoothstep(.022,.171,aa));
+      }
       void main(){
-        float d=max(0.,-pos.z);
+        float height=pos.z-surge.w;
+        bool dry=exposed>.5;
+        if(dry?height<-.0004:(surge.w<0.&&height>0.))discard;
+        float d=max(0.,-height);
         float density=1.-smoothstep(1.55,3.61,d);
         if(density<.001){gl_FragColor=vec4(0.);return;}
         float s=floor(info.x+.5);
@@ -117,6 +152,32 @@ export function glassWater(u,noise){
         float caustic=dapple(p,.523598776*time);
         float clouds=noise(p*1.87+vec2(.194*sin(time*.39269908),.21*cos(time*.523598776)));
         vec3 albedo=base;
+        float wet=0.,pool=0.,edge=0.;
+        if(dry){
+          vec2 q=pos.xy;
+          float silt=noise(q*.92),fine=noise(q*6.43);
+          float shore=height+.041*(fine-.5);
+          wet=1.-smoothstep(.053,.622,shore+.233*(silt-.5));
+          edge=1.-smoothstep(.005,.052+.43*fwidth(shore),abs(shore-.037));
+          if(s==6.){
+            // Ochre alluvium, thin bands of pale salt and a damp teal
+            // margin. The sandbar's original grain still modulates them.
+            float flatness=smoothstep(.76,.98,N.z);
+            vec3 clay=mix(vec3(.612,.391,.238),vec3(.947,.762,.489),.71*silt+.29*fine);
+            float veins=cracks(q*vec2(2.59,3.11));
+            float line=.5+.5*cos(31.*pos.z+3.4*silt+fine);
+            clay*=.823+.112*line+.222*base.r-.325*veins*smoothstep(.11,.56,silt);
+            albedo=mix(albedo,clay,flatness*.912);
+            for(int i=0;i<6;i++){
+              vec4 pocket=pools[i];
+              vec3 r=(pos-pocket.xyz)*vec3(1.47,2.16,3.26);
+              pool=max(pool,pocket.w*(1.-smoothstep(.631,.743,length(r)+.255*(fine-.5))));
+            }
+            pool*=flatness;
+            wet=max(wet,pool);
+          }
+          albedo*=mix(vec3(1.139,1.108,1.033),vec3(.661,.817,.793),wet);
+        }
         if(s==6.){
           // Sand, gravel and silt. Lose the grain at distance.
           float grain=noise(pos.xy*58.)-.5;
@@ -139,17 +200,23 @@ export function glassWater(u,noise){
         float spill=exp(-1.133*dot(toLamp,toLamp));
         float facing=.5+.5*dot(N,normalize(toLamp));
         c+=vec3(.086,.392,.465)*spill*windowLight*(.126+.671*dusk)*facing*(.361+.84*ao);
-        float shine=(.32+.68*visible)*direct*day*caustic;
+        float shine=(.32+.68*visible)*direct*day*caustic*(dry?pool:1.);
         c+=vec3(.41,.76,.653)*shine*(s==11.||s==3.?.067:.253);
         // Selective absorption and light scattered back by the water.
         float column=d*(1.+.34*(1.-max(.0,V.z)));
         vec3 through=exp(-column*vec3(.28,.154,.133));
         vec3 tide=mix(vec3(.031,.442,.493),vec3(.046,.198,.278),dusk);
         c=mix(tide,c,through);
+        if(dry){
+          vec3 wetClay=vec3(.173,.598,.624)*(.36+.68*day);
+          c=mix(c,wetClay,pool*.56);
+          c+=vec3(.529,.923,.849)*(.32+.68*day)*(edge*.491+pool*caustic*.457);
+          c+=vec3(.869,.876,.763)*wet*pow(max(0.,dot(N,normalize(V+L))),19.)*.227*day;
+        }
         if(wire>.5)c=c*.3+vec3(.65,.66,.35);
         // Reserve 128..255 for unlabelled fragments and their optical fade.
         // 0 is empty. Lower values are the original marks from Blender.
-        float id=info.y>.5?info.y:128.+127.*density;
+        float id=dry?info.y:info.y>.5?info.y:128.+127.*density;
         gl_FragColor=vec4(c,id/255.);
       }`
   });

@@ -1,10 +1,10 @@
+import {cargo} from './cargo.js';
 import {soundstage,levelAt} from './spatial.js';
 // Shared by live playback and the offline dub of the film. All sources are
 // local. The index addresses decoded seconds, never compressed byte offsets.
 export async function loadTape(ctx){
   const label=document.getElementById('tapeIndex'),tape=document.getElementById('tape');
-  const index=JSON.parse(label.textContent),s=tape.textContent.trim();
-  const b=Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const index=JSON.parse(label.textContent),b=await cargo(tape);
   const buffer=await ctx.decodeAudioData(b.buffer);
   if(buffer.duration<Math.max(...Object.values(index).map(([a,w])=>a+w))-.001)throw Error('Incomplete sound bank');
   return {index,buffer};
@@ -66,9 +66,18 @@ export function dub(ctx,offline=false){
       else ramp(stems[k].gain,target,at,.113);
     }
   }
+  const missing=new Set();
   function start(label,key,id,loop,value,pan,rate,hz,from){
-    const [begin,length,bed]=tape.index[label];
-    if(!!bed!==loop)throw Error('Unexpected sound cue '+label);
+    const cue=tape.index[label];
+    if(!Array.isArray(cue)||!Number.isFinite(cue[0])||!(cue[1]>0)||!Number.isFinite(cue[1])||!!cue[2]!==loop){
+      // Live playback must not take the scene down with a broken cue.
+      // Reject a bad offline mix so the export cannot silently lose sound.
+      if(offline)throw Error('Unexpected sound cue '+label);
+      if(!missing.has(label))console.warn('Skipping invalid sound cue',label);
+      missing.add(label);
+      return;
+    }
+    const [begin,length]=cue;
     const route=stage?.acquire(from,key,loop);
     const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
     const side=route?null:ctx.createStereoPanner();
@@ -133,7 +142,7 @@ export function dub(ctx,offline=false){
     if(!tape||!settings[key]||value<.004||natureOnly&&!outdoors(key))return;
     if(!offline&&playingOnce.size>=31)return;
     const part=start(label,key,label,false,value,clamp(pan,-.961,.961),clamp(rate,.343,2.881),clamp(hz,496,16600),from);
-    if(part.site&&radius){part.dry=dry;part.radius=radius}
+    if(part?.site&&radius){part.dry=dry;part.radius=radius}
   }
   function retire(part,fade){
     part.gain.setTargetAtTime(0,at,fade);
@@ -185,7 +194,7 @@ export function dub(ctx,offline=false){
     }
     return {ready:!!tape,stamp,rms,peak,played:heard,active:playing,oneShots:playingOnce.size,
       playback:ctx.playbackStats?.toJSON?.(),sampleRate:ctx.sampleRate,
-      takes:[...events],solo:natureOnly,mix:{...settings},stage:stage?.inspect(),recent,
+      takes:[...events],missing:[...missing],solo:natureOnly,mix:{...settings},stage:stage?.inspect(),recent,
       loops:[...loops].map(([id,{value,pan,rate,hz,key,from}])=>[id,value,pan,rate,hz,key,from])};
   }
   change(defaultMix,false);

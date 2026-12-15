@@ -123,7 +123,7 @@ def face(kind,phase,hat='',cap=slate):
 def embroidery(job):
     # The jackets belong to the locals. Only the stitched patch should light up
     # when a mouse passes over a mark on the cloth.
-    stamp={'read':'Figma','fish':'Tailwind CSS'}.get(job)
+    stamp={'read':'Letter reader','fish':'Tailwind CSS'}.get(job)
     if not stamp:
         for j in range(3):ball((0,-.306+.029*j,.186+.127*j),.03,brass,METAL,k=8)
         return
@@ -133,12 +133,13 @@ def embroidery(job):
         for j in range(19):
             a=tau*j/19
             ball((.158*sin(a),-.032,.158*cos(a)),(.0065,.005,.005),'ffe1a9',k=6)
-        if stamp=='Figma':
-            # Two lobes in the first two rows and the rounded green foot.
-            for x,z,c in [(-1,1,'f14f1e'),(1,1,'ff816e'),(-1,0,'a268fc'),(1,0,'1bcbfc'),(-1,-1,'2ed59a')]:
-                disc((.041*x,-.044,.082*z),.041,.011,c,INK,k=18)
-                if x<0 or z==1:
-                    box((.0205*x,-.044,.082*z+(.0205 if z<0 else 0)),(.041,.011,.041 if z<0 else .082),c,mode=INK)
+        if job=='read':
+            # The owl wears a miniature copy of the post with a wax seal.
+            box((0,-.043,0),(.217,.014,.14),paper,.006,mode=CLOTH)
+            for side in (-1,1):
+                rod((side*.099,-.052,.061),(0,-.052,-.016),.006,oak,k=6)
+                rod((side*.099,-.052,-.061),(side*.039,-.052,.008),.004,oak,k=6)
+            disc((0,-.059,-.012),.026,.011,red,INK,k=16)
         else:
             logo(stamp,(0,-.044,0),.26 if job=='fish' else .233,'50dafe' if job=='fish' else 'ff983a')
 def critter(kind,p,yaw,scale,coat,hat='',job='walk',tag='',cap=slate,phase=None):

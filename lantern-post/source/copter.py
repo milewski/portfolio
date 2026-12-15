@@ -4,6 +4,7 @@ All structural parts are editable Blender cages. The flight deck and rotors
 form a second assembly. They can be set down as one piece by Ferris.
 """
 from shops import *
+from u1 import FILAMENT
 cream='fff1c9'
 shell='169d9b'
 deep='105666'
@@ -52,12 +53,14 @@ def shoe(x,y):
     # Flexible skids leave a gap under the cross-members for the fork to enter.
     for u in (-1,1):
         ox=x+u*.112;oy=y+.134*(1 if y>0 else -1)
-        profile((ox,oy,0),[(0,.023),(.006,.029),(.023,.029),(.033,.021)],carbon,k=20)
-        cyl((ox,oy,.031),.024,.014,contact,k=20)
+        profile((ox,oy,0),[(0,.023),(.006,.029),(.023,.029),(.033,.021)],FILAMENT[0],k=20)
+        cyl((ox,oy,.031),.024,.014,FILAMENT[0],k=20)
 
 def chassis():
     # Each duct grows in separate print passes. The pivots sit on the bed
     # and at the start of each new pass to keep finished layers stationary.
+    # The slicer changes tool after passes 0, 5 and 15 in web/u1.js.
+    _,deep,shell,cream=FILAMENT
     with joint('Kite • printed guards',anim=['quad','frame'],tag='Drone'):
         with joint('Layer 01 • skids',anim=['quad','layer',0]):
             for x,y in centers:shoe(x,y)
@@ -81,7 +84,7 @@ def chassis():
                         box((0,.156*s,.011),(.247,.021,.027),shell,.01)
                 elif j==2:
                     for s in (-1,1):
-                        box((s*.22,0,.01),(.08,.059,.017),deep,.007)
+                        box((s*.22,0,.01),(.08,.059,.017),shell,.007)
                 else:
                     for s in (-1,1):
                         box((s*.257,0,.002),(.064,.051,.009),cream,.004)
@@ -89,20 +92,20 @@ def chassis():
                 with joint(f'Layer {j+2:02} • rotor {k+1}',(x,y,h),anim=['quad','layer',2+j*5+k]):
                     neck=atan2(-y,-x)
                     if j==0:rolled_ring(.179,.206,-.001,.032,.006,deep)
-                    if j==1:rolled_ring(.181,.202,0,.039,.005,'1bb4aa',neck)
+                    if j==1:rolled_ring(.181,.202,0,.039,.005,shell,neck)
                     if j==2:
-                        rolled_ring(.181,.203,0,.031,.004,'24c8b1',neck)
+                        rolled_ring(.181,.203,0,.031,.004,shell,neck)
                         arc0=atan2(y,x)
-                        accent(.203,.002,.015,.014,arc0,1.34,'166080')
+                        accent(.203,.002,.015,.014,arc0,1.34,tint(shell,.78))
                         for i in [-1,1]:
-                            accent(.203,.002,.015,.014,arc0+i*.793,.091,cream)
+                            accent(.203,.002,.015,.014,arc0+i*.793,.091,tint(shell,1.13))
                     if j==3:
                         rolled_ring(.177,.209,0,.029,.007,cream,neck)
                         with group((0,0,.025)):
-                            accent(.194,.012,.002,.004,atan2(y,x),1.346,clay if y<0 else shell)
+                            accent(.194,.012,.002,.004,atan2(y,x),1.346,tint(cream,.88))
                         for i in (-1,1):
                             a=atan2(y,x)+i*1.086
-                            cyl((.193*cos(a),.193*sin(a),.029),.007,.004,brass,METAL,k=10)
+                            cyl((.193*cos(a),.193*sin(a),.029),.007,.004,cream,k=10)
             # Printed centre bridge, intentionally left open for the electronics.
 
 def paddle(hand,colour):

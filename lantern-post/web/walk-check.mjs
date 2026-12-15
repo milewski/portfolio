@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {parseReel} from './reel.js';
+import {balloonPeriod,balloonTime,impacts} from './tailwind.js';
 import {chromium} from 'playwright';
 const root=new URL('../',import.meta.url);
 const names=['ollama','rabbitmq','elephpant','duo','march'];
@@ -13,29 +14,52 @@ const reel=blockingMode?{length:2881,tracks:names.map((_,id)=>({id}))}:parseReel
 const shots=[];
 assert.equal(reel.length,2881);
 assert.deepEqual(reel.tracks.map(t=>t.id).sort(),names.map((_,id)=>id));
+// The PHP camera makes room for the full drop. Match both ramps and the
+// hold in source/dolly.py, allowing 0.1 mm for the recorded reel's precision.
+function balloonFocus(t){
+  const step=T.MathUtils.smoothstep;
+  return 6.19+2.67*impacts.reduce((sum,at)=>
+    sum+step(t,at-1.309,at-.147)-step(t,at+1.349,at+2.295),0);
+}
 for(const track of reel.tracks){
   const name=names[track.id];
+  const balloons=name==='elephpant';
   const list=[];
   const blocking=blockingMode?JSON.parse(fs.readFileSync(new URL(`studies/${name}-camera.json`,root))):null;
   if(blocking)assert.equal(blocking.length,reel.length,name+' blocking length');
+  function poseAt(f){
+    const v=blocking?blocking[Math.round(f)]:track.sample(f);
+    return {eye:new T.Vector3().fromArray(v),q:new T.Quaternion().fromArray(v,3).normalize(),r:blocking?v[8]:v[10]};
+  }
   let old,first,maxSpeed=0,maxPan=0;
-  for(let i=0;i<reel.length;i++){
-    const v=blocking?blocking[i]:track.sample(i),r=(blocking?v[8]:v[10])??[3.958,4.345,5.317,4.36,4.94][track.id];
-    assert(Number.isFinite(r)&&r>=3.5&&r<8,'Unexpected lens focus');
-    const eye=new T.Vector3().fromArray(v),q=new T.Quaternion().fromArray(v,3).normalize();
-    const n=new T.Vector3(0,0,1).applyQuaternion(q),p=eye.clone().addScaledVector(n,-r);
-    if(i===0)first={eye,q};
-    else{
-      maxSpeed=Math.max(maxSpeed,eye.distanceTo(old.eye)*60);
-      maxPan=Math.max(maxPan,old.q.angleTo(q)*60*180/Math.PI);
+  function measure(pose){
+    if(old){
+      maxSpeed=Math.max(maxSpeed,pose.eye.distanceTo(old.eye)*60);
+      maxPan=Math.max(maxPan,old.q.angleTo(pose.q)*60*180/Math.PI);
     }
-    const rad=180/Math.PI;
-    if(i%60===0&&i!==reel.length-1)
-      list.push([i/60,[p.x,p.y,p.z,r,Math.atan2(n.x,-n.y)*rad,Math.asin(n.z)*rad]]);
-    old={eye,q};
+    old=pose;
+  }
+  for(let i=0;i<reel.length;i++){
+    const pose=poseAt(i),{r}=pose;
+    assert(Number.isFinite(r)&&(balloons?Math.abs(r-balloonFocus(i/60))<.0001:r>=3.5&&r<8),
+      `${name} frame ${i} unexpected lens focus ${r} m`);
+    if(i===0)first=pose;
+    measure(pose);
   }
   assert.ok(first.eye.distanceTo(old.eye)<.0001&&first.q.angleTo(old.q)<.0001,name+' seam');
+  if(balloons&&!blocking){
+    // Also check the faster portions of the independent flight in playback.
+    old=null;
+    for(let i=0;i<=balloonPeriod*60;i++)measure(poseAt(60*balloonTime(i/60)));
+  }
   assert.ok(maxSpeed<8&&maxPan<94,[name,maxSpeed,maxPan].join());
+  // The proof sheet renders elapsed time. Use the same clock as trip.js.
+  const seconds=balloons?balloonPeriod:48,rad=180/Math.PI;
+  for(let t=0;t<seconds;t++){
+    const {eye,q,r}=poseAt(60*(balloons?balloonTime(t):t));
+    const n=new T.Vector3(0,0,1).applyQuaternion(q),p=eye.clone().addScaledVector(n,-r);
+    list.push([t,[p.x,p.y,p.z,r,Math.atan2(n.x,-n.y)*rad,Math.asin(n.z)*rad]]);
+  }
   console.log(name,list.length,'seconds, fastest m/s and °/s',maxSpeed.toFixed(2),maxPan.toFixed(2));
   shots.push({name,list});
 }
@@ -49,7 +73,7 @@ try{
   for(const {name,list} of shots){
     const jpg=await page.evaluate(poses=>{
       const a=document.createElement('canvas'),view=document.getElementById('picture');
-      a.width=1440;a.height=1080;
+      a.width=1440;a.height=135*Math.ceil(poses.length/6);
       const c=a.getContext('2d');c.imageSmoothingQuality='high';
       poses.forEach(([t,pose],i)=>{
         window.renderTime(t,.254,pose);

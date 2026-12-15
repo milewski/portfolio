@@ -31,31 +31,33 @@ def handoff(doc,raw,ident,frame):
     return p,q
 
 
-def shipping_mesh(ob,entry,raw):
-    n=entry['count'];pos=entry['offset']
-    points=np.frombuffer(raw,'<f4',n*3,pos).reshape(-1,3)
-    normals=np.frombuffer(raw,'<f4',n*3,pos+12*n).reshape(-1,3)
-    color=np.frombuffer(raw,'u1',n*6,pos+24*n).reshape(-1,6)[:,:3].astype('f')/255.
-    faces=np.frombuffer(raw,'<u4',entry['length'],pos+30*n).reshape(-1,3)
-    mesh=b.data.meshes.new(entry['name'])
-    mesh.from_pydata(points.tolist(),[],faces.tolist());mesh.update()
-    mesh.normals_split_custom_set_from_vertices(normals.tolist())
-    for f in mesh.polygons:f.use_smooth=True
-    layer=mesh.color_attributes.new(name='Labels',type='FLOAT_COLOR',domain='POINT')
-    linear=np.where(color<.04045,color/12.92,((color+.055)/1.055)**2.4)
-    layer.data.foreach_set('color',np.column_stack((linear,np.ones(n,'f'))).ravel())
-    mat=paint(('ffffff',PIXEL,.0))
-    if not mat.node_tree.nodes.get('Freight'):
-        labels=mat.node_tree.nodes.new('ShaderNodeVertexColor')
-        labels.layer_name='Labels';labels.name='Freight'
-        mat.node_tree.links.new(labels.outputs['Color'],mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
-    mesh.materials.append(mat)
-    return attach('Cargo • '+entry['name'],ob,mesh,(0,0,0))
+def parcels():
+    """Append the town's editable panels, fasteners and original logo splines.
+
+    GPU vertices split on normal discontinuities. Importing those triangles
+    would turn every hard edge into a seam on the master. Keep the sculpt
+    and point paint intact until the portal publisher samples each socket.
+    """
+    glyphs={'Enamel · '+('<?php' if name=='PHP' else name) for name in FIRST}
+    crates={name+' • intermodal crate':[] for name in FIRST}
+    with b.data.libraries.load(str(CACHE/'studio/town.model.blend'),link=False,relative=True) as (src,dst):
+        dst.objects=[part for part in src.objects if ' · Crate · ' in part or
+                     part in glyphs or part.rsplit('.',1)[0] in glyphs]
+    for part in dst.objects:
+        if not part.parent or part.parent.name not in crates:continue
+        crates[part.parent.name].append(part)
+        for mat in part.data.materials:
+            mat['Circuit']=PIXEL
+            mat['Luminance']=0.
+    for name,parts in crates.items():
+        if not any(p.type=='MESH' for p in parts) or not any(p.type=='CURVE' for p in parts):
+            raise ValueError('Incomplete native freight assembly: '+name)
+    return crates
 
 
 def launchers():
     nodes=json.loads((CACHE/'world.json').read_text('utf8'))['nodes']
-    raw=(CACHE/'world.bin').read_bytes()
+    crates=parcels()
     data=(CACHE/'studio/town.reel').read_bytes()
     size=struct.unpack_from('<I',data)[0]
     doc=json.loads(data[4:4+size])
@@ -77,7 +79,9 @@ def launchers():
         socket['Collect']=t0
         socket['Accept']=t1
         socket['Language']=name
-        shipping_mesh(socket,nodes[ident],raw)
+        for part in crates[nodes[ident]['name']]:
+            socket.users_collection[0].objects.link(part)
+            part.parent=socket
         tau0=t1-t0
         x=s*(1.339+.173*(2-column))
         y=start.y

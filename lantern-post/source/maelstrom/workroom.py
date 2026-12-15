@@ -149,6 +149,7 @@ def stroke(parent,name,path,width,material,closed=False,at=origin,rot=origin,bev
         v.handle_left_type=v.handle_right_type='AUTO'
     obj=attach(b.data.objects.new(name,data),parent,at,rot)
     data.materials.append(material)
+    if not closed:obj.modifiers.new('Seal end rings','WELD').merge_threshold=.00001
     return obj
 
 def loop(parent,label,p,radius,w,mat,aspect=1.,rot=origin,n=12):

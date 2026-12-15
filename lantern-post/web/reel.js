@@ -3,10 +3,12 @@
 // constructs a crate or recomputes its path.
 import * as T from 'three';
 import {delivery} from './route.js';
+import {rotorTime} from './rotor.js';
 import {fitWhiskers} from './saddle.js';
 import {gate,ease,fastForward,villageDelta,pilotRoom,canoeBend} from './incident-score.js';
 import {isExpress,flinches,atShelter,shelterIn,shelterOut} from './express.js';
 import {swarmCues} from './swarm-score.js';
+import {balloonTime,balloonTrack} from './tailwind.js';
 const mod=(t,n)=>t-Math.floor(t/n)*n;
 const pos=new T.Vector3(),rot=new T.Quaternion(),size=new T.Vector3();
 export function parseReel(data,offset=0){
@@ -40,11 +42,9 @@ export function parseReel(data,offset=0){
   });
   return {...doc,tracks,frame:t=>Math.max(0,Math.min(length-1,t*doc.fps))};
 }
+import {unpack} from './cargo.js';
 export async function motionLibrary(){
-  const el=document.getElementById('actions');
-  const src=Uint8Array.fromBase64?Uint8Array.fromBase64(el.textContent):Uint8Array.from(atob(el.textContent),c=>c.charCodeAt(0));
-  el.remove();
-  const data=await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const data=await unpack('actions');
   const view=new DataView(data),animated={};
   for(let o=0;o<view.byteLength;){
     const size=view.getUint32(o,true),reel=parseReel(data,o+4);
@@ -66,10 +66,14 @@ function put(node,v,weight=1){
     const old=node.weights[j];node.weights[j]=old+(v[j+10]-old)*weight;
   }
 }
-export function acting(reel,objects){
-  return t=>{
+export function acting(reel,objects,layout=null){
+  // The offline sound recorder needs the same independent phase as the
+  // listener. Single-take inspections still read the original frames.
+  const flying=new Set(layout?reel.tracks.filter(tr=>balloonTrack(layout[tr.id]?.anim??[])):[]);
+  return (t,elapsed=t)=>{
     const at=reel.frame(t);
-    for(const tr of reel.tracks)put(objects[tr.id],tr.sample(at));
+    const sky=reel.frame(balloonTime(elapsed));
+    for(const tr of reel.tracks)put(objects[tr.id],tr.sample(flying.has(tr)?sky:at));
   };
 }
 
@@ -84,6 +88,8 @@ function timing(anim){
   return 0;
 }
 const swimmers=new Set(['duck','peck','skiff','row','grip','rowingHead']);
+const currentTracks=new Set(['duck','skiff','row','grip','minnow','petal']);
+const watchful=new Set(['whaleBlink','whaleLid','watch','marshalHead','swimFin']);
 const signalCrew=new Set(['marshalBody','marshalHead','baton']);
 const order=[1,3,4,2,0,5];
 const delta=new T.Quaternion(),identity=new T.Quaternion();
@@ -109,8 +115,12 @@ export function performanceDesk(town,motions,assets,paint,u){
   const attach=(tr,node)=>{
     const part=layout[tr.id],a=part?.anim;
     tr.actor=node;tr.clock=timing(a);tr.role=a?.[0];
+    tr.flight=balloonTrack(a??[]);
     tr.line=isExpress(tr.role);tr.acts=tr.line&&flinches(a);
     tr.canalside=swimmers.has(tr.role);
+    // Keep both pinions and the main drum on one clock as the paddles
+    // lose contact with the receding water.
+    tr.current=currentTracks.has(tr.role)||tr.role==='spin'&&layout[part.parent]?.name==='Sluice';
     tr.pilot=signalCrew.has(tr.role);
     tr.side=tr.role==='baton'?a[1]:0;
     tr.socket=tr.role==='freight'?order.indexOf(a[1]):-1;
@@ -230,13 +240,18 @@ export function performanceDesk(town,motions,assets,paint,u){
     return {play,runners,items};
   }
   const issue=cast(motions.cve),hive=cast(motions.bugs),ink=cast(motions.kraken);
-  function animate(t,dispatch,squall,cve,bugs,aspect,phase=0,pilot=null){
-    const current=squall?.swim??t;
+  function animate(t,dispatch,squall,cve,bugs,aspect,phase=0,pilot=null,canalLag=0){
+    const current=squall?.swim??(t-canalLag);
     const boat=delivery(current);
     if(squall)squall.handoff(boat);
     const street=loop.frame(mod(t+phase,48)),quay=loop.frame(mod(current,48));
+    const water=canalLag?loop.frame(mod(t+phase-canalLag,48)):street;
+    const awake=canalLag?loop.frame(mod(t,48)):quay;
     const post=loop.frame(mod(t+dispatch-.18,48));
-    const express=cve<0?street:loop.frame(mod(t+phase+fastForward(cve),48));
+    const sky=loop.frame(balloonTime(t+phase));
+    const extra=cve<0?0:fastForward(cve);
+    const express=extra?loop.frame(mod(t+phase+extra,48)):street;
+    const spin=extra?loop.frame(rotorTime(t+phase,extra,loop.fps)):street;
     // The cabin is the one object away from the dock that changes hands.
     // Ease to the closest matching cable cycle, then rejoin the normal one.
     let cable=street;
@@ -247,7 +262,10 @@ export function performanceDesk(town,motions,assets,paint,u){
     const assignment=boat.freight.order;
     for(const tr of daily){
       const node=tr.socket<0?tr.actor:cargo[assignment[tr.socket]];
-      const at=pilot&&tr.bind?loop.frame(pilot[tr.bind]):tr.line||tr.canalside?express:tr.clock===1?quay:tr.clock===2?post:tr.role==='tram'?cable:street;
+      const at=tr.flight?sky:pilot&&tr.bind?loop.frame(pilot[tr.bind]):tr.bind==='rotor'?spin:
+        canalLag&&tr.current?water:
+        canalLag&&watchful.has(tr.role)?awake:
+        tr.line||tr.canalside?express:tr.clock===1?quay:tr.clock===2?post:tr.role==='tram'?cable:street;
       put(node,tr.sample(at));
       if(tr.socket>=0)node.userData.aboard=tr.socket<boat.freight.loaded;
     }

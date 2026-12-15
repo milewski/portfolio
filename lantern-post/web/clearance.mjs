@@ -77,7 +77,7 @@ const streets=all.filter(a=>['River walls','The valley','The courier house','The
   'Parcel desk','Print shed','West • leaf 1','West • leaf -1','East • leaf 1','East • leaf -1','SQLite • dispatch ledger','Windmill sails','Machine room'].includes(a.o.name));
 streets.forEach(shape);
 const crossings=[...family('Vermilion bridge',false),...family('Spray walk')];
-const above=bridge.filter(a=>!['Hoof','ElePHPant • step','FrankenPHP • step','RabbitMQ • axle'].includes(a.o.name));
+const above=bridge.filter(a=>!['Hoof','ElePHPant • step','FrankenPHP • step','FrankenPHP • foreleg','FrankenPHP • hind leg','RabbitMQ • axle'].includes(a.o.name));
 const guards=family('Kite • printed guards'),board=family('Kite • flight deck'),instrument=family('Ferris • iron');
 const shop=family('Parcel desk'),hands=family('Ferris • soldering pincer').concat(family('Ferris • assembly pincer'));
 const pairs=[
@@ -106,6 +106,8 @@ const pairs=[
  ['north ferry',family('Spray walk'),raft],
  ['whale port',moby,family('Millwrights’ wharf')],
  ['flukes',family('Moby • flukes'),[...pilot,...cargo]],
+ ['marshal visor',pilot.filter(a=>a.o.name==='Traefik • paddle'),family('Traefik • watch the load')],
+ ['marshal wands',family('Traefik • paddle'),all.filter(a=>a.o.name==='Traefik • paddle'&&a.o.anim[1]===1)],
  ['hoist',pilot,cargo],['crane',pilot,family('Gantry turret')],['boats',moby,raft],['wildlife',raft,ducks],
  ['lane one',ollama,php],['lane two',ollama,rabbit],['lane three',php,rabbit],['rotor',mill,[...bridge,...signs,...red,...blue]],
  ['mill',tower,[...bridge,...signs,...blue,...red]],['signs',signs,bridge],['lifts',blue,red],
@@ -196,12 +198,39 @@ pairs.push(
 // shape keys. The paper monster lives above the viewport, in its own pass.
 const feathers=duo.filter(p=>p.o.feathers);
 pairs.push(['Duo wings',feathers,duo.filter(p=>['bag','crest','leg','foot','iris','lid','zip','tail'].includes(p.o.anim?.[1]))]);
-const subset=process.argv.find(a=>a.startsWith('only='))?.slice(5);
+const subset=process.argv.find(a=>a.startsWith('only='))?.slice(5)??(process.argv.includes('promenade')?'promenade':undefined);
 const include=new RegExp(subset||'');
 if(include.test('Duo airspace')){
   const neighbours=all.filter(a=>a.o.count&&!duo.includes(a));
   neighbours.forEach(shape);
   pairs.push(['Duo airspace',duo,neighbours.filter(a=>a.geo)]);
+}
+
+// Check the exported deck against the deformed flippers and cargo. The
+// crossing follows the sampled whale position, including the escape take.
+// node web/clearance.mjs 30 guide only=promenade
+let promenadeStep;
+if(subset&&include.test('promenade')){
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const {promenade}=await import('./promenade.js');
+  const payload=new Uint8Array(fs.readFileSync('../promenade.glb'));
+  const glb=await new GLTFLoader().parseAsync(payload.buffer,'');
+  const show=promenade(glb,{world:new T.Group(),names:[''],paint:new T.MeshBasicMaterial()});
+  const supports=[];
+  show.scene.traverse(node=>{
+    if(!node.isMesh)return;
+    const geo=node.geometry;
+    geo.boundsTree=new MeshBVH(geo,{maxLeafSize:12});
+    supports.push({o:{name:node.userData.name??node.name},geo,node,box:new T.Box3()});
+  });
+  const swimmer=all.find(a=>a.o.name==='Moby Dock').node,point=new T.Vector3();
+  promenadeStep=t=>{
+    const clock=kraken?inkCues(t,origin).scene:incident?origin+villageDelta(t):bugs?origin+t:t;
+    show.tick(clock,incident?t:-1,16/9,swimmer.getWorldPosition(point));
+    show.scene.updateMatrixWorld();
+  };
+  const traffic=[...moby,...pilot,...cargo,...guards,...board,...raft,...duo,...family('Canal angler')].filter(a=>a.geo);
+  pairs.push(['promenade',supports,traffic],['promenade tower',family('West bank • test bench'),traffic.concat(family('Gantry turret'))]);
 }
 if(subset)for(let j=pairs.length-1;j>=0;j--)if(!include.test(pairs[j][0]))pairs.splice(j,1);
 const selected=new Set(pairs.flatMap(([,a,b])=>a.concat(b)));
@@ -305,6 +334,17 @@ function sweptAirspace(){
 // recorded ear flinch with every walking pose, including both bridge turns.
 // The only additional moving part of the seated rider is the head, far
 // above the rim. Check the seat, boots and full rails as triangles.
+function deform(o){
+  if(o.deltas){
+    const pts=o.geo.attributes.position.array;
+    pts.set(o.basis);
+    for(let k=0;k<o.deltas.length;k++){
+      const weight=o.node.weights[k];if(!weight)continue;
+      const delta=o.deltas[k];for(let i=0;i<pts.length;i++)pts[i]+=weight*delta[i];
+    }
+    o.geo.boundsTree.refit();o.geo.boundsTree.getBoundingBox(o.geo.boundingBox);
+  }
+}
 function sweptEars(){
   const ears=green.filter(o=>o.o.anim?.[0]==='march'&&o.o.anim[1]==='ear');
   const stops=maestro.filter(o=>o.o.anim?.[0]==='rider').concat(
@@ -312,12 +352,13 @@ function sweptEars(){
   if(!play||ears.length!==2||!stops.some(o=>o.o.name==='Composer • allegro'))
     throw Error('Missing parade meshes or conflicting playback flags');
   const desk=playback(),town=take('town');
-  const cast=ears.map(({id,node,geo})=>{
+  const cast=ears.map(source=>{
+    const {id,node,geo}=source;
     const track=town.tracks.find(t=>t.id===id);
     const offsets=[];
     geo.computeBoundingSphere();
     const radius=geo.boundingSphere.center.length()+geo.boundingSphere.radius;
-    return {track,node,geo,offsets,radius};
+    return {track,node,geo,source,offsets,radius};
   });
   const unit=new T.Quaternion();
   for(let k=0;k<Math.round(duration*hz);k++){
@@ -327,29 +368,39 @@ function sweptEars(){
     for(const {track,node,offsets,radius} of cast){
       const base=track.sample(phase);
       const q=new T.Quaternion().fromArray(base,3).normalize().invert().multiply(node.quaternion);
-      if(node.position.distanceTo(new T.Vector3().fromArray(base))>.0001||
-         !node.scale.equals(new T.Vector3(1,1,1)))throw Error('Ear hinge moved');
-      // A point at radius R travels at most the chord of this rotation.
-      const reach=2*radius*Math.sin(.5*q.angleTo(unit));
-      offsets.push({at,reach,undo:new T.Matrix4().makeRotationFromQuaternion(q.invert())});
+      // At a subframe the two reduced key sets may differ slightly
+      // in translation too. Include that displacement in the actual
+      // relative matrix, not just in the broad phase.
+      const shift=new T.Vector3().fromArray(base).sub(node.position);
+      if(shift.length()>.002||!node.scale.equals(new T.Vector3(1,1,1)))throw Error('Ear hinge moved at '+at+'s by '+shift.length());
+      offsets.push({at,shift,chord:2*Math.sin(.5*q.angleTo(unit)),undo:new T.Matrix4().makeRotationFromQuaternion(q.invert())});
     }
   }
-  for(const a of cast)a.offsets.sort((a,b)=>b.reach-a.reach);
+  for(const a of cast)a.offsets.sort((a,b)=>b.chord-a.chord);
+  const shiftV=new T.Vector3(),inverseQ=new T.Quaternion();
   let checks=0;
   const relative=new T.Matrix4(),inverse=new T.Matrix4(),query=new T.Matrix4();
   for(let i=0;i<hz*48;i++){
     play(i/hz);
     for(const b of stops)b.node.updateWorldMatrix(true,false);
-    for(const {node,geo,offsets} of cast){
+    for(const {node,geo,source,offsets} of cast){
+      deform(source);
+      geo.computeBoundingSphere();
+      const radius=geo.boundingSphere.center.length()+geo.boundingSphere.radius;
+      inverseQ.copy(node.quaternion).invert();
       node.updateWorldMatrix(true,false);
       inverse.copy(node.matrixWorld).invert();
       for(const b of stops){
         relative.multiplyMatrices(inverse,b.node.matrixWorld);
-        const near=geo.boundsTree.closestPointToGeometry(b.geo,relative,{},null,0,offsets[0].reach+.0001);
+        const near=geo.boundsTree.closestPointToGeometry(b.geo,relative,{},null,0,offsets[0].chord*radius+.0021);
         if(!near)continue;
-        for(const {reach,at,undo} of offsets){
-          if(reach+.0001<near.distance)break;
+        for(const {chord,at,undo,shift} of offsets){
+          if(chord*radius+.0021<near.distance)break;
+          if(chord*radius+shift.length()+.0001<near.distance)continue;
           checks++;
+          shiftV.copy(shift).applyQuaternion(inverseQ);
+          undo.setPosition(0,0,0);
+          undo.setPosition(shiftV.applyMatrix4(undo));
           query.multiplyMatrices(undo,relative);
           if(geo.boundsTree.intersectsGeometry(b.geo,query))
             throw Error('Ear against '+b.o.name+' at walk '+i/hz+' s and scare '+at+' s');
@@ -379,16 +430,9 @@ for(let sample=Math.ceil(from*hz);sample<hz*to;sample++){
   }else if(play)play(t);
   else advance(rigs,t);
   all[0].node.updateMatrixWorld();
+  if(promenadeStep)promenadeStep(t);
   for(const o of selected){
-    if(o.deltas){
-      const pts=o.geo.attributes.position.array;
-      pts.set(o.basis);
-      for(let k=0;k<o.deltas.length;k++){
-        const weight=o.node.weights[k];if(!weight)continue;
-        const delta=o.deltas[k];for(let i=0;i<pts.length;i++)pts[i]+=weight*delta[i];
-      }
-      o.geo.boundsTree.refit();o.geo.boundsTree.getBoundingBox(o.geo.boundingBox);
-    }
+    deform(o);
     o.box.copy(o.geo.boundingBox).applyMatrix4(o.node.matrixWorld);
   }
   for(const [label,a,b] of pairs){

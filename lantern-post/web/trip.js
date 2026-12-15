@@ -3,6 +3,7 @@ import {airmail} from './route.js';
 import {whaleCamera,gateCamera,swingAcross} from './lock-camera.js';
 import {languages} from './freight.js';
 import {navigation} from './lens.js';
+import {balloonTime} from './tailwind.js';
 import {switches} from './switches.js';
 import {devTools} from './developer.js';
 const $=id=>document.getElementById(id);
@@ -11,6 +12,8 @@ const rad=a=>a*Math.PI/180;
 const ease=t=>t<.5?4*t*t*t:1-4*(1-t)**3;
 const cut=t=>Math.max(0,Math.min(1,t));
 const mix=(a,b,x)=>a+(b-a)*x;
+
+import {toyChoices} from './toys.js';
 
 export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,target,u,paint,names,home,framing,lensAngle,mark,resize,clock}){
   const canvas=renderer.domElement,quiet=matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,10 +27,10 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
     ['FrankenPHP','paradeIcon'],
     ['Moonlander','keyboardIcon',-10.15,-4.166,1.897,1.83,186,89.8],
     ['Ferris','droneIcon',-7.836,-4.071,2.237,2.984,9.5,24],
-    ['Test bench','benchIcon',-14.375,-5.722,2.561,4.342,9,26],
-    ['RTX 5090','gpuIcon',-13.49,-5.41,2.583,2.174,9,17],
-    ['Crosshair','boardIcon',-15.326,-5.597,2.763,2.864,9,8],
-    ['Keychron K8','keyboardIcon',-13.617,-6.051,2.082,1.855,0,77],
+    ['Workstation','benchIcon',-12.745,-5.286,2.193,4.58,-61,19],
+    ['RTX 5090','gpuIcon',-12.869,-5.193,2.113,1.583,-82,14],
+    ['Crosshair','boardIcon',-12.797,-5.074,2.792,1.822,-84,8],
+    ['Keychron K8','keyboardIcon',-13.012,-5.286,1.419,1.528,-91.35,8.5],
     ['Android','marketIcon',6.553,-5.914,1.612,4.823,-15,14],
     ['Exchange','coinIcon',-9.401,-2.701,4.528,7.863,11,5],
     ['PyTorch','workshopIcon',11.047,-2.936,4.626,2.284,-16,7],
@@ -38,13 +41,39 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
     ['GitHub & Ollama','trailIcon'],['RabbitMQ','trailIcon'],['PHP balloon concert','trailIcon'],
     ['Leaping koi','fishIcon',-1.626,-5.139,.526,5.467,8.3,23.68],
     ['Waterfall','fallsIcon',.859,8.803,2.037,7.481,-13.6,21.76],
-    ['Waterwheel','wheelIcon',4.857,-3.57,1.281,5.492,-39.42,22.3],
+    ['Waterwheel','wheelIcon',4.64,-4.37,1.327,5.492,-38,22.3],
     ['Lost cargo','cargoIcon',1.62,-6.199,0,4.31,3,63],['Duolingo','duoIcon'],
     ['Raspberry Pi','recordIcon',8.115,-3.332,3.057,4.143,-8,13],
     ['Concert organ','organIcon',2.966,3.218,3.717,4.623,15,17.9],
-    ...locks.gates.map(g=>[names[g.id],'portalIcon'])
+    ...locks.gates.map(g=>[names[g.id],'portalIcon']),
+    ['Promenade','bridgeIcon',.05,-15.623,2.391,6.35,8,18],
+    ['Mini Me','walkIcon',-11.58,-17.468,2.128,2.177,157,17],
+    ['Design quay','monitorIcon',18.04,-7.89,6.2585,3.25,-99,24]
   ];
-  const haven=stops.length-locks.gates.length;
+  const haven=stops.findIndex(s=>s[1]==='portalIcon');
+  const printer=21,terrace=35;
+  const meet=()=>clock.excursion?.start('walk');
+  $('beginStroll').onclick=meet;
+  $('meet').onclick=meet;
+  const isGate=id=>id>=haven&&id<haven+locks.gates.length;
+  const printNames=new Map();
+  for(const {kind,label} of toyChoices){
+    const icon={car:'toyCar',ship:'toyShip',rocket:'toyRocket'}[kind];
+    const short={car:'Drive',ship:'Sail',rocket:'Launch'}[kind];
+    printNames.set(label,kind);
+    for(const id of ['expedition','workshop']){
+      const b=document.createElement('button');
+      b.dataset.print=kind;
+      b.innerHTML='<svg><use href="#'+icon+'"/></svg>'+(id==='workshop'?short:label);
+      b.title='Print and play · '+label;
+      b.onclick=()=>clock.excursion?.start(kind);$(id).append(b);
+    }
+  }
+  const droneButton=document.createElement('button');
+  droneButton.innerHTML='<svg><use href="#droneIcon"/></svg>Fly';
+  droneButton.title='Build and fly the drone';
+  droneButton.onclick=()=>clock.flight?.build();
+  $('workshop').prepend(droneButton);
   const gateIndex=id=>locks.gates.findIndex(g=>g.id===id);
   const gateKeys=['[',']'];
   let inside=false,gateSize=null;
@@ -55,9 +84,9 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
   const dollyQ=new T.Quaternion(),dollyEye=vec(),dollyAim=vec();
   const walkPose={eye:dollyEye,aim:dollyAim};
   function alongLane(index){
-    // The four walks and Duo use the street clock. All five shots are
-    // recorded in Blender, including room for other riders to pass.
-    const t=(clock.t+clock.phase)%48;
+    // Sample PHP's camera at exactly the same frame as the balloon fan.
+    const time=clock.t+clock.phase;
+    const t=index===2?balloonTime(time):time%48;
     const pose=dolly.tracks[index].sample(dolly.frame(t<0?t+48:t));
     const radius=pose[10]??[3.958,4.345,5.317,4.36,4.94][index];
     dollyEye.fromArray(pose);dollyQ.fromArray(pose,3).normalize();
@@ -160,8 +189,8 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
   const stopEls=stops.map(([name,icon],i)=>{
     const button=document.createElement('button');
     button.innerHTML='<svg><use href="#'+icon+'"/></svg>'+name+(i===duo?'<kbd>Y</kbd>':i===cargo?'<kbd>W</kbd>':i<walk+3?'<kbd>'+(i>=walk?'↝':extraKeys[i-10]??i)+'</kbd>':'');
-    if(i>=haven)button.innerHTML+='<kbd>'+gateKeys[i-haven]+'</kbd>';
-    button.onclick=()=>{travel(i);if(i>=haven||byDesk())canvas.focus({preventScroll:true})};$('stops').append(button);return button;
+    if(isGate(i))button.innerHTML+='<kbd>'+gateKeys[i-haven]+'</kbd>';
+    button.onclick=()=>{travel(i);if(isGate(i)||byDesk())canvas.focus({preventScroll:true})};$('stops').append(button);return button;
   });
   function routeList(open){
     routes.hidden=!open;$('scene').setAttribute('aria-expanded',open);
@@ -175,12 +204,17 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
     framing.desk=isFollowShot(selected);
     captureKeys(false);
     framing.parade=selected===march;
+    framing.balloon=selected===24;
     $('where').textContent=stops[selected][0];
-    if(selected===7){
+    $('workshop').hidden=selected!==printer;
+    $('meet').hidden=selected!==terrace;
+    if(selected===printer)canvas.setAttribute('aria-description','Print a vehicle using the four buttons above the toolbar.');
+    else if(selected===terrace)canvas.setAttribute('aria-description','Click Mini Me or press Enter to walk the village.');
+    else if(selected===7){
       canvas.setAttribute('aria-description',keepsake.opened?
         'A pocket watch holds a portrait of Milewski. Enter closes it. Escape returns to Beacon hill.':
         'Press Enter to inspect the pocket watch on the desk.');
-    }else if(selected>=haven){
+    }else if(isGate(selected)){
       canvas.setAttribute('aria-description',inside?
         'Looking into Digital Haven. Click the city or press Escape to step back to the arch.':
         'Click the portal or press Enter to look through the arch into Digital Haven.');
@@ -191,14 +225,15 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
   }
   function makePose(x,y,z,d,yaw,tilt){
     const aim=vec(x,y,z),a=rad(yaw),b=rad(tilt);
-    if(selected===9)d*=Math.max(1,1.16/cam.aspect);
+    if(selected===36)d*=Math.max(1,1.46/cam.aspect);
+    else if(selected===9)d*=Math.max(1,1.16/cam.aspect);
     else if([10,11,12,14,15,16,19,cargo].includes(selected))d*=Math.max(1,1.346/cam.aspect);
-    else if(selected<haven&&selected!==18&&selected!==4&&cam.aspect<1)d*=Math.min(1.43,Math.pow(1/cam.aspect,.4));
+    else if(!isGate(selected)&&selected!==18&&selected!==4&&cam.aspect<1)d*=Math.min(1.43,Math.pow(1/cam.aspect,.4));
     return {aim,eye:aim.clone().addScaledVector(vec(Math.sin(a)*Math.cos(b),-Math.cos(a)*Math.cos(b),Math.sin(b)),d)};
   }
   function destination(){
     if(selected===0)return home;
-    if(selected>=haven){
+    if(isGate(selected)){
       const gate=locks.gates[selected-haven];
       return makePose(...gateCamera(clock.display??clock.t,cam.aspect,gate.side,inside,
         lensAngle(2,0),gate.x,gate.root.position.y));
@@ -217,6 +252,7 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
     return makePose(...stops[selected].slice(2));
   }
   function startTrip(to=null){
+    orbit.manual=false;
     nav.cancel();
     const aim=orbit.target.clone(),eye=cam.position.clone();
     // Spherical interpolation keeps long moves from cutting through the water.
@@ -252,8 +288,8 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
     examining=false;watchSize=null;
     keepsake.set(false,true);
     tracked=null;selected=(i+stops.length)%stops.length;follow=selected===4||selected===6||isFollowShot(selected);
-    inside=selected>=haven&&lean;
-    gateSize=selected>=haven?[innerWidth,innerHeight]:null;
+    inside=isGate(selected)&&lean;
+    gateSize=isGate(selected)?[innerWidth,innerHeight]:null;
     if(selected===6)clock.dispatch=-clock.t;
     locationLabel();startTrip();
   }
@@ -286,7 +322,7 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
       const t=quiet.matches?1:cut((now-trip.start)/989),s=ease(t),v=dest.eye.clone().sub(dest.aim);
       framing.blend=trip.portrait*(1-s);
       framing.keys=mix(trip.keys,selected===18?1:0,s);
-      framing.lock=mix(trip.lock,selected>=haven&&!inside&&!trip.to?1:0,s);
+      framing.lock=mix(trip.lock,isGate(selected)&&!inside&&!trip.to?1:0,s);
       const da=Math.atan2(v.x,-v.y)-trip.a;
       const canal=gateSize&&swingAcross(trip,dest);
       const a=trip.a+(canal?da:Math.atan2(Math.sin(da),Math.cos(da)))*s;
@@ -343,7 +379,7 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
   // IME composition, Tab navigation or input fields.
   addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
-       clock.flight?.active||!orbit.enabled||!routes.hidden||dev.open||
+       clock.flight?.active||clock.excursion?.active||!orbit.enabled||!routes.hidden||dev.open||
        e.target.closest('button,input,select,textarea,[contenteditable]'))return;
     if(!writing&&(!byDesk()||e.key!=='Enter'||e.repeat))return;
     if(writing&&e.key==='Tab'){captureKeys(false);return}
@@ -359,14 +395,14 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
     if(writing&&e.target!==canvas&&!mode.contains(e.target))captureKeys(false);
   },true);
   addEventListener('keydown',e=>{
-    if(clock.flight?.active||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+    if(clock.flight?.active||clock.excursion?.active||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
     if(e.key==='Escape'&&!routes.hidden){routeList(false);$('scene').focus();return}
     if(e.code==='Space'&&!e.target.closest('input,#routes button,#startEvent button')){e.preventDefault();$('play').click()}
     if(e.key.toLowerCase()==='l')$('clock').click();
     if(e.target.closest('input'))return;
-    if(e.key==='Enter'&&(selected===7||selected>=haven)&&!e.target.closest('button,select,textarea,[contenteditable]')&&!dev.open&&routes.hidden&&orbit.enabled){
+    if(e.key==='Enter'&&(selected===7||selected===terrace||isGate(selected))&&!e.target.closest('button,select,textarea,[contenteditable]')&&!dev.open&&routes.hidden&&orbit.enabled){
       e.preventDefault();
-      if(selected===7)inspectWatch();else inspectGate(selected-haven);
+      if(selected===7)inspectWatch();else if(selected===terrace)meet();else inspectGate(selected-haven);
       return;
     }
     if(e.key==='Escape'&&inside&&!dev.open&&routes.hidden&&orbit.enabled){travel(selected);return}
@@ -422,7 +458,10 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
       if(id){
         const tech=names[id],ready=tech==='Drone'||tech==='ESP32'||tech==='Ferris';
         const gate=gateIndex(id);
-        tip.textContent=gate>=0?tech+(inside&&selected===haven+gate?'  ·  Step back':'  ·  Look inside'):
+        tip.textContent=tech==='Mini Me'?'Mini Me  ·  Click to walk':
+          tech==='Snapmaker U1'?'Snapmaker U1  ·  Choose a print':
+          printNames.has(tech)?tech+'  ·  Click to play':
+          gate>=0?tech+(inside&&selected===haven+gate?'  ·  Step back':'  ·  Look inside'):
           id===keepsake.id?keepsake.label:(tech==='Ferris'?'Rust · Ferris':tech)+(ready?'  ·  Click to fly':followTarget.has(tech)&&selected!==followTarget.get(tech)?'  ·  Click to follow':'');
         tipWidth=tip.offsetWidth;position();
       }
@@ -451,6 +490,9 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
             captureKeys(true);mark();return;
           }
           if(writing)captureKeys(false);
+          if(name==='Mini Me'){meet();return}
+          if(name==='Snapmaker U1'){travel(printer);return}
+          if(printNames.has(name)){clock.excursion.start(printNames.get(name));return}
           if(gate>=0){inspectGate(gate);return}
           if(hit.tech===keepsake.id||(!hit.tech&&e.pointerType==='touch'&&keepsake.near(hit.point))){inspectWatch();return}
           if(followTarget.has(name)){travel(followTarget.get(name));return}
@@ -463,13 +505,14 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
   canvas.addEventListener('pointercancel',()=>{down=null;clearPick()});
   canvas.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')clearPick()});
   orbit.addEventListener('start',()=>{
+    orbit.manual=true;
     tracked=null;follow=false;clearPick();
     // OrbitControls starts on pointer-down, even on a second short tap.
     // Wait for movement before abandoning the approach to the desk.
     if(!watchSize&&!gateSize)trip=null;
   });
   const nav=navigation({renderer,cam,orbit,target,lensAngle,quiet,mark,
-    onWheel(){if(writing)captureKeys(false);trip=null;gateSize=watchSize=null;follow=false;clearPick()},
+    onWheel(){orbit.manual=true;if(writing)captureKeys(false);trip=null;gateSize=watchSize=null;follow=false;clearPick()},
     onAnchor:startTracking,
     onPoint(pose,hit){
       if(hit.z<7&&['ZSA Moonlander','Unsloth'].includes(names[hit.tech]))return;

@@ -34,7 +34,8 @@ def check(scene):
     shape = cage.data.shape_keys
     assert shape.use_relative and shape.animation_data.action
     assert list(shape.key_blocks.keys()) == [
-        'Basis', 'Play the high note', 'Find the bass', 'Curl to starboard', 'Curl to port']
+        'Basis', 'Play the high note', 'Find the bass', 'Curl to starboard', 'Curl to port',
+        'Tuck the tip', 'Reach for the baton']
     mesh = bmesh.new()
     try:
         mesh.from_mesh(cage.data)
@@ -69,7 +70,7 @@ def check(scene):
     for o, pose in start.items():
         assert max(abs(x) for row in pose - o.matrix_world for x in row) < .0001, o.name
     scene.frame_set(1)
-    print('March verified, five strides, two conducting arms, four trunk poses and a closed 240-frame loop')
+    print('March verified, five strides, two conducting arms, six trunk poses and a closed 240-frame loop')
 
 
 if __name__ == '__main__':
