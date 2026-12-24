@@ -1,0 +1,38 @@
+# Keep the authored sources portable and the generated assets byte-exact.
+* -text
+*.md text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+SHA256SUMS text eol=lf
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.bin filter=lfs diff=lfs merge=lfs -text
+*.reel filter=lfs diff=lfs merge=lfs -text
+*.dat filter=lfs diff=lfs merge=lfs -text
+*.wav filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+*.webp filter=lfs diff=lfs merge=lfs -text
+# These images also work in a checkout with smudging disabled.
+/lantern-post-banner.png -filter -diff -merge -text
+/portraits/81-night-ferry.png -filter -diff -merge -text
+/portraits/07-unsloth.png -filter -diff -merge -text
+/unsloth.webp -filter -diff -merge -text
+/php-balloons-canal.png -filter -diff -merge -text
+/github-ollama.webp -filter -diff -merge -text
+/php-balloons.webp -filter -diff -merge -text
+/duolingo.webp -filter -diff -merge -text
+/duolingo-flight.png -filter -diff -merge -text
+/composer-frankenphp.webp -filter -diff -merge -text
+/composer-frankenphp-parade.png -filter -diff -merge -text
+# The print-shop source and export are small enough to keep in Git.
+/print-shop.blend -filter -diff -merge -text
+/print-shop.glb -filter -diff -merge -text

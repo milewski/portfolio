@@ -1,0 +1,90 @@
+// Listen at the output of the real Web Audio graph. Exercise focus movement,
+// ambience-only and ordinary mixes, story clocks and flight telemetry.
+import {chromium} from 'playwright';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+const has=k=>process.argv.includes('--'+k),folder=fileURLToPath(new URL('../studies/',import.meta.url));
+const base=has('local')?'http://localhost:4788/':new URL(has('trial')?'../studies/working.html':'../lantern-post.html',import.meta.url).href;
+const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist']});
+const issues=[];
+try{
+  const p=await b.newPage({viewport:{width:1184,height:666},reducedMotion:'no-preference'});
+  p.on('pageerror',e=>{console.error(e);issues.push(e.message)});
+  p.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(0,512));issues.push(m.text().slice(0,512))}});
+  p.on('request',r=>{if(!r.url().startsWith(base))issues.push(r.url().slice(0,120))});
+  const open=async tags=>{
+    await p.goto(base+'?'+tags);
+    await p.waitForSelector('html[data-ready=true]',{timeout:16000});
+  };
+  const state=()=>p.evaluate(()=>soundStatus());
+  const shot=tag=>p.screenshot({path:folder+'listen-'+tag+'.png'});
+  const key=s=>p.keyboard.press(s);
+  const click=id=>p.locator('#'+id).click({timeout:2300});
+  const wait=async fn=>{
+    try{await p.waitForFunction(fn,null,{timeout:5300})}
+    catch(e){console.error(await state());throw e}
+  };
+  const set=async(name,level)=>p.locator('[data-bus='+name+']').evaluate((el,l)=>{el.valueAsNumber=l;el.dispatchEvent(new Event('input',{bubbles:true}))},level);
+  const loop=(s,id)=>s.loops.find(x=>x[0]===id);
+  const pause=dt=>p.waitForTimeout(dt);
+  await open('build=0.1');
+  await key('n');
+  await wait(()=>soundStatus().ready&&soundStatus().active&&soundStatus().rms>.001);
+  await pause(146);
+  await shot('printer');
+  const near=await state();
+  assert.ok(near.enabled);assert.ok(loop(near,'stepper')[1]>.04);assert.ok(!near.ambient);
+  console.log('Sound, RMS, sources',near.rms,near.loops.map(c=>c[0]));
+  await click('natureOnly');await pause(481);await shot('mix');
+  const quiet=await state();
+  assert.ok(quiet.ambient);assert.ok(quiet.loops.length>=4&&quiet.loops.every(l=>['nature','water'].includes(l[5])));
+  assert.ok(quiet.stage.supported&&quiet.stage.headphones);
+  assert.ok(quiet.stage.emitters.some(e=>e.model==='HRTF'));
+  assert.ok(await p.locator('[data-bus=steps]').isDisabled());
+  assert.ok(await p.locator('[data-bus=water]').isEnabled());
+  assert.ok(quiet.rms>.001);
+  await set('nature',55);assert.equal((await state()).volume.nature,.55);
+  await key('Escape');assert.equal(await p.evaluate(()=>droneStatus().mode),'build');
+  await key('Escape');await wait(()=>droneStatus().mode==='off');
+  await key('b');await wait(()=>incidentStatus().age>.18);
+  const incident=await p.evaluate(()=>incidentStatus());
+  assert.ok(incident.story==='bugs'&&incident.offset>0&&incident.audible===false);
+  assert.ok((await state()).ambient);
+  await key('n');await click('natureOnly');await key('Escape');
+  await wait(()=>incidentStatus().audible&&incidentStatus().age>.4);await key('Escape');
+  await key('s');await pause(402);
+  assert.ok((await state()).rms<.0001);assert.equal((await state()).active,false);
+  await key('s');await wait(()=>soundStatus().rms>.002);
+  await key('Space');await pause(495);
+  assert.ok((await state()).rms<.0002);
+  await key('Space');await wait(()=>soundStatus().rms>.001);
+  await key('p');await wait(()=>droneStatus().mode==='free');
+  await pause(486);
+  const hover=await state();
+  await p.keyboard.down('Space');await p.keyboard.down('w');await p.keyboard.down('e');
+  await pause(778);const climbing=await state();
+  await p.keyboard.up('e');await p.keyboard.up('w');await p.keyboard.up('Space');
+  const rpm=(s,k='L')=>loop(s,'rotor'+k)?.[3];
+  assert.ok(rpm(climbing)>rpm(hover)+.125);
+  assert.ok(rpm(climbing)>rpm(climbing,'R')+.056);
+  assert.ok(loop(climbing,'wind')[1]>loop(hover,'wind')[1]);
+  console.log('Hover, climbing, turning rates',rpm(hover),rpm(climbing),rpm(climbing,'R'));
+  await p.keyboard.down('s');await pause(421);assert.ok((await state()).enabled);await p.keyboard.up('s');
+  await click('radioSound');await pause(375);assert.ok((await state()).rms<.00012);
+  await click('radioSound');await wait(()=>soundStatus().rms>.003);
+  await click('radioMix');await shot('radio');
+  await set('air',0);assert.equal((await state()).volume.air,0);await set('air',69);
+  await key('Escape');await key('h');await wait(()=>soundStatus().takes.includes('home'));
+  await key('Escape');await open('ambience&view=10&t=1.24');
+  await click('sound');await wait(()=>soundStatus().ambient&&soundStatus().rms>.001);
+  const night=await state();await key('l');await pause(1445);
+  assert.ok(loop(await state(),'reeds')[1]>loop(night,'reeds')[1]);
+  assert.ok(await p.evaluate(()=>incidentStatus().watched>1),'Audio-only must leave automatic encounter timers alone');
+  await p.setViewportSize({width:363,height:725});
+  await click('soundMix');await shot('phone');await click('mixClose');
+  await key('p');await wait(()=>droneStatus().mode==='free');await shot('touch');
+  await click('radioMix');await shot('touchMix');await click('mixClose');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.deepEqual(issues,[]);
+  console.log('Mixer, muting, pause, ambience over an encounter, flight, narrow display and night passed.');
+}finally{await b.close()}

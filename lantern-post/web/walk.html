@@ -1,0 +1,38 @@
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;visibility:hidden"><defs>
+  <symbol id="walkIcon" viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="2"/><path d="m5 11 2-3 5-1 3.5 4h3m-7-3L10 14l5 2 1 5m-6-7-2 5-3 2"/></symbol>
+  <symbol id="foldIcon" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/></symbol>
+  <symbol id="waveHand" viewBox="0 0 24 24"><path d="M13 7V4c0-2 3-2 3 0l.1 6 1.6-3.6c.9-1.9 3.5-.7 2.8 1.2L19 14c-1 5.5-3.2 7.3-7 7.3-3 0-4.7-1.7-6.1-4.2L3 12.9c-1-1.8 1-3.1 2.4-1.9l2.1 2-2.1-6.3C4.9 5 7.3 4.3 8 5.9l1.6 3.8-.3-5.9c-.1-2.2 2.8-2.3 3.1-.3l.7 6.1"/></symbol>
+</defs></svg>
+<section id="stroll" hidden aria-label="Explore on foot">
+  <div id="walking" class="glass">
+    <button id="walkAtlas" aria-label="Walking routes" aria-controls="atlas" aria-expanded="false" title="Walking routes · G"><svg><use href="#foldIcon"/></svg></button>
+    <div><strong id="walkWhere">West terrace</strong><span id="walkState" role="status">Setting out</span></div>
+    <i class="split"></i>
+    <button id="walkSound" aria-label="Sound"><svg><use href="#quietIcon"/></svg></button>
+    <button id="walkLeave" aria-label="Leave walk" title="Return to village · Esc"><svg><use href="#crossIcon"/></svg></button>
+  </div>
+  <div id="atlas" class="glass" hidden aria-label="Guided walks">
+    <header><strong>Walking routes</strong><button id="atlasClose" aria-label="Close walking routes"><svg><use href="#crossIcon"/></svg></button></header>
+    <svg id="footMap" viewBox="-17 -7 34 29" aria-label="Village footpaths">
+      <g transform="scale(1,-1)">
+        <path id="mapEast" d="M5 5H14V-5.6H5V.9H4V2H5Z"/>
+        <use href="#mapEast" transform="scale(-1,1)"/>
+        <path d="M-4 -19.1Q-2 -17.75 1.5 -18.85T3 -21.23H-5Z"/>
+        <path class="roads" d="M-5.53 1.39H5.7 M-4.4 4.9H4.9M-12.6 -15.6H12.6M-11.58 -17.12V-15.6M0 -15.6V-19.53M10.54 -15.6V-5.23H14.38V4.72H-14.1V-5.13L-10.54 -10.54V-15.6M-5.3 4.82V-3.4M5.98 4.9V1.39"/>
+        <path id="mapTrail" d=""/>
+        <g id="mapStops"></g>
+        <g id="atFoot"><circle r="1.31"/><circle r=".63"/></g>
+      </g>
+    </svg>
+    <div id="guidedStops"></div>
+    <button id="haltWalk" hidden><svg><use href="#pauseIcon"/></svg>Stop here</button>
+    <p>Choose a stop or tap the path. Move to take over.</p>
+  </div>
+  <div class="glass" id="walkBar">
+    <span class="move"><kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Run</span><i class="split"></i>
+    <button id="walkCamera" title="Change view · C"><svg><use href="#cameraIcon"/></svg><span>Follow</span><kbd>C</kbd></button>
+    <button id="walkHello" title="Wave · Space"><svg><use href="#waveHand"/></svg>Wave</button>
+    <button id="walkHome" title="Walk back to the bench · H"><svg><use href="#houseIcon"/></svg>Bench</button>
+  </div>
+  <button id="pacePad" aria-label="Drag to walk or run" class="glass"><i></i></button>
+</section>

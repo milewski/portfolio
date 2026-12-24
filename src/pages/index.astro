@@ -1,0 +1,61 @@
+---
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import PortfolioCanvas from '../components/PortfolioCanvas';
+import worldLayoutData from '../data/world-layout.json';
+import { stories } from '../data/stories';
+import { isWorldLayout } from '../lib/world';
+import type { WorldAssetMap } from '../lib/world';
+
+const sourceImages = import.meta.glob('../../images/world/**/*.png', {
+	eager: true,
+	import: 'default',
+}) as Record<string, ImageMetadata>;
+const sourceImagesByAsset = new Map<string, { path: string; image: ImageMetadata }>();
+
+for (const [path, image] of Object.entries(sourceImages)) {
+	const marker = '/images/world/';
+	const markerIndex = path.indexOf(marker);
+	if (markerIndex < 0) throw new Error(`World artwork path "${path}" is outside images/world.`);
+	const asset = path.slice(markerIndex + marker.length).replace(/\.png$/i, '');
+	const existing = sourceImagesByAsset.get(asset);
+	if (existing) {
+		throw new Error(`World asset "${asset}" is duplicated by "${existing.path}" and "${path}".`);
+	}
+	sourceImagesByAsset.set(asset, { path, image });
+}
+
+const assets: WorldAssetMap = Object.fromEntries(
+	await Promise.all(
+		Array.from(sourceImagesByAsset, async ([asset, source]) => {
+			const optimized = await getImage({ src: source.image, format: 'webp', quality: 84 });
+			return [asset, {
+				url: optimized.src,
+				width: source.image.width,
+				height: source.image.height,
+			}];
+		}),
+	),
+);
+
+if (!isWorldLayout(worldLayoutData, stories, assets)) {
+	throw new Error('The production world layout is invalid or does not match its stories and assets.');
+}
+
+const worldLayout = worldLayoutData;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="description" content="An explorable isometric tiny world of Rafael Milewski’s software, infrastructure, hardware, AI, design, and open-source work." />
+		<meta name="theme-color" content="#bfe9f5" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Tiny World Field Notes · Rafael Milewski</title>
+	</head>
+	<body>
+		<PortfolioCanvas stories={stories} layout={worldLayout} assets={assets} client:load />
+	</body>
+</html>
