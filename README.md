@@ -1,6 +1,6 @@
 # Lantern Post
 
-[Play Lantern Post](https://milewski-lantern-post.rafael250098.chatgpt.site) · [Village guide and controls](lantern-post/README.md) · [Blender models](lantern-post/README.md#work-in-blender) · [Films and artwork](lantern-post/README.md#finished-media)
+[Play Lantern Post](https://milewski.github.io/) · [Village guide and controls](lantern-post/README.md) · [Blender models](lantern-post/README.md#work-in-blender) · [Films and artwork](lantern-post/README.md#finished-media)
 
 ![Lantern Post, a workshop village on two sides of a canal](lantern-post/lantern-post-banner.png)
 
@@ -24,19 +24,13 @@ At the far end of the canal, the red bridge opens onto Digital Haven. Look throu
 
 ### Take the controls
 
-[Walk the promenade](https://milewski-lantern-post.rafael250098.chatgpt.site/?walk) · [Fly through a portal](https://milewski-lantern-post.rafael250098.chatgpt.site/?gate=west) · [Visit the design studio](https://milewski-lantern-post.rafael250098.chatgpt.site/?view=36) · [Launch the rocket](https://milewski-lantern-post.rafael250098.chatgpt.site/?toy=rocket)
+[Walk the promenade](https://milewski.github.io/?walk) · [Fly through a portal](https://milewski.github.io/?gate=west) · [Visit the design studio](https://milewski.github.io/?view=36) · [Launch the rocket](https://milewski.github.io/?toy=rocket)
 
 Choose a build at the Snapmaker U1, follow RabbitMQ to Ferris’s electronics bench and take the controls. In orbit, survey seven ports or press **R** to splash down in the village. The lake slowly fills back up around the stranded boats.
 
 ### Local preview
 
-Use Node.js and Git LFS. From the root of the `lantern-post` branch, you only need the standalone HTML file to explore the village.
-
-```sh
-git lfs install --local
-git lfs pull --include="lantern-post/lantern-post.html"
-node lantern-post/web/local.mjs 4788
-```
+Save the [standalone HTML](https://github.com/milewski/portfolio/releases/download/lantern-post-2026-12-24/lantern-post.html) as `lantern-post/lantern-post.html` in a checkout of the `lantern-post` branch. Open it directly or run `node lantern-post/web/local.mjs 4788` from the repository root.
 
 [Type with Unsloth](http://localhost:4788/?view=18&type) or [inspect the split keyboard](http://localhost:4788/?view=9). At either desk view, press **Enter** to type and **Esc** to release the keyboard. **I** brings you back to the desk from the village.
 

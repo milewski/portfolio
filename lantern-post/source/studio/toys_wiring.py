@@ -69,30 +69,63 @@ def pcb(host,name,xyz,angle=0,scale=1):
     return unit
 
 
+def roadster(car):
+    centre_y, board_z, scale = .019, .326, .9
+    slab('Radio mounting tray', car, (0,centre_y,.32), (.211,.177,.012), NIGHT, .004)
+    road = pcb(car, 'RoadsterKit', (0,centre_y,board_z), scale=scale)
+    road.rotation_mode = 'QUATERNION'
+    road.rotation_quaternion = Quaternion(Z,pi)
+    to_board = Matrix.LocRotScale(road.location, road.rotation_quaternion, road.scale).inverted()
+    for side in (-1,1):
+        pin_x = side*.093*scale
+        for end in (-1,1):
+            cylinder('Radio standoff', car, (pin_x,centre_y+end*.065*scale,.328),
+                     .0075,.008,alloy(GOLD),12)
+            socket_y = -.205 if end<0 else .194
+            slab('Chassis socket', car, (side*.095,socket_y,.221),
+                 (.025,.026,.022), INK, .003)
+            path = [(pin_x,centre_y+end*.0475*scale,board_z+.044*scale),
+                    (pin_x+side*.019,centre_y+end*.067,.379),
+                    (side*.122,centre_y+end*.112,.332),
+                    (side*.12,socket_y-end*.035,.265),
+                    (side*.095,socket_y,.234)]
+            colour = LEADS[(side+1)+int(end>0)]
+            patch(road,[to_board@Vector(p) for p in path],colour,.0046)
+        slab('ESC housing',car,(side*.089,.245,.221),(.059,.063,.023),NIGHT,.004)
+        for i in range(4):
+            slab('Fin sink',car,(side*.089,.225+.013*i,.236),(.053,.006,.009),alloy(SMOKE))
+
+
+def flight_computer(stage,name,side,z,radius,scale):
+    # The curved underside seats on the hull. Its flat face keeps both
+    # pin rails in one plane, with the long edge along the flight axis.
+    half_width = .079*scale+.008
+    half_length = .137*scale
+    face = radius+.004
+    across = [half_width*i/4 for i in range(-4,5)]
+    section = [(x,side*(sqrt(radius**2-x**2)-.002)) for x in across]
+    section += [(half_width,side*face),(-half_width,side*face)]
+    loft('Avionics saddle',stage,section,
+         [(z-half_length,1,1,0),(z+half_length,1,1,0)], NIGHT,.0018)
+    board = pcb(stage,name,(0,side*(face-.004*scale),z),scale=scale)
+    board.rotation_mode = 'QUATERNION'
+    board.rotation_quaternion = Quaternion(X,-side*pi/2) @ Quaternion(Z,-side*pi/2)
+    for end in (-1,1):
+        for side_pin in (-1,1):
+            y = .0285*side_pin
+            slab('Avionics cable socket',board,(.125*end,y,.012),
+                 (.018,.019,.02),INK,.002)
+            patch(board,[(.093*end,y,.044),(.103*end,y,.059),
+                         (.118*end,y,.052),(.126*end,y,.024)],
+                  LEADS[(end+1)+int(side_pin>0)],.0038)
+
+
 def install():
     car=b.data.objects['Springs']
     boat=b.data.objects['Tugboat']
     booster=b.data.objects['Booster']
     upper=b.data.objects['Orbiter']
-    # Exposed breadboard towers replace the roof racing number.
-    for s in (-1,1):
-        for v in (-1,1):
-            cylinder('PCB foot',car,(s*.064,.019+.085*v,.327),.008,.032,alloy(GOLD),10)
-    road=pcb(car,'RoadsterKit',(0,.019,.339),-pi/2)
-    for i,(s,x,y,end) in enumerate([(-1,.09,.258,.231),(1,.112,.256,.221),
-                                    (1,.089,.232,.216),(-1,.063,-.254,.219),
-                                    (-1,.094,-.23,.226),(1,.077,-.258,.225)]):
-        v=-1 if y>0 else 1
-        k=i%3
-        # The board is rotated to face the engineer during assembly.
-        path=[(.093*v,-.019*s*(1+k*.64),.038),(.108*v,-s*.04,.101+.015*k),
-            (.141*v,-s*(.098+.015*k),.116-.017*k),(.182*v,-s*(.135+.009*k),.035),
-            ((.019-y)*.91,-s*x,-.06),(.019-y,-s*x,end-.339)]
-        patch(road,path,LEADS[i%len(LEADS)],.0058)
-    for s in (-1,1):
-        slab('ESC housing',car,(s*.089,.245,.221),(.059,.063,.023),NIGHT,.004)
-        for i in range(4):
-            slab('Fin sink',car,(s*.089,.225+.013*i,.236),(.053,.006,.009),alloy(SMOKE))
+    roadster(car)
     # Roof-mounted sensor/receiver for the tug, clear of the flagstaff.
     for a in (-1,1):
         for v in (-1,1):
@@ -101,33 +134,7 @@ def install():
     for i,s in enumerate((-1,1)):
         patch(deck,[(.093,.038*s,.041),(.146,.044*s,.096),(.188,.107*s,.049),
                     (.214,.111*s,-.043),(.23,.111*s,-.201)],LEADS[i],.0051)
-    # The service module runs along the exposed silver side of the booster.
-    # As the stack lies on the tray the top of the PCB faces upward.
-    bay=pcb(booster,'SkylarkKit',(0,.08,.365),0,.792)
-    bay.rotation_euler.x=-pi/2
-    for j in range(4):
-        s = 1 if j<2 else -1
-        x = .093*s
-        y = .02*(-1 if j%2 else 1)
-        d = -1 if j%2==0 else 1
-        patch(bay,[(x,y,.043),(x*1.26,y*2,.107),(x*1.39,y*3,.024),
-                   (x*1.29,y*4,-.086),(x*.84,.098*d,-.128),
-                   (.053*s,.137*d,-.115)],LEADS[j],.0071)
-    # A miniature second controller stays with the nose once the stages part.
-    # The chase camera sees this side along the whole journey.
-    nav=pcb(upper,'NavigationKit',(0,-.079,.157),0,.633)
-    nav.rotation_euler.x=pi/2
-    for j in range(4):
-        s=1 if j<2 else -1
-        v=1 if j%2 else -1
-        patch(nav,[(s*.093,v*.023,.043),(s*.127,v*.062,.111),
-                   (s*.158,v*.106,.04),(s*.148,v*.14,-.09),
-                   (s*.117,v*.171,-.147)],LEADS[j],.0076)
-    # Saddle clips and two long woven harnesses follow the exposed body.
-    for host,z0,z1,s in [(booster,.082,.295,1),(upper,.032,.12,-1)]:
-        for i in range(2):
-            x=(.034+i*.011)
-            wire('Umbilical lead',host,[(x,.063*s,z0),(x,.077*s,z0+.017),
-                  (x,.085*s,z1-.02),(x,.084*s,z1)],.0038,LEADS[i+1],quality=1)
-        for a in (.12,.62):
-            slab('Cable tie',host,(.039,.077*s,z0+(z1-z0)*a),(.028,.014,.009),NIGHT,.002)
+    # The booster faces up on the print tray. The orbiter keeps a smaller
+    # controller on the side viewed by the chase camera after separation.
+    flight_computer(booster,'SkylarkKit',1,.288,.0745,.65)
+    flight_computer(upper,'NavigationKit',-1,.183,.075,.495)

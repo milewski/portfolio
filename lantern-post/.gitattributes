@@ -12,7 +12,6 @@
 .gitattributes text eol=lf
 .gitignore text eol=lf
 SHA256SUMS text eol=lf
-/lantern-post.html filter=lfs diff=lfs merge=lfs -text
 *.blend filter=lfs diff=lfs merge=lfs -text
 *.glb filter=lfs diff=lfs merge=lfs -text
 *.bin filter=lfs diff=lfs merge=lfs -text
@@ -34,3 +33,6 @@ SHA256SUMS text eol=lf
 /duolingo-flight.png -filter -diff -merge -text
 /composer-frankenphp.webp -filter -diff -merge -text
 /composer-frankenphp-parade.png -filter -diff -merge -text
+# The print-shop source and export are small enough to keep in Git.
+/print-shop.blend -filter -diff -merge -text
+/print-shop.glb -filter -diff -merge -text

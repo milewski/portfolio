@@ -28,6 +28,19 @@ const links=['bed','tool','gantry','spool'].map(task=>({
   node:new T.Group(),p:new T.Vector3(),q:new T.Quaternion(),o:{anim:[task,0,1]}
 }));
 const shopfront=workshop(shop,{paint,world,names:['','Snapmaker U1'],rigs:links});
+// The exporter reads quaternion transforms. Check the axes in the GLB
+// so an authored rotation cannot silently disappear in the game.
+for(const [id,axis,direction] of [
+  ['RoadsterKit',[1,0,0],[-1,0,0]],
+  ['RoadsterKit',[0,0,1],[0,0,1]],
+  ['SkylarkKit',[1,0,0],[0,0,1]],
+  ['SkylarkKit',[0,0,1],[0,1,0]],
+  ['NavigationKit',[1,0,0],[0,0,1]],
+  ['NavigationKit',[0,0,1],[0,-1,0]]
+]){
+  const mounted=new T.Vector3(...axis).applyQuaternion(shopfront.links[id].quaternion);
+  assert.ok(mounted.distanceTo(new T.Vector3(...direction))<1e-5,id+' mounting axis changed in export');
+}
 const marker=new T.Vector3(),last=new T.Vector3();
 for(const kind of ['car','ship','rocket']){
   const end=kind==='rocket'?orbitDoor:release+.96;
@@ -234,9 +247,8 @@ assert.equal(globe.height,5.22);
 globe.toggle();
 globe.tick(.01,{forward:1,turn:-1,lift:0});
 assert.equal(globe.auto,false);
-// The return flight shares the village clock until orbit, but the exposed
-// lake keeps its own recovery clock after Esc. Test both uninterrupted
-// viewing and releasing the camera before the refill begins.
+// The camera hands back control as soon as the lake is drained. Test the
+// full refill at several frame rates with both automatic and early exits.
 let previous=-1;
 for(let i=0;i<=1800;i++){
   const current=voyage(i/60);
@@ -248,7 +260,7 @@ const landing=splashdown(shopfront,globe);
 for(const fps of [15,30,60,144]){
   globe.reset();
   landing.start(0);
-  let dry=false,refilled=false,washed=false,priorDrop=0;
+  let dry=false,refilled=false,washed=false,priorDrop=0,released=false;
   for(let frame=0;frame<27*fps;frame++){
     landing.tick(1/fps);
     shopfront.hide();landing.scene();
@@ -269,11 +281,37 @@ for(const fps of [15,30,60,144]){
     if(hit.age>21){assert.equal(hit.drain,0);refilled=true}
     if(hit.age<1.6&&shopfront.links.Splash.visible)washed=true;
     if(hit.age>2.44)assert.ok(!shopfront.links.Splash.visible);
-    if(fps!==60&&landing.active&&hit.age>=4)landing.leave();
+    if(landing.done || (fps===30&&landing.active&&hit.age>=1)){
+      assert.ok(hit.age<2.4,'The camera waited for water to refill');
+      if(fps!==30)assert.equal(hit.drain,1);
+      landing.leave();
+      released=true;
+    }
+    if(hit.age>2.4)assert.ok(released&&!landing.active);
     priorDrop=hit.drain;
   }
   assert.ok(dry&&refilled&&washed);
   assert.equal(landing.impact,null);
   landing.leave();
 }
+// A second rocket can return during a refill. Its descent must leave the
+// current wake alone until the next impact, when it starts draining again.
+globe.reset();
+landing.start(0);
+for(let i=0;i<480;i++)landing.tick(1/60);
+assert.ok(landing.done&&landing.impact.drain===1);
+landing.leave();
+for(let i=0;i<390;i++)landing.tick(1/60);
+const before=landing.impact.age;
+landing.start(0);
+for(let i=0;i<240;i++)landing.tick(1/60);
+assert.ok(landing.airborne&&landing.impact.age>before);
+let remaining=landing.impact.drain;
+while(landing.airborne){
+  remaining=landing.impact.drain;
+  landing.tick(1/60);
+}
+assert.ok(landing.impact.age<.02);
+assert.ok(Math.abs(landing.impact.drain-remaining)<.005);
+landing.leave();
 console.log('GLBs valid. Print, lifts, three road routes, canal, orbit, splashdown and refill passed.');

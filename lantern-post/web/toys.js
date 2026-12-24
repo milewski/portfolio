@@ -41,6 +41,7 @@ export function createToys({toysFile,cam,world,rigs,paint,names,clock,ui,mark,sp
   const beacon=$('toyBeacon'),volume=$('toyVolume'),audio=$('radioSound')??$('sound');
   let prior=0,priorPause=false,age=0,kind='',view=0,zoom=1,rolling=false;
   let radio={},stage='',first=false,prevStatus='';
+  const lakeAudio={toy:'splashdown',ambient:true,position:V()};
   let elapsed=0,build=0;
   const free=()=>!descent.active&&age>=(kind==='rocket'?orbitDoor:freeAt);
   const space=()=>descent.active?descent.orbit:kind==='rocket'&&age>=orbitDoor;
@@ -176,13 +177,13 @@ export function createToys({toysFile,cam,world,rigs,paint,names,clock,ui,mark,sp
     mark();
     return true;
   }
-  function stop(){
+  function stop({resume=false}={}){
     if(!kind)return;
     clear();descent.leave();room.hide();
     kind='';stage='';rolling=false;
     host.hidden=true;host.removeAttribute('data-space');
     document.documentElement.classList.remove('print-ride','flight');
-    clock.t=prior;clock.display=prior;clock.paused=priorPause;
+    clock.t=prior;clock.display=prior;clock.paused=resume?false:priorPause;
     ui.hold(false);ui.setPlay();mark();
     $('picture').focus({preventScroll:true});
   }
@@ -200,9 +201,10 @@ export function createToys({toysFile,cam,world,rigs,paint,names,clock,ui,mark,sp
   }
   function tick(dt){
     if(document.hidden)return;
+    const recovering=!!descent.impact;
     descent.tick(dt);
-    if(!kind){if(descent.impact)mark();return}
-    if(descent.done){stop();return}
+    if(!kind){if(recovering)mark();return}
+    if(descent.done){stop({resume:true});return}
     if(first){dt=0;first=false}
     const film=free()||descent.active?1:clamp(speed?.value??1,.5,1.65);
     elapsed+=dt*film;
@@ -347,7 +349,7 @@ export function createToys({toysFile,cam,world,rigs,paint,names,clock,ui,mark,sp
       if(!kind||!free()||space()||view===1||ev.ctrlKey||ev.metaKey)return;
       consume(ev);zoom=clamp(zoom*exp(ev.deltaY*.00108),.668,1.638);mark();
     },{capture:true,passive:false});
-    $('toyLeave').onclick=stop;
+    $('toyLeave').onclick=()=>stop();
     $('toySkipBuild').onclick=()=>{skip();$('picture').focus({preventScroll:true})};
     $('toyCamera').onclick=()=>changeCamera(view+1);
     $('toyHome').onclick=reset;
@@ -388,14 +390,21 @@ export function createToys({toysFile,cam,world,rigs,paint,names,clock,ui,mark,sp
     if(params.has('toy'))start(params.get('toy'),params.get('ride')==='1');
   }
   function inspect(){
-    if(!kind)return {mode:'off'};
+    if(!kind)return {mode:'off',impact:descent.impact};
     return {kind,mode:stage,age,build,elapsed,impact:descent.impact,returnTime:descent.active?descent.age:null,view:views[kind][view],camera:eye.position.toArray(),
       inputs:[...keys,...pointers.keys()],zoom,
       aim:aim.toArray(),position:seen().position.toArray(),focus:eye.fov,
       ...(space()?globe.inspect():{yaw:motor.yaw,speed:motor.speed,blocked:!!motor.blocked})};
   }
   function levels(){
-    if(!kind)return room.radio;
+    if(!kind){
+      const impact=descent.impact;
+      if(!impact)return room.radio;
+      lakeAudio.position.set(impact.x,impact.y,0);
+      lakeAudio.age=lakeAudio.reentry=impact.age;
+      lakeAudio.next=room.radio;
+      return lakeAudio;
+    }
     radio.build=build;radio.reentry=descent.active?descent.age:null;
     radio.age=age;radio.space=space();radio.position=descent.active&&!space()?room.links.Splash.position:seen().position;
     radio.load=space()?globe.speed/3.765:free()?motor.load:0;

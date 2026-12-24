@@ -7,6 +7,7 @@ __pycache__/
 /web/node_modules/
 
 # Local distributions and temporary renders
+/lantern-post.html
 /*.zip
 /*.zip.sha256
 /*.zip.building

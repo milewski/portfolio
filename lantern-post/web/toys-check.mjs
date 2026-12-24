@@ -144,12 +144,18 @@ try{
   await state('deorbit');
   await state('reentry');
   await state('splash');
-  const hit=await until(()=>toyStatus().impact?.drain===1);
+  const hit=await state('off');
   assert.equal(hit.impact.x,0);
   assert.equal(hit.impact.y,-9.4);
-  assert.ok(hit.impact.age>=2.3);
+  assert.equal(hit.impact.drain,1);
+  assert.ok(hit.impact.age>=2.3&&hit.impact.age<2.7);
+  assert.ok(await page.locator('#toyRide').isHidden());
+  assert.equal(await page.evaluate(()=>incidentStatus().paused),false);
+  await press('q');
+  await until(()=>document.getElementById('where').textContent==='Snapmaker U1');
+  assert.ok((await read()).impact.drain>.5,'The village view was locked during recovery');
   await until(()=>toyStatus().impact?.age>10&&toyStatus().impact.drain<1);
-  await leave();
+  await until(()=>toyStatus().impact===null);
   assert.deepEqual(issues,[]);
   console.log('Snapmaker controls, print, road, canal, touch, spatial audio, orbit and village restoration passed.');
 }finally{await browser.close()}

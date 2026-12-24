@@ -94,9 +94,6 @@ def rally():
         line('Mirror stalk',car,(s*.126,-.069,.224),(s*.144,-.082,.245),.005,INK)
     slab('Roof panel',car,(0,.019,.307),(.235,.213,.021),FLAME,.01)
     slab('Roof stripe',car,(0,.019,.319),(.119,.198,.005),ENAMEL,.002)
-    # A bold roof number makes the toy readable in map view.
-    for y in (-.008,.046):
-        ring('Number 8',car,(0,y,.323),.028,.0084, NIGHT, 20, 6)
     for s in (-1,1):
         slab('Double speed stripe',car,(s*.029,-.233,.213),(.039,.164,.003),ENAMEL,.001)
         slab('Matching deck stripe',car,(s*.029,.249,.213),(.039,.116,.003),ENAMEL,.001)
@@ -358,8 +355,6 @@ def rocket():
     for unit,z,rad in [(orbiter,.092,.028),(booster,.248,.034)]:
         cylinder('Enamel patch',unit,(0,-.074,z),rad,.008,FLAME,24,True)
         twist(star('North Star',unit,(0,-.079,z),rad*.8,WHITE),X,pi/2)
-    for j in range(3):
-        slab('Flight bars',orbiter,(0,-.076,.167+.012*j),(.044-j*.008,.004,.006),NIGHT)
     # The nested nozzle plume is a native animation with slight extrusion
     # pulses. Interactive thrust only changes its master scale.
     for parent, tag, r in [(booster,'Lift',.063),(orbiter,'Cruise',.038)]:
