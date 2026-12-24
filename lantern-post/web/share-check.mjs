@@ -5,16 +5,24 @@ import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {resolve,join,extname} from 'node:path';
 const folder=resolve(process.argv[2]||'studies/site');
+const analytics=process.argv.includes('--pages');
+const container='https://www.googletagmanager.com/gtm.js?id=GTM-T7CC385R';
+const portfolio='https://github.com/milewski/portfolio';
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist']});
 const errors=[],loads=new Map();
 try{
-  let interrupted='';
+  let interrupted='',tagLoads=0;
   const page=await browser.newPage({viewport:{width:1320,height:783},reducedMotion:'no-preference'});
+  await page.context().route(portfolio,route=>route.fulfill({contentType:'text/html',body:'<title>Portfolio</title>'}));
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,400))});
   const root='https://lantern.invalid';
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
+    if(analytics&&url.href===container){
+      tagLoads++;
+      return route.fulfill({contentType:'text/javascript',body:''});
+    }
     assert.equal(url.origin,root);
     const key=url.pathname==='/'?'index.html':url.pathname.slice(1);
     assert.match(key,/^(?:parcel\/)?[a-z0-9_.-]+$/);
@@ -32,6 +40,20 @@ try{
   assert.equal(at[1],at[0]);
   assert.equal(await page.locator('#loading').isHidden(),true);
   assert.equal(loads.get(interrupted),2);
+  assert.equal(await page.title(),'Rafael Milewski Techstack');
+  assert.equal(tagLoads,analytics?1:0);
+  if(analytics){
+    const initialized=await page.evaluate(()=>typeof window.gtag==='function'&&
+      window.dataLayer.some(entry=>entry.event==='gtm.js'&&Number.isFinite(entry['gtm.start'])));
+    assert.ok(initialized,'The Tag Manager startup event was missing');
+  }
+  const repo=page.getByRole('link',{name:'Portfolio on GitHub'});
+  assert.equal(await repo.getAttribute('href'),portfolio);
+  const [tab]=await Promise.all([page.waitForEvent('popup'),repo.click()]);
+  await tab.waitForURL(portfolio);
+  await tab.close();
+  await page.keyboard.press('Home');
+  await page.waitForFunction(()=>document.getElementById('where').textContent==='Village');
   if(errors[0]==='Failed to load resource: net::ERR_FAILED')errors.shift();
   assert.deepEqual(errors,[]);
   console.log('Hosted build drew Ferris.',loads.size,'resources for first paint.',at);

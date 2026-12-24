@@ -137,7 +137,7 @@ export function splashdown(room,globe){
   }
   function line(){
     const t=age;
-    if(t<entry)return 'Returning to Lantern Post';
+    if(t<entry)return 'Returning to the village';
     if(t<0)return 'Re-entry · '+Math.ceil(-t);
     return 'Splashdown!';
   }

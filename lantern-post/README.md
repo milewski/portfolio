@@ -1,4 +1,4 @@
-# Lantern Post
+# Rafael Milewski Techstack
 
 [Play in a browser](https://milewski.github.io/) · [Walk the promenade](https://milewski.github.io/?walk) · [Pilot a rocket](https://milewski.github.io/?toy=rocket) · [Fly inside a portal](https://milewski.github.io/?realm) · [Visit Design quay](https://milewski.github.io/?view=36)
 
@@ -321,7 +321,7 @@ The Blender files contain editable models and animation. The Python sources buil
 - The [workstation](source/workstation.py), [design tools](source/design_quay.py), [mice](source/mx_master.py) and [waterwheel](source/millrace.py) live in the village master.
 - [Promenade traffic](web/promenade.js), [walking controls](web/walker.js) and [the drone gates](web/realm-port.js) coordinate movement between the different parts of town.
 - [The balloon clock](web/tailwind.js) maps the saved performance onto the independent flight. [Camera blocking](source/dolly.py) defines the five follow cameras, including clearance over the promenade.
-- Run `node web/share.mjs studies/site-preview` in a fresh output directory to build the static website from the standalone HTML. `node web/share-check.mjs studies/site-preview --proof` checks the initial scene and the digital city. The [GitHub Pages repository](https://github.com/milewski/milewski.github.io) publishes these files from the root of its `main` branch with `.nojekyll`.
+- Run `node web/pack.mjs final --trial` and then `node web/share.mjs studies/site-preview --trial --pages` to build the GitHub Pages edition in a fresh directory. Run `node web/share-check.mjs studies/site-preview --pages` to test it locally. The [GitHub Pages repository](https://github.com/milewski/milewski.github.io) serves these files from the root of its `main` branch with `.nojekyll`.
 
 
 - The [model master](studies/studio/town.model.blend) contains editable meshes, curves, lettering, named pivots and paint. Keep the parent pivots and their `Part` numbers when changing a prop. Add new detail beneath the corresponding pivot. Use the `Paint` point colour attribute or the viewport material colour. The browser copy is triangulated on export. Fine lettering and small mechanical details also contain triangles in the source.

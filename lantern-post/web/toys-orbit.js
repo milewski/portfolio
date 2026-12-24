@@ -162,7 +162,8 @@ export function atlas(file,upperStage){
   root.traverse(o=>{
     if(o.isMesh)o.material=finish;
     if(o.userData.region){
-      stations.push({marker:o,name:o.userData.region,normal:o.position.clone().normalize()});
+      const name=o.userData.region==='Lantern Post'?'Village':o.userData.region;
+      stations.push({marker:o,name,normal:o.position.clone().normalize()});
     }
   });
   orbiter.traverse(o=>{

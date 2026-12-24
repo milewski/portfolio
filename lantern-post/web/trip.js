@@ -19,7 +19,7 @@ export function guide({renderer,cam,world,keepsake,keyboard,locks,dolly,orbit,ta
   const canvas=renderer.domElement,quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const tip=$('tip'),routes=$('routes');
   const stops=[
-    ['Lantern Post','wing'],['Post office','postIcon',-9.374,-3.757,2.372,8.795,-13.4,28.49],
+    [$('where').textContent,'wing'],['Post office','postIcon',-9.374,-3.757,2.372,8.795,-13.4,28.49],
     ['Red bridge','bridgeIcon',0,1.72,2.821,13.397,-8.79,13.7],
     ['Fish market','marketIcon',9.01,-4.72,1.973,11.84,-7.08,19.8],
     ['Moby Dock','whaleIcon'],['Cable cars','liftIcon',-.34,5.43,6.113,13.196,-1.4,15.45],
